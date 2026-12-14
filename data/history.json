@@ -1,4 +1,12 @@
 {
   "posts": [],
-  "stories": []
+  "stories": [
+    {
+      "date": "2026-12-14",
+      "image": "ym_pack_10.jpg",
+      "theme": "Saffron Parchment",
+      "headline": "Eat Mindfully, Not Heavily",
+      "ig_media_id": "18082958774775298"
+    }
+  ]
 }
