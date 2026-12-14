@@ -1,0 +1,52 @@
+name: Daily Instagram Story (11:00 AM IST)
+
+on:
+  schedule:
+    # 11:00 AM IST = 05:30 UTC
+    - cron: "30 5 * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  publish-story:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install -r requirements.txt
+
+      - name: Generate animated Story
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python scripts/main.py --mode story --prepare-only
+
+      - name: Host generated media on GitHub (zero Cloudinary)
+        run: |
+          git config user.name "Yummy Mithila Bot"
+          git config user.email "bot@yummymithila.com"
+          git add published/
+          git diff --cached --quiet || git commit -m "chore: render daily story"
+          git push
+
+      - name: Publish Story to Instagram (@yummymithila)
+        env:
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_ACCOUNT_ID: ${{ secrets.IG_ACCOUNT_ID }}
+        run: python scripts/main.py --mode story --publish-only
+
+      - name: Save 7-day non-repeat history
+        run: |
+          git add data/history.json
+          git diff --cached --quiet || git commit -m "chore: update story history"
+          git push

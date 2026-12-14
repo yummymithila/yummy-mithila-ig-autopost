@@ -1,0 +1,72 @@
+{
+  "brand": {
+    "name": "Yummy Mithila",
+    "handle": "@yummymithila",
+    "tagline": "Mithila Ke Rasoi Se, Apke Dwar Tak",
+    "website": "yummymithila.com",
+    "flipkart_cta": "Buy on Flipkart",
+    "strict_no_watermark": true
+  },
+  "schedule_ist": {
+    "story_time": "11:00 AM IST (05:30 UTC)",
+    "post_time": "6:00 PM IST (12:30 UTC)"
+  },
+  "rules": {
+    "no_repeat_image_days": 7,
+    "no_repeat_topic_days": 14,
+    "post_format": "REEL",
+    "story_format": "VIDEO",
+    "video_duration_seconds": 6.5,
+    "fps": 30
+  },
+  "post": {
+    "theme": "Benefits of Makhana & Buy on Flipkart",
+    "cta_headline": "Order Yummy Mithila on Flipkart",
+    "cta_subtext": "100% Homemade • Roasted in Olive Oil • Preservative-Free",
+    "tone": "Warm, modern, trustworthy Indian wellness snack brand. Short, punchy, scroll-stopping English with subtle Indian relatability.",
+    "must_include": [
+      "Real health benefit of makhana (fox nuts)",
+      "Clear Buy on Flipkart call-to-action",
+      "Mention Yummy Mithila"
+    ],
+    "never_include": [
+      "Medical cure claims or disease promises",
+      "Any AI or Gemini watermark or mention of AI"
+    ],
+    "hashtags": [
+      "#YummyMithila",
+      "#MakhanaBenefits",
+      "#HealthySnacking",
+      "#RoastedMakhana",
+      "#FoxNuts",
+      "#GuiltFreeSnacking",
+      "#MithilaTaste",
+      "#IndianSuperfood",
+      "#HealthySnacksIndia",
+      "#BuyOnFlipkart"
+    ]
+  },
+  "story": {
+    "theme": "Healthy Food Habits + Buy Healthy Food Makhana from Yummy Mithila on Flipkart",
+    "cta_headline": "Buy Healthy Makhana on Flipkart",
+    "cta_subtext": "Search 'Yummy Mithila' on Flipkart",
+    "tone": "Friendly, inspiring morning wellness nudge—simple daily healthy eating habit that pairs naturally with choosing roasted makhana over fried snacks.",
+    "must_include": [
+      "One practical daily healthy food habit",
+      "Buy healthy food makhana from Yummy Mithila",
+      "Buy on Flipkart CTA"
+    ],
+    "never_include": [
+      "Strict dieting or extreme health claims",
+      "Any AI or Gemini watermark or mention of AI"
+    ]
+  },
+  "flavours": [
+    "Minty Salted Makhana",
+    "Cream & Onion Makhana",
+    "Tomato Twist Makhana",
+    "Fiery Peri Makhana",
+    "Instant Makhana Kheer",
+    "Premium Raw Makhana"
+  ]
+}
