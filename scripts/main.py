@@ -5,10 +5,13 @@ import json
 import os
 import random
 import shutil
+import tempfile
 
-from content_gen import generate_copy
+from content_gen import generate_copy, generate_reel_script
 from publish_ig import publish_to_instagram
+from reel_engine import render_kinetic_reel
 from renderer import THEMES, render_creative
+from voiceover import DEFAULT_VOICE, generate_scene_voiceovers
 
 ROOT = os.path.dirname(os.path.dirname(__file__))
 RULES_PATH = os.path.join(ROOT, "config", "rules.json")
@@ -32,12 +35,24 @@ def save_json(path: str, data: dict) -> None:
         json.dump(data, f, indent=2, ensure_ascii=False)
 
 
-def pick_non_repeating_image(history: dict, no_repeat_days: int = 7) -> str:
+def pick_non_repeating_image(
+    history: dict,
+    no_repeat_days: int = 7,
+    exclude: set[str] | None = None,
+) -> str:
     """Pick a packaging image that has NOT been used in any post or story within the last 7 days."""
+    exclude = exclude or set()
     all_images = sorted(
         f for f in os.listdir(PACKAGING_DIR)
-        if not f.startswith(".") and f.lower().endswith((".jpg", ".jpeg", ".png"))
+        if not f.startswith(".")
+        and f.lower().endswith((".jpg", ".jpeg", ".png"))
+        and f not in exclude
     )
+    if not all_images:
+        all_images = sorted(
+            f for f in os.listdir(PACKAGING_DIR)
+            if not f.startswith(".") and f.lower().endswith((".jpg", ".jpeg", ".png"))
+        )
     if not all_images:
         raise RuntimeError(f"No packaging images found in {PACKAGING_DIR}")
 
@@ -106,7 +121,6 @@ def pick_non_repeating_music(
             except Exception:
                 pass
 
-    # 1. Try preferred genre first, then mood-adjacent fallback genres
     genre_cfg = rules.get("music_rules", {}).get("genres", {}).get(preferred_genre, {})
     search_order = [preferred_genre] + list(genre_cfg.get("fallback_genres", []))
 
@@ -116,13 +130,11 @@ def pick_non_repeating_music(
         if unused:
             return random.choice(unused), genre
 
-    # 2. Any unused track anywhere in assets/music/
     any_unused = [t for t in all_tracks if t not in recently_used]
     if any_unused:
         chosen = random.choice(any_unused)
         return chosen, chosen.split("/")[0] if "/" in chosen else preferred_genre
 
-    # 3. Absolute fallback: least-recently-used track
     used_order = [
         e.get("music") for e in (history.get("posts", []) + history.get("stories", [])) if e.get("music")
     ]
@@ -135,15 +147,86 @@ def prepare(mode: str, dry_run: bool = False) -> dict:
     history = load_json(HISTORY_PATH)
 
     no_repeat_days = rules["rules"].get("no_repeat_image_days", 7)
-    chosen_image = pick_non_repeating_image(history, no_repeat_days=no_repeat_days)
-    image_path = os.path.join(PACKAGING_DIR, chosen_image)
-
+    no_repeat_music_days = rules["rules"].get("no_repeat_music_days", 7)
     bucket = "posts" if mode == "post" else "stories"
     recent_headlines = [e.get("headline", "") for e in history.get(bucket, [])[-14:]]
 
+    has_ffmpeg = shutil.which("ffmpeg") is not None
+    vo_cfg = rules["rules"].get("voiceover", {})
+    use_kinetic_reel = (
+        mode == "post"
+        and rules["rules"].get("post_format", "REEL").upper() == "REEL"
+        and vo_cfg.get("enabled", True)
+        and has_ffmpeg
+    )
+
+    if use_kinetic_reel:
+        model_filename = rules["rules"].get("model_image", "ym_pack_01.png")
+        model_path = os.path.join(PACKAGING_DIR, model_filename)
+        chosen_image = pick_non_repeating_image(
+            history, no_repeat_days=no_repeat_days, exclude={model_filename}
+        )
+        jar_path = os.path.join(PACKAGING_DIR, chosen_image)
+        if not os.path.exists(model_path):
+            model_path = jar_path
+
+        reel_script = generate_reel_script(rules=rules, recent_headlines=recent_headlines)
+        preferred_genre = reel_script.get("music_genre", "indian_and_world")
+        chosen_music, actual_genre = pick_non_repeating_music(
+            history=history,
+            preferred_genre=preferred_genre,
+            rules=rules,
+            no_repeat_days=no_repeat_music_days,
+        )
+        music_path = os.path.join(MUSIC_DIR, chosen_music) if chosen_music else None
+
+        try:
+            with tempfile.TemporaryDirectory() as vo_tmp:
+                vo_data = generate_scene_voiceovers(
+                    scenes=reel_script["scenes"],
+                    work_dir=vo_tmp,
+                    voice=vo_cfg.get("voice", DEFAULT_VOICE),
+                )
+                render_res = render_kinetic_reel(
+                    script=reel_script,
+                    jar_image_path=jar_path,
+                    model_image_path=model_path,
+                    voiceover_path=vo_data["voiceover_path"],
+                    scene_windows=vo_data["scenes"],
+                    word_timings=vo_data["words"],
+                    total_duration=vo_data["total_duration"],
+                    output_dir=PUBLISHED_DIR,
+                    music_path=music_path,
+                    fps=int(rules["rules"].get("fps", 30)),
+                )
+            media_rel = os.path.relpath(render_res["mp4_path"], ROOT)
+            meta = {
+                "date": datetime.datetime.now(datetime.timezone.utc).date().isoformat(),
+                "mode": mode,
+                "image": chosen_image,
+                "music": chosen_music,
+                "music_genre": actual_genre,
+                "theme": "Kinetic Editorial Reel (Hindi VO)",
+                "headline": reel_script["headline"],
+                "caption": reel_script.get("full_caption", ""),
+                "is_video": True,
+                "media_rel_path": media_rel.replace("\\", "/"),
+            }
+            if not dry_run:
+                save_json(PENDING_META_PATH, meta)
+            print(
+                f"[main] Prepared KINETIC REEL | Jar: {chosen_image} | Model: {model_filename} | "
+                f"Music: {chosen_music} ({actual_genre}) | Duration: {render_res['duration']:.1f}s"
+            )
+            return meta
+        except Exception as e:
+            print(f"[main] Kinetic Reel voiceover/render fallback to standard renderer: {e}")
+
+    # Standard Story / Fallback Post pipeline
+    chosen_image = pick_non_repeating_image(history, no_repeat_days=no_repeat_days)
+    image_path = os.path.join(PACKAGING_DIR, chosen_image)
     copy_data = generate_copy(mode=mode, rules=rules, recent_headlines=recent_headlines)
 
-    no_repeat_music_days = rules["rules"].get("no_repeat_music_days", 7)
     preferred_genre = copy_data.get("music_genre", "indian_and_world")
     chosen_music, actual_genre = pick_non_repeating_music(
         history=history,
@@ -160,7 +243,6 @@ def prepare(mode: str, dry_run: bool = False) -> dict:
         (mode == "story" and rules["rules"].get("story_format", "VIDEO").upper() == "VIDEO")
         or (mode == "post" and rules["rules"].get("post_format", "REEL").upper() == "REEL")
     )
-    has_ffmpeg = shutil.which("ffmpeg") is not None
     make_video = wants_video and has_ffmpeg
     if wants_video and not has_ffmpeg:
         print("[main] ffmpeg not installed locally; rendering static JPG preview only.")

@@ -18,7 +18,13 @@
     "post_format": "REEL",
     "story_format": "VIDEO",
     "video_duration_seconds": 6.5,
-    "fps": 30
+    "fps": 30,
+    "model_image": "ym_pack_01.png",
+    "voiceover": {
+      "enabled": true,
+      "voice": "hi-IN-SwaraNeural",
+      "language": "hi-IN"
+    }
   },
   "music_rules": {
     "no_repeat_days": 7,
