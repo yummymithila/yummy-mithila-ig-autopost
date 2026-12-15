@@ -1,5 +1,13 @@
 {
-  "posts": [],
+  "posts": [
+    {
+      "date": "2026-12-15",
+      "image": "ym_pack_08.jpg",
+      "theme": "Royal Mithila Forest",
+      "headline": "Crunch Smart. Feel Light.",
+      "ig_media_id": "18123769745003608"
+    }
+  ],
   "stories": [
     {
       "date": "2026-12-14",
