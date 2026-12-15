@@ -231,6 +231,11 @@ Return ONLY valid JSON with these exact keys:
   "eyebrow": "2-3 UPPERCASE WORDS (e.g. DAILY HEALTHY HABIT)",
   "headline": "3-5 punchy words (max 28 chars)",
   "habit_tip": "1 crisp, motivating tip (max 105 chars) linking the healthy habit to Yummy Mithila makhana",
+  "poll_question": "Short relatable 11 AM healthy-habit question (max 42 chars)",
+  "poll_option_a": "Common unhealthy snack (max 26 chars)",
+  "poll_option_b": "Healthy roasted makhana swap (max 26 chars)",
+  "photo_caption": "2-4 word lowercase polaroid caption",
+  "stock_query": "2-4 word real photo query for Wikimedia Commons",
   "cta_text": "Buy Healthy Makhana on Flipkart",
   "music_genre": "one exact genre key from the list above"
 }}"""

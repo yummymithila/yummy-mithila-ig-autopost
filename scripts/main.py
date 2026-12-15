@@ -11,6 +11,7 @@ from content_gen import generate_copy, generate_reel_script
 from publish_ig import publish_to_instagram
 from reel_engine import render_kinetic_reel
 from renderer import THEMES, render_creative
+from story_engine import render_morning_story
 from voiceover import DEFAULT_VOICE, generate_scene_voiceovers
 
 ROOT = os.path.dirname(os.path.dirname(__file__))
@@ -262,17 +263,32 @@ def prepare(mode: str, dry_run: bool = False) -> dict:
     if wants_video and not has_ffmpeg:
         print("[main] ffmpeg not installed locally; rendering static JPG preview only.")
 
-    render_res = render_creative(
-        mode=mode,
-        image_path=image_path,
-        copy_data=copy_data,
-        output_dir=PUBLISHED_DIR,
-        theme_index=theme_idx,
-        make_video=make_video,
-        duration_sec=float(rules["rules"].get("video_duration_seconds", 6.5)),
-        fps=int(rules["rules"].get("fps", 30)),
-        music_path=music_path,
-    )
+    if mode == "story" and make_video:
+        from stock_media import fetch_stock_image
+        with tempfile.TemporaryDirectory() as st_tmp:
+            st_q = copy_data.get("stock_query", "Roasted Makhana Foxnut")
+            st_img = fetch_stock_image(st_q, os.path.join(st_tmp, "story_stock.jpg"), fallback_filename="scene3_roasted_makhana.jpg")
+            render_res = render_morning_story(
+                story_data=copy_data,
+                jar_image_path=image_path,
+                stock_image_path=st_img,
+                output_dir=PUBLISHED_DIR,
+                music_path=music_path,
+                duration_sec=float(rules["rules"].get("story_duration_seconds", 20.0)),
+                fps=int(rules["rules"].get("fps", 30)),
+            )
+    else:
+        render_res = render_creative(
+            mode=mode,
+            image_path=image_path,
+            copy_data=copy_data,
+            output_dir=PUBLISHED_DIR,
+            theme_index=theme_idx,
+            make_video=make_video,
+            duration_sec=float(rules["rules"].get("video_duration_seconds", 6.5)),
+            fps=int(rules["rules"].get("fps", 30)),
+            music_path=music_path,
+        )
 
     media_rel = os.path.relpath(render_res["mp4_path"] if make_video else render_res["jpg_path"], ROOT)
     meta = {

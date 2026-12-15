@@ -24,35 +24,132 @@
       "enabled": true,
       "voice": "hi-IN-SwaraNeural",
       "language": "hi-IN"
-    }
+    },
+    "story_duration_seconds": 20.0
   },
   "music_rules": {
     "no_repeat_days": 7,
     "genres": {
       "indian_and_world": {
         "description": "Authentic Indian, Mithila heritage, ancient superfood roots, homemade tradition, festive/vrat wellness, holistic calm",
-        "keywords": ["mithila", "tradition", "ancient", "heritage", "homemade", "vrat", "festive", "ayurveda", "roots", "antioxidant", "pure", "kitchen"],
-        "fallback_genres": ["lofi_and_chill", "happy_and_upbeat", "reels_beats", "funk_and_groove"]
+        "keywords": [
+          "mithila",
+          "tradition",
+          "ancient",
+          "heritage",
+          "homemade",
+          "vrat",
+          "festive",
+          "ayurveda",
+          "roots",
+          "antioxidant",
+          "pure",
+          "kitchen"
+        ],
+        "fallback_genres": [
+          "lofi_and_chill",
+          "happy_and_upbeat",
+          "reels_beats",
+          "funk_and_groove"
+        ]
       },
       "happy_and_upbeat": {
         "description": "Everyday family & kids snacking, cheerful morning habits, joyful cravings, hydration, sunny light energy",
-        "keywords": ["family", "kids", "happy", "joy", "morning", "hydrate", "water", "snack", "hungry", "craving", "light", "daily", "feel"],
-        "fallback_genres": ["funk_and_groove", "indian_and_world", "reels_beats", "lofi_and_chill"]
+        "keywords": [
+          "family",
+          "kids",
+          "happy",
+          "joy",
+          "morning",
+          "hydrate",
+          "water",
+          "snack",
+          "hungry",
+          "craving",
+          "light",
+          "daily",
+          "feel"
+        ],
+        "fallback_genres": [
+          "funk_and_groove",
+          "indian_and_world",
+          "reels_beats",
+          "lofi_and_chill"
+        ]
       },
       "lofi_and_chill": {
         "description": "Calm mindful eating, desk/office focus, evening chai-time routine, gut-friendly digestion, late-night light snacking",
-        "keywords": ["mindful", "calm", "desk", "office", "tea", "chai", "stomach", "gut", "fiber", "gluten", "late-night", "sleep", "label", "clean", "focus"],
-        "fallback_genres": ["indian_and_world", "happy_and_upbeat", "funk_and_groove", "reels_beats"]
+        "keywords": [
+          "mindful",
+          "calm",
+          "desk",
+          "office",
+          "tea",
+          "chai",
+          "stomach",
+          "gut",
+          "fiber",
+          "gluten",
+          "late-night",
+          "sleep",
+          "label",
+          "clean",
+          "focus"
+        ],
+        "fallback_genres": [
+          "indian_and_world",
+          "happy_and_upbeat",
+          "funk_and_groove",
+          "reels_beats"
+        ]
       },
       "reels_beats": {
         "description": "High-protein fuel, post-workout recovery, active fitness lifestyle, energy boost, bold spicy flavours like Fiery Peri",
-        "keywords": ["protein", "workout", "fitness", "energy", "active", "strength", "calcium", "magnesium", "heart", "spicy", "peri", "power", "boost"],
-        "fallback_genres": ["funk_and_groove", "happy_and_upbeat", "indian_and_world", "lofi_and_chill"]
+        "keywords": [
+          "protein",
+          "workout",
+          "fitness",
+          "energy",
+          "active",
+          "strength",
+          "calcium",
+          "magnesium",
+          "heart",
+          "spicy",
+          "peri",
+          "power",
+          "boost"
+        ],
+        "fallback_genres": [
+          "funk_and_groove",
+          "happy_and_upbeat",
+          "indian_and_world",
+          "lofi_and_chill"
+        ]
       },
       "funk_and_groove": {
         "description": "Playful guilt-free crunch swaps (ditch chips/fried namkeen), weekend munchies, fun flavour spotlights",
-        "keywords": ["swap", "chips", "crunch", "crispy", "guilt-free", "flavour", "flavor", "party", "weekend", "sugar", "trans fat", "fun", "munch"],
-        "fallback_genres": ["reels_beats", "happy_and_upbeat", "indian_and_world", "lofi_and_chill"]
+        "keywords": [
+          "swap",
+          "chips",
+          "crunch",
+          "crispy",
+          "guilt-free",
+          "flavour",
+          "flavor",
+          "party",
+          "weekend",
+          "sugar",
+          "trans fat",
+          "fun",
+          "munch"
+        ],
+        "fallback_genres": [
+          "reels_beats",
+          "happy_and_upbeat",
+          "indian_and_world",
+          "lofi_and_chill"
+        ]
       }
     }
   },
