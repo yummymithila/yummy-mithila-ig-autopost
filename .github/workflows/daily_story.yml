@@ -1,9 +1,11 @@
-name: Daily Instagram Story (11:00 AM IST)
+name: Daily Instagram Stories (11:00 AM & 8:30 PM IST)
 
 on:
   schedule:
-    # 11:00 AM IST = 05:30 UTC
+    # Story #1: 11:00 AM IST = 05:30 UTC
     - cron: "30 5 * * *"
+    # Story #2: 8:30 PM IST = 15:00 UTC
+    - cron: "0 15 * * *"
   workflow_dispatch: {}
 
 permissions:
