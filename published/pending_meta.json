@@ -1,10 +1,12 @@
 {
   "date": "2026-12-15",
-  "mode": "post",
-  "image": "ym_pack_08.jpg",
-  "theme": "Royal Mithila Forest",
-  "headline": "Crunch Smart. Feel Light.",
-  "caption": "Craving something crunchy at 5 PM without the post-snack guilt? Roasted Makhana from Mithila is naturally light, packed with plant protein, and gentle on digestion—no deep frying, no preservatives.\n\nBring home the authentic taste of Yummy Mithila today. Search 'Yummy Mithila' and Buy on Flipkart!\n\n#YummyMithila #MakhanaBenefits #HealthySnacking #RoastedMakhana #FoxNuts #GuiltFreeSnacking #MithilaTaste #IndianSuperfood #HealthySnacksIndia #BuyOnFlipkart",
+  "mode": "story",
+  "image": "ym_pack_02.jpg",
+  "music": "funk_and_groove/25 Disco Ain't Old School.mp3",
+  "music_genre": "funk_and_groove",
+  "theme": "Spiced Terracotta",
+  "headline": "Swap 5 PM Chips For Crunch",
+  "caption": "",
   "is_video": true,
-  "media_rel_path": "published/latest_post.mp4"
+  "media_rel_path": "published/latest_story.mp4"
 }
