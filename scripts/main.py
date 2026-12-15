@@ -18,6 +18,8 @@ MUSIC_DIR = os.path.join(ROOT, "assets", "music")
 PUBLISHED_DIR = os.path.join(ROOT, "published")
 PENDING_META_PATH = os.path.join(PUBLISHED_DIR, "pending_meta.json")
 
+AUDIO_EXTS = (".mp3", ".wav", ".m4a", ".aac")
+
 
 def load_json(path: str) -> dict:
     with open(path, "r", encoding="utf-8") as f:
@@ -52,7 +54,6 @@ def pick_non_repeating_image(history: dict, no_repeat_days: int = 7) -> str:
 
     candidates = [img for img in all_images if img not in recently_used]
     if not candidates:
-        # Fallback if pool < 14 items: pick the least-recently-used image
         used_order = [e["image"] for e in (history.get("posts", []) + history.get("stories", []))]
         candidates = sorted(all_images, key=lambda x: used_order.index(x) if x in used_order else -1)
         return candidates[0]
@@ -60,17 +61,39 @@ def pick_non_repeating_image(history: dict, no_repeat_days: int = 7) -> str:
     return random.choice(candidates)
 
 
-
-def pick_non_repeating_music(history: dict, no_repeat_days: int = 7) -> str | None:
-    """Pick a music track that has NOT been used in any post or story within the last 7 days."""
-    if not os.path.isdir(MUSIC_DIR):
-        return None
-    all_tracks = sorted(
-        f for f in os.listdir(MUSIC_DIR)
-        if not f.startswith(".") and f.lower().endswith((".mp3", ".wav", ".m4a", ".aac"))
+def _list_genre_tracks(genre_name: str) -> list[str]:
+    gdir = os.path.join(MUSIC_DIR, genre_name)
+    if not os.path.isdir(gdir):
+        return []
+    return sorted(
+        f"{genre_name}/{f}"
+        for f in os.listdir(gdir)
+        if not f.startswith(".") and f.lower().endswith(AUDIO_EXTS)
     )
+
+
+def _list_all_tracks() -> list[str]:
+    tracks = []
+    if not os.path.isdir(MUSIC_DIR):
+        return tracks
+    for root, _, files in os.walk(MUSIC_DIR):
+        for f in sorted(files):
+            if not f.startswith(".") and f.lower().endswith(AUDIO_EXTS):
+                rel = os.path.relpath(os.path.join(root, f), MUSIC_DIR).replace("\\", "/")
+                tracks.append(rel)
+    return sorted(tracks)
+
+
+def pick_non_repeating_music(
+    history: dict,
+    preferred_genre: str,
+    rules: dict,
+    no_repeat_days: int = 7,
+) -> tuple[str | None, str | None]:
+    """Pick a topic-matched track from preferred_genre without repeating any track within 7 days."""
+    all_tracks = _list_all_tracks()
     if not all_tracks:
-        return None
+        return None, None
 
     cutoff = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=no_repeat_days)).date()
     recently_used = set()
@@ -83,13 +106,28 @@ def pick_non_repeating_music(history: dict, no_repeat_days: int = 7) -> str | No
             except Exception:
                 pass
 
-    candidates = [t for t in all_tracks if t not in recently_used]
-    if not candidates:
-        used_order = [e.get("music") for e in (history.get("posts", []) + history.get("stories", [])) if e.get("music")]
-        candidates = sorted(all_tracks, key=lambda x: used_order.index(x) if x in used_order else -1)
-        return candidates[0]
+    # 1. Try preferred genre first, then mood-adjacent fallback genres
+    genre_cfg = rules.get("music_rules", {}).get("genres", {}).get(preferred_genre, {})
+    search_order = [preferred_genre] + list(genre_cfg.get("fallback_genres", []))
 
-    return random.choice(candidates)
+    for genre in search_order:
+        tracks = _list_genre_tracks(genre)
+        unused = [t for t in tracks if t not in recently_used]
+        if unused:
+            return random.choice(unused), genre
+
+    # 2. Any unused track anywhere in assets/music/
+    any_unused = [t for t in all_tracks if t not in recently_used]
+    if any_unused:
+        chosen = random.choice(any_unused)
+        return chosen, chosen.split("/")[0] if "/" in chosen else preferred_genre
+
+    # 3. Absolute fallback: least-recently-used track
+    used_order = [
+        e.get("music") for e in (history.get("posts", []) + history.get("stories", [])) if e.get("music")
+    ]
+    least_recent = sorted(all_tracks, key=lambda x: used_order.index(x) if x in used_order else -1)[0]
+    return least_recent, least_recent.split("/")[0] if "/" in least_recent else preferred_genre
 
 
 def prepare(mode: str, dry_run: bool = False) -> dict:
@@ -100,16 +138,21 @@ def prepare(mode: str, dry_run: bool = False) -> dict:
     chosen_image = pick_non_repeating_image(history, no_repeat_days=no_repeat_days)
     image_path = os.path.join(PACKAGING_DIR, chosen_image)
 
-    no_repeat_music_days = rules["rules"].get("no_repeat_music_days", 7)
-    chosen_music = pick_non_repeating_music(history, no_repeat_days=no_repeat_music_days)
-    music_path = os.path.join(MUSIC_DIR, chosen_music) if chosen_music else None
-
     bucket = "posts" if mode == "post" else "stories"
     recent_headlines = [e.get("headline", "") for e in history.get(bucket, [])[-14:]]
 
     copy_data = generate_copy(mode=mode, rules=rules, recent_headlines=recent_headlines)
 
-    # Rotate through the 4 luxury editorial themes cleanly
+    no_repeat_music_days = rules["rules"].get("no_repeat_music_days", 7)
+    preferred_genre = copy_data.get("music_genre", "indian_and_world")
+    chosen_music, actual_genre = pick_non_repeating_music(
+        history=history,
+        preferred_genre=preferred_genre,
+        rules=rules,
+        no_repeat_days=no_repeat_music_days,
+    )
+    music_path = os.path.join(MUSIC_DIR, chosen_music) if chosen_music else None
+
     total_count = len(history.get("posts", [])) + len(history.get("stories", []))
     theme_idx = total_count % len(THEMES)
 
@@ -140,6 +183,7 @@ def prepare(mode: str, dry_run: bool = False) -> dict:
         "mode": mode,
         "image": chosen_image,
         "music": chosen_music,
+        "music_genre": actual_genre,
         "theme": render_res["theme"],
         "headline": copy_data["headline"],
         "caption": copy_data.get("full_caption", ""),
@@ -149,7 +193,10 @@ def prepare(mode: str, dry_run: bool = False) -> dict:
     if not dry_run:
         save_json(PENDING_META_PATH, meta)
 
-    print(f"[main] Prepared {mode.upper()} | Image: {chosen_image} | Theme: {render_res['theme']} | File: {media_rel}")
+    print(
+        f"[main] Prepared {mode.upper()} | Image: {chosen_image} | "
+        f"Music: {chosen_music} ({actual_genre}) | Theme: {render_res['theme']}"
+    )
     return meta
 
 
@@ -176,6 +223,7 @@ def publish(mode: str) -> None:
         "date": meta["date"],
         "image": meta["image"],
         "music": meta.get("music"),
+        "music_genre": meta.get("music_genre"),
         "theme": meta["theme"],
         "headline": meta["headline"],
         "ig_media_id": ig_media_id,
