@@ -181,7 +181,21 @@ def prepare(mode: str, dry_run: bool = False) -> dict:
         music_path = os.path.join(MUSIC_DIR, chosen_music) if chosen_music else None
 
         try:
+            from stock_media import fetch_stock_image
             with tempfile.TemporaryDirectory() as vo_tmp:
+                stock_fallbacks = [
+                    "scene1_evening_chai.jpg",
+                    "scene2_fried_snacks.jpg",
+                    "scene3_roasted_makhana.jpg",
+                ]
+                stock_images = {}
+                for i_s, fb_name in enumerate(stock_fallbacks):
+                    q = reel_script["scenes"][i_s].get("stock_query", "")
+                    out_s = os.path.join(vo_tmp, f"stock_s{i_s + 1}.jpg")
+                    stock_images[f"scene{i_s + 1}"] = (
+                        fetch_stock_image(q, out_s, fallback_filename=fb_name)
+                        if q else os.path.join(ROOT, "assets", "stock", fb_name)
+                    )
                 vo_data = generate_scene_voiceovers(
                     scenes=reel_script["scenes"],
                     work_dir=vo_tmp,
@@ -197,6 +211,7 @@ def prepare(mode: str, dry_run: bool = False) -> dict:
                     total_duration=vo_data["total_duration"],
                     output_dir=PUBLISHED_DIR,
                     music_path=music_path,
+                    stock_images=stock_images,
                     fps=int(rules["rules"].get("fps", 30)),
                 )
             media_rel = os.path.relpath(render_res["mp4_path"], ROOT)

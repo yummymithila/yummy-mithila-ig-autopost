@@ -1,10 +1,20 @@
 """Hindi female voiceover generator (Microsoft Edge Neural TTS: hi-IN-SwaraNeural) with word-level timestamps."""
 import asyncio
-import json
 import os
+import re
 import subprocess
 
 DEFAULT_VOICE = "hi-IN-SwaraNeural"
+
+
+def _normalize_brand_pronunciation(text: str) -> str:
+    """
+    Ensure 'Yummy Mithila' is spoken smoothly in one neutral flow without stretching 'Yummy'.
+    Replaces drawn-out 'यम्मी मिथिला' with crisp 'यमी मिथिला'.
+    """
+    text = re.sub(r"यम्मी\s+मिथिला", "यमी मिथिला", text)
+    text = re.sub(r"Yummy\s+Mithila", "यमी मिथिला", text, flags=re.IGNORECASE)
+    return text
 
 
 def _probe_duration(audio_path: str) -> float:
@@ -23,7 +33,8 @@ def _probe_duration(audio_path: str) -> float:
 async def _run_edge_tts(text: str, out_mp3: str, voice: str = DEFAULT_VOICE, rate: str = "+4%") -> list[dict]:
     import edge_tts
 
-    communicate = edge_tts.Communicate(text=text, voice=voice, rate=rate)
+    clean_text = _normalize_brand_pronunciation(text)
+    communicate = edge_tts.Communicate(text=clean_text, voice=voice, rate=rate)
     word_timings = []
     with open(out_mp3, "wb") as audio_file:
         async for chunk in communicate.stream():
@@ -70,7 +81,7 @@ def generate_scene_voiceovers(
     all_words = []
     concat_parts = []
     cursor = 0.0
-    gap_sec = 0.25
+    gap_sec = 0.22
 
     for idx, sc in enumerate(scenes):
         spoken = sc.get("voiceover_hi", "").strip()
@@ -80,7 +91,6 @@ def generate_scene_voiceovers(
         timings = asyncio.run(_run_edge_tts(spoken, mp3_path, voice=voice))
         dur = _probe_duration(mp3_path)
 
-        # Map exact word timings to display subtitles (clean Hinglish/English or Hindi)
         if timings and caption_words == spoken:
             mapped = [
                 {"word": w["word"], "start": cursor + w["start"], "end": cursor + w["end"]}
@@ -99,7 +109,6 @@ def generate_scene_voiceovers(
         concat_parts.append(mp3_path)
         cursor += dur + gap_sec
 
-    # Concatenate scene audio files with crisp 0.25s silence between scenes
     full_vo_path = os.path.join(work_dir, "full_voiceover.wav")
     inputs = []
     filter_parts = []
@@ -116,7 +125,7 @@ def generate_scene_voiceovers(
 
     return {
         "voiceover_path": full_vo_path,
-        "total_duration": cursor + 0.4,
+        "total_duration": cursor + 0.45,
         "scenes": scene_meta,
         "words": all_words,
     }
