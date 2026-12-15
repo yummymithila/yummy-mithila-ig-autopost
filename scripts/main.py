@@ -14,6 +14,7 @@ ROOT = os.path.dirname(os.path.dirname(__file__))
 RULES_PATH = os.path.join(ROOT, "config", "rules.json")
 HISTORY_PATH = os.path.join(ROOT, "data", "history.json")
 PACKAGING_DIR = os.path.join(ROOT, "assets", "packaging")
+MUSIC_DIR = os.path.join(ROOT, "assets", "music")
 PUBLISHED_DIR = os.path.join(ROOT, "published")
 PENDING_META_PATH = os.path.join(PUBLISHED_DIR, "pending_meta.json")
 
@@ -59,6 +60,38 @@ def pick_non_repeating_image(history: dict, no_repeat_days: int = 7) -> str:
     return random.choice(candidates)
 
 
+
+def pick_non_repeating_music(history: dict, no_repeat_days: int = 7) -> str | None:
+    """Pick a music track that has NOT been used in any post or story within the last 7 days."""
+    if not os.path.isdir(MUSIC_DIR):
+        return None
+    all_tracks = sorted(
+        f for f in os.listdir(MUSIC_DIR)
+        if not f.startswith(".") and f.lower().endswith((".mp3", ".wav", ".m4a", ".aac"))
+    )
+    if not all_tracks:
+        return None
+
+    cutoff = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=no_repeat_days)).date()
+    recently_used = set()
+    for bucket in ("posts", "stories"):
+        for entry in history.get(bucket, []):
+            try:
+                dt = datetime.date.fromisoformat(entry["date"])
+                if dt >= cutoff and entry.get("music"):
+                    recently_used.add(entry["music"])
+            except Exception:
+                pass
+
+    candidates = [t for t in all_tracks if t not in recently_used]
+    if not candidates:
+        used_order = [e.get("music") for e in (history.get("posts", []) + history.get("stories", [])) if e.get("music")]
+        candidates = sorted(all_tracks, key=lambda x: used_order.index(x) if x in used_order else -1)
+        return candidates[0]
+
+    return random.choice(candidates)
+
+
 def prepare(mode: str, dry_run: bool = False) -> dict:
     rules = load_json(RULES_PATH)
     history = load_json(HISTORY_PATH)
@@ -66,6 +99,10 @@ def prepare(mode: str, dry_run: bool = False) -> dict:
     no_repeat_days = rules["rules"].get("no_repeat_image_days", 7)
     chosen_image = pick_non_repeating_image(history, no_repeat_days=no_repeat_days)
     image_path = os.path.join(PACKAGING_DIR, chosen_image)
+
+    no_repeat_music_days = rules["rules"].get("no_repeat_music_days", 7)
+    chosen_music = pick_non_repeating_music(history, no_repeat_days=no_repeat_music_days)
+    music_path = os.path.join(MUSIC_DIR, chosen_music) if chosen_music else None
 
     bucket = "posts" if mode == "post" else "stories"
     recent_headlines = [e.get("headline", "") for e in history.get(bucket, [])[-14:]]
@@ -94,6 +131,7 @@ def prepare(mode: str, dry_run: bool = False) -> dict:
         make_video=make_video,
         duration_sec=float(rules["rules"].get("video_duration_seconds", 6.5)),
         fps=int(rules["rules"].get("fps", 30)),
+        music_path=music_path,
     )
 
     media_rel = os.path.relpath(render_res["mp4_path"] if make_video else render_res["jpg_path"], ROOT)
@@ -101,6 +139,7 @@ def prepare(mode: str, dry_run: bool = False) -> dict:
         "date": datetime.datetime.now(datetime.timezone.utc).date().isoformat(),
         "mode": mode,
         "image": chosen_image,
+        "music": chosen_music,
         "theme": render_res["theme"],
         "headline": copy_data["headline"],
         "caption": copy_data.get("full_caption", ""),
@@ -136,6 +175,7 @@ def publish(mode: str) -> None:
     history.setdefault(bucket, []).append({
         "date": meta["date"],
         "image": meta["image"],
+        "music": meta.get("music"),
         "theme": meta["theme"],
         "headline": meta["headline"],
         "ig_media_id": ig_media_id,

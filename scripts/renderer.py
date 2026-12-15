@@ -331,6 +331,7 @@ def render_creative(
     make_video: bool = True,
     duration_sec: float = 6.5,
     fps: int = 30,
+    music_path: str | None = None,
 ) -> dict:
     """Render static JPG + optional smooth animated MP4 (1080x1920 or 1080x1350)."""
     os.makedirs(output_dir, exist_ok=True)
@@ -451,8 +452,8 @@ def render_creative(
                 if not f.startswith(".") and f.lower().endswith((".mp3", ".wav", ".m4a", ".aac"))
             ) if os.path.isdir(music_dir) else []
 
-            if music_files:
-                track = music_files[theme_index % len(music_files)]
+            track = music_path if (music_path and os.path.exists(music_path)) else (music_files[theme_index % len(music_files)] if music_files else None)
+            if track:
                 start_offset = (theme_index * 12) % 36
                 fade_out_start = max(0.5, duration_sec - 1.0)
                 cmd = [

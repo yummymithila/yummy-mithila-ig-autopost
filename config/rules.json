@@ -17,7 +17,8 @@
     "post_format": "REEL",
     "story_format": "VIDEO",
     "video_duration_seconds": 6.5,
-    "fps": 30
+    "fps": 30,
+    "no_repeat_music_days": 7
   },
   "post": {
     "theme": "Benefits of Makhana & Buy on Flipkart",
