@@ -207,6 +207,8 @@ def render_morning_story(
     stock_image_path: str | None,
     output_dir: str,
     music_path: str | None = None,
+    voiceover_path: str | None = None,
+    beat_windows: list[dict] | None = None,
     duration_sec: float = 20.0,
     fps: int = 30,
 ) -> dict:
@@ -232,11 +234,21 @@ def render_morning_story(
     f_sans_med = _load_font(fonts["sans_medium"], 26)
     f_cap = _load_font(fonts["sans_semibold"], 24)
 
-    beat_dur = duration_sec / 4.0  # 5.0 seconds per beat
+    beat_dur = duration_sec / 4.0  # fallback 5.0 seconds per beat
 
     def render_frame(t: float) -> Image.Image:
-        beat = min(3, int(t // beat_dur))
-        lt = t - beat * beat_dur
+        if beat_windows and len(beat_windows) >= 4:
+            beat = 3
+            for i_w, w in enumerate(beat_windows[:4]):
+                if t < w["end"]:
+                    beat = i_w
+                    break
+            lt = max(0.0, t - beat_windows[beat]["start"])
+            cur_beat_dur = max(0.1, beat_windows[beat]["duration"])
+        else:
+            beat = min(3, int(t // beat_dur))
+            lt = t - beat * beat_dur
+            cur_beat_dur = beat_dur
         canvas = base_bg.copy()
         d = ImageDraw.Draw(canvas)
 
@@ -308,7 +320,7 @@ def render_morning_story(
             pol = _make_polaroid(
                 stock_img, 650, 480,
                 story_data.get("photo_caption", "mindful morning choices"),
-                f_cap, angle=-2.4, zoom=1.0 + 0.06 * (lt / beat_dur), y_bias=0.55,
+                f_cap, angle=-2.4, zoom=1.0 + 0.06 * (lt / cur_beat_dur), y_bias=0.55,
             )
             canvas.alpha_composite(pol, ((W - pol.width) // 2, 360 + int(36 * (1 - p1))))
 
@@ -345,7 +357,7 @@ def render_morning_story(
             pol = _make_polaroid(
                 jar_img, 610, 610,
                 "Yummy Mithila • Roasted Makhana",
-                f_cap, angle=2.0, zoom=1.02 + 0.06 * (lt / beat_dur), y_bias=0.48,
+                f_cap, angle=2.0, zoom=1.02 + 0.06 * (lt / cur_beat_dur), y_bias=0.48,
             )
             canvas.alpha_composite(pol, ((W - pol.width) // 2, 345 + int(34 * (1 - p1))))
 
@@ -430,7 +442,42 @@ def render_morning_story(
             render_frame(t).save(os.path.join(tmpdir, f"frame_{idx:04d}.jpg"), "JPEG", quality=88)
 
         fade_out = max(0.5, duration_sec - 1.4)
-        if music_path and os.path.exists(music_path):
+        has_vo = bool(voiceover_path and os.path.exists(voiceover_path))
+        has_bg = bool(music_path and os.path.exists(music_path))
+        if has_vo and has_bg:
+            filter_audio = (
+                f"[1:a]volume=1.15[vo];"
+                f"[2:a]volume=0.16,afade=t=in:st=0:d=0.6,afade=t=out:st={fade_out:.2f}:d=1.4[bg];"
+                f"[vo][bg]amix=inputs=2:duration=first:dropout_transition=2[aout]"
+            )
+            cmd = [
+                "ffmpeg", "-y",
+                "-framerate", str(fps),
+                "-i", os.path.join(tmpdir, "frame_%04d.jpg"),
+                "-i", voiceover_path,
+                "-stream_loop", "-1", "-i", music_path,
+                "-t", f"{duration_sec:.2f}",
+                "-filter_complex", filter_audio,
+                "-map", "0:v", "-map", "[aout]",
+                "-c:v", "libx264", "-pix_fmt", "yuv420p", "-profile:v", "high", "-level", "4.0", "-crf", "21",
+                "-c:a", "aac", "-b:a", "160k",
+                "-movflags", "+faststart",
+                mp4_path,
+            ]
+        elif has_vo:
+            cmd = [
+                "ffmpeg", "-y",
+                "-framerate", str(fps),
+                "-i", os.path.join(tmpdir, "frame_%04d.jpg"),
+                "-i", voiceover_path,
+                "-t", f"{duration_sec:.2f}",
+                "-map", "0:v", "-map", "1:a",
+                "-c:v", "libx264", "-pix_fmt", "yuv420p", "-profile:v", "high", "-level", "4.0", "-crf", "21",
+                "-c:a", "aac", "-b:a", "160k",
+                "-movflags", "+faststart",
+                mp4_path,
+            ]
+        elif has_bg:
             cmd = [
                 "ffmpeg", "-y",
                 "-framerate", str(fps),

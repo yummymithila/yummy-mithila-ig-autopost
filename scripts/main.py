@@ -268,13 +268,38 @@ def prepare(mode: str, dry_run: bool = False) -> dict:
         with tempfile.TemporaryDirectory() as st_tmp:
             st_q = copy_data.get("stock_query", "Roasted Makhana Foxnut")
             st_img = fetch_stock_image(st_q, os.path.join(st_tmp, "story_stock.jpg"), fallback_filename="scene3_roasted_makhana.jpg")
+            default_vo_beats = [
+                "सुबह ग्यारह बजे की चाय के साथ आप क्या खाते हो? बिस्किट और नमकीन, या हल्का रोस्टेड मखाना?",
+                "आज की हेल्दी आदत, स्नैक पैकेट के पीछे ऑयल ज़रूर पढ़ें। पाम ऑयल छोड़ो, ऑलिव ऑयल रोस्टेड चुनें।",
+                "यमी मिथिला का रोस्टेड मखाना है सौ प्रतिशत होममेड, ऑलिव ऑयल में रोस्टेड और ज़ीरो प्रिजर्वेटिव्स के साथ।",
+                "फ्लिपकार्ट पर यमी मिथिला सर्च करके आज ही ऑर्डर करें, या नीचे मखाना रिप्लाई करके डायरेक्ट लिंक पाएं!",
+            ]
+            vo_lines = copy_data.get("beat_voiceovers_hi") or default_vo_beats
+            if len(vo_lines) != 4:
+                vo_lines = default_vo_beats
+            vo_path, beat_wins, st_dur = None, None, float(rules["rules"].get("story_duration_seconds", 20.0))
+            if vo_cfg.get("enabled", True):
+                try:
+                    st_voice = vo_cfg.get("story_voice", "hi-IN-MadhurNeural")
+                    vo_data = generate_scene_voiceovers(
+                        scenes=[{"voiceover_hi": ln, "subtitle_en": ln} for ln in vo_lines],
+                        work_dir=st_tmp,
+                        voice=st_voice,
+                    )
+                    vo_path = vo_data["voiceover_path"]
+                    beat_wins = vo_data["scenes"]
+                    st_dur = max(18.0, vo_data["total_duration"])
+                except Exception as e:
+                    print(f"[main] Story male voiceover fallback to music-only: {e}")
             render_res = render_morning_story(
                 story_data=copy_data,
                 jar_image_path=image_path,
                 stock_image_path=st_img,
                 output_dir=PUBLISHED_DIR,
                 music_path=music_path,
-                duration_sec=float(rules["rules"].get("story_duration_seconds", 20.0)),
+                voiceover_path=vo_path,
+                beat_windows=beat_wins,
+                duration_sec=st_dur,
                 fps=int(rules["rules"].get("fps", 30)),
             )
     else:

@@ -236,6 +236,12 @@ Return ONLY valid JSON with these exact keys:
   "poll_option_b": "Healthy roasted makhana swap (max 26 chars)",
   "photo_caption": "2-4 word lowercase polaroid caption",
   "stock_query": "2-4 word real photo query for Wikimedia Commons",
+  "beat_voiceovers_hi": [
+    "10-12 words Devanagari Hindi morning poll question for male voice hi-IN-MadhurNeural",
+    "10-12 words Devanagari Hindi daily healthy food habit tip",
+    "10-12 words Devanagari Hindi introducing यमी मिथिला roasted makhana (always write यमी मिथिला)",
+    "10-12 words Devanagari Hindi Flipkart CTA + reply MAKHANA for link"
+  ],
   "cta_text": "Buy Healthy Makhana on Flipkart",
   "music_genre": "one exact genre key from the list above"
 }}"""

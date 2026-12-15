@@ -23,7 +23,8 @@
     "voiceover": {
       "enabled": true,
       "voice": "hi-IN-SwaraNeural",
-      "language": "hi-IN"
+      "language": "hi-IN",
+      "story_voice": "hi-IN-MadhurNeural"
     },
     "story_duration_seconds": 20.0
   },
