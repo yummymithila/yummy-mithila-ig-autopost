@@ -255,8 +255,8 @@ def _build_static_layers(
 
     # Decorative gold divider bar
     bar_w = 120
-    td.rounded_rectangle(((canvas_w - bar_w) // 2, y + 8, (canvas_w + bar_w) // 2, y + 14), radius=3, fill=theme["gold"])
-    y += 32
+    td.rounded_rectangle(((canvas_w - bar_w) // 2, y + 18, (canvas_w + bar_w) // 2, y + 24), radius=3, fill=theme["gold"])
+    y += 46
 
     body_txt = copy_data.get("subheadline") if mode == "post" else copy_data.get("habit_tip", "")
     b_lines = _wrap_text(td, body_txt, f_sub, canvas_w - 2 * pad - 20)[:3]
@@ -444,22 +444,52 @@ def render_creative(
                 f_img = compose_frame(t)
                 f_img.save(os.path.join(tmpdir, f"frame_{idx:04d}.jpg"), "JPEG", quality=90)
 
-            cmd = [
-                "ffmpeg", "-y",
-                "-framerate", str(fps),
-                "-i", os.path.join(tmpdir, "frame_%04d.jpg"),
-                "-f", "lavfi", "-i", "anullsrc=channel_layout=stereo:sample_rate=44100",
-                "-c:v", "libx264",
-                "-pix_fmt", "yuv420p",
-                "-profile:v", "high",
-                "-level", "4.0",
-                "-crf", "20",
-                "-c:a", "aac",
-                "-b:a", "128k",
-                "-shortest",
-                "-movflags", "+faststart",
-                mp4_path,
-            ]
+            music_dir = os.path.join(ROOT, "assets", "music")
+            music_files = sorted(
+                os.path.join(music_dir, f)
+                for f in os.listdir(music_dir)
+                if not f.startswith(".") and f.lower().endswith((".mp3", ".wav", ".m4a", ".aac"))
+            ) if os.path.isdir(music_dir) else []
+
+            if music_files:
+                track = music_files[theme_index % len(music_files)]
+                start_offset = (theme_index * 12) % 36
+                fade_out_start = max(0.5, duration_sec - 1.0)
+                cmd = [
+                    "ffmpeg", "-y",
+                    "-framerate", str(fps),
+                    "-i", os.path.join(tmpdir, "frame_%04d.jpg"),
+                    "-ss", str(start_offset), "-stream_loop", "-1", "-i", track,
+                    "-t", f"{duration_sec:.2f}",
+                    "-c:v", "libx264",
+                    "-pix_fmt", "yuv420p",
+                    "-profile:v", "high",
+                    "-level", "4.0",
+                    "-crf", "20",
+                    "-af", f"afade=t=in:st=0:d=0.4,afade=t=out:st={fade_out_start:.2f}:d=1.0,volume=0.85",
+                    "-c:a", "aac",
+                    "-b:a", "128k",
+                    "-shortest",
+                    "-movflags", "+faststart",
+                    mp4_path,
+                ]
+            else:
+                cmd = [
+                    "ffmpeg", "-y",
+                    "-framerate", str(fps),
+                    "-i", os.path.join(tmpdir, "frame_%04d.jpg"),
+                    "-f", "lavfi", "-i", "anullsrc=channel_layout=stereo:sample_rate=44100",
+                    "-c:v", "libx264",
+                    "-pix_fmt", "yuv420p",
+                    "-profile:v", "high",
+                    "-level", "4.0",
+                    "-crf", "20",
+                    "-c:a", "aac",
+                    "-b:a", "128k",
+                    "-shortest",
+                    "-movflags", "+faststart",
+                    mp4_path,
+                ]
             subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
 
     return {
