@@ -1,12 +1,12 @@
 {
   "date": "2026-12-16",
-  "mode": "post",
-  "image": "ym_pack_20.jpg",
-  "music": "lofi_and_chill/02_saffron_dawn.mp3",
-  "music_genre": "lofi_and_chill",
-  "theme": "Kinetic Editorial Reel (Hindi VO)",
-  "headline": "Beat 4 PM Office Slump Naturally",
-  "caption": "Bookmark this for your workday! Refined-flour biscuits spike blood sugar and trigger afternoon sleepiness. Switch to low-glycemic roasted makhana for clean focus till 7 PM.\n\nSearch 'Yummy Mithila' on Flipkart and tag your office desk buddy!\n\n#YummyMithila #MakhanaBenefits #HealthySnacking #RoastedMakhana #FoxNuts #GuiltFreeSnacking #MithilaTaste #IndianSuperfood #HealthySnacksIndia #BuyOnFlipkart",
+  "mode": "story",
+  "image": "ym_pack_22.jpg",
+  "music": "happy_and_upbeat/07 Tears of Joy.mp3",
+  "music_genre": "happy_and_upbeat",
+  "theme": "Morning Botanical Story (20s)",
+  "headline": "Hydrate First, Snack Smart",
+  "caption": "",
   "is_video": true,
-  "media_rel_path": "published/latest_post.mp4"
+  "media_rel_path": "published/latest_story.mp4"
 }
