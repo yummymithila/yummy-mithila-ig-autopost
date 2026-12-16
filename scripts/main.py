@@ -340,9 +340,9 @@ def prepare(mode: str, dry_run: bool = False, skip_if_posted_today: bool = False
                         scenes=[{"voiceover_hi": ln, "subtitle_en": ln} for ln in vo_lines],
                         work_dir=st_tmp,
                         voice=st_voice,
-                        gemini_voice=vo_cfg.get("gemini_story_voice", "Orus"),
-                        style_note="warm, friendly, natural Indian male morning wellness host, crisp conversational pace",
-                        speed_factor=1.14,
+                        gemini_voice=vo_cfg.get("gemini_story_voice", "Puck"),
+                        style_note="warm, upbeat, friendly Indian male wellness host, crisp conversational pace",
+                        speed_factor=1.12,
                         tail_sec=float(vo_cfg.get("tail_seconds", 0.85)),
                     )
                     vo_path = vo_data["voiceover_path"]

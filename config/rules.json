@@ -25,7 +25,7 @@
       "enabled": true,
       "provider": "gemini",
       "gemini_reel_voice": "Aoede",
-      "gemini_story_voice": "Orus",
+      "gemini_story_voice": "Puck",
       "voice": "hi-IN-SwaraNeural",
       "story_voice": "hi-IN-MadhurNeural",
       "language": "hi-IN",
