@@ -147,9 +147,29 @@ QUEUED_REEL_MP4 = os.path.join(PUBLISHED_DIR, "queued_next_reel.mp4")
 QUEUED_REEL_META = os.path.join(PUBLISHED_DIR, "queued_next_reel.json")
 
 
-def prepare(mode: str, dry_run: bool = False) -> dict:
+def daily_limit_reached(history: dict, mode: str) -> bool:
+    """Return True if today's scheduled daily cap is already met (1 Reel/day, 2 Stories/day)."""
+    today = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
+    bucket = "posts" if mode == "post" else "stories"
+    limit = 1 if mode == "post" else 2
+    today_count = sum(1 for e in history.get(bucket, []) if e.get("date") == today)
+    return today_count >= limit
+
+
+def should_skip_today(history: dict, mode: str, skip_flag: bool = False) -> bool:
+    env_skip = os.environ.get("SKIP_IF_POSTED_TODAY", "0").strip() == "1"
+    if (skip_flag or env_skip) and daily_limit_reached(history, mode):
+        today = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
+        print(f"[main] Daily limit already reached for {mode} on {today}; skipping scheduled run.")
+        return True
+    return False
+
+
+def prepare(mode: str, dry_run: bool = False, skip_if_posted_today: bool = False) -> dict:
     rules = load_json(RULES_PATH)
     history = load_json(HISTORY_PATH)
+    if should_skip_today(history, mode, skip_if_posted_today):
+        return {"skipped": True, "mode": mode}
 
     # One-time pre-approved Reel override (publishes once on next 6 PM run, then clears)
     if mode == "post" and os.path.exists(QUEUED_REEL_MP4) and os.path.exists(QUEUED_REEL_META):
@@ -372,7 +392,10 @@ def prepare(mode: str, dry_run: bool = False) -> dict:
     return meta
 
 
-def publish(mode: str) -> None:
+def publish(mode: str, skip_if_posted_today: bool = False) -> None:
+    history = load_json(HISTORY_PATH)
+    if should_skip_today(history, mode, skip_if_posted_today):
+        return
     meta = load_json(PENDING_META_PATH)
     if meta["mode"] != mode:
         raise RuntimeError(f"Pending meta mode mismatch: expected {mode}, got {meta['mode']}")
@@ -415,12 +438,13 @@ def main():
     parser.add_argument("--prepare-only", action="store_true")
     parser.add_argument("--publish-only", action="store_true")
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--skip-if-posted-today", action="store_true")
     args = parser.parse_args()
 
     if args.publish_only:
-        publish(args.mode)
+        publish(args.mode, skip_if_posted_today=args.skip_if_posted_today)
     else:
-        prepare(args.mode, dry_run=args.dry_run)
+        prepare(args.mode, dry_run=args.dry_run, skip_if_posted_today=args.skip_if_posted_today)
 
 
 if __name__ == "__main__":

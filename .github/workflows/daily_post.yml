@@ -1,9 +1,9 @@
-name: Daily Instagram Post (6:00 PM IST)
+name: Daily Instagram Post (5:47 PM IST)
 
 on:
   schedule:
-    # 6:00 PM IST = 12:30 UTC
-    - cron: "30 12 * * *"
+    # 5:47 PM IST = 12:17 UTC (off-peak minute to reduce GitHub Actions cron delay)
+    - cron: "17 12 * * *"
   workflow_dispatch: {}
 
 permissions:
@@ -29,6 +29,7 @@ jobs:
       - name: Generate animated Post
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          SKIP_IF_POSTED_TODAY: ${{ github.event_name == 'schedule' && '1' || '0' }}
         run: python scripts/main.py --mode post --prepare-only
 
       - name: Host generated media on GitHub (zero Cloudinary)
@@ -43,6 +44,7 @@ jobs:
         env:
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
           IG_ACCOUNT_ID: ${{ secrets.IG_ACCOUNT_ID }}
+          SKIP_IF_POSTED_TODAY: ${{ github.event_name == 'schedule' && '1' || '0' }}
         run: python scripts/main.py --mode post --publish-only
 
       - name: Save 7-day non-repeat history

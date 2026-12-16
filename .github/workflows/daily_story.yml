@@ -1,11 +1,11 @@
-name: Daily Instagram Stories (11:00 AM & 8:30 PM IST)
+name: Daily Instagram Stories (10:47 AM & 8:17 PM IST)
 
 on:
   schedule:
-    # Story #1: 11:00 AM IST = 05:30 UTC
-    - cron: "30 5 * * *"
-    # Story #2: 8:30 PM IST = 15:00 UTC
-    - cron: "0 15 * * *"
+    # Story #1: 10:47 AM IST = 05:17 UTC (off-peak minute to reduce cron delay)
+    - cron: "17 5 * * *"
+    # Story #2: 8:17 PM IST = 14:47 UTC (off-peak minute to reduce cron delay)
+    - cron: "47 14 * * *"
   workflow_dispatch: {}
 
 permissions:
@@ -31,6 +31,7 @@ jobs:
       - name: Generate animated Story
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          SKIP_IF_POSTED_TODAY: ${{ github.event_name == 'schedule' && '1' || '0' }}
         run: python scripts/main.py --mode story --prepare-only
 
       - name: Host generated media on GitHub (zero Cloudinary)
@@ -45,6 +46,7 @@ jobs:
         env:
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
           IG_ACCOUNT_ID: ${{ secrets.IG_ACCOUNT_ID }}
+          SKIP_IF_POSTED_TODAY: ${{ github.event_name == 'schedule' && '1' || '0' }}
         run: python scripts/main.py --mode story --publish-only
 
       - name: Save 7-day non-repeat history
