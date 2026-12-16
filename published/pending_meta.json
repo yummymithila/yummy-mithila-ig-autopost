@@ -1,13 +1,12 @@
 {
   "date": "2026-12-16",
   "mode": "post",
-  "image": "ym_pack_03.jpg",
-  "music": "indian_and_world/01_saffron_and_silk.mp3",
-  "music_genre": "indian_and_world",
-  "theme": "Editorial Reel v2 (Gemini Aoede VO)",
-  "headline": "5 PM Craving Weight-Loss Swap",
-  "caption": "Save this 5 PM healthy snacking guide! Fried chips (~530 kcal/100g) cause evening sluggishness, while olive-oil roasted makhana (~347 kcal/100g) gives steady low-GI energy, plant protein, and fiber.\n\nSearch 'Yummy Mithila' on Flipkart to order 100% homemade roasted makhana—and comment your favourite flavour below!\n\n#YummyMithila #MakhanaBenefits #HealthySnacking #RoastedMakhana #FoxNuts #GuiltFreeSnacking #MithilaTaste #IndianSuperfood #HealthySnacksIndia #BuyOnFlipkart",
+  "image": "ym_pack_20.jpg",
+  "music": "lofi_and_chill/02_saffron_dawn.mp3",
+  "music_genre": "lofi_and_chill",
+  "theme": "Kinetic Editorial Reel (Hindi VO)",
+  "headline": "Beat 4 PM Office Slump Naturally",
+  "caption": "Bookmark this for your workday! Refined-flour biscuits spike blood sugar and trigger afternoon sleepiness. Switch to low-glycemic roasted makhana for clean focus till 7 PM.\n\nSearch 'Yummy Mithila' on Flipkart and tag your office desk buddy!\n\n#YummyMithila #MakhanaBenefits #HealthySnacking #RoastedMakhana #FoxNuts #GuiltFreeSnacking #MithilaTaste #IndianSuperfood #HealthySnacksIndia #BuyOnFlipkart",
   "is_video": true,
-  "media_rel_path": "published/latest_post.mp4",
-  "from_queue": true
+  "media_rel_path": "published/latest_post.mp4"
 }
