@@ -1,8 +1,9 @@
 """
 Hindi Voiceover Generator for Yummy Mithila:
 - Primary: Gemini 2.5 Flash Preview TTS (Aoede female for Reels, Orus male for Stories)
+  with automatic RPM pacing + retry backoff so a video never mixes two voices mid-reel.
 - Automatic Fallback: Microsoft Edge Neural TTS (hi-IN-SwaraNeural / hi-IN-MadhurNeural)
-  if Gemini TTS hits daily quota or errors, guaranteeing zero missed scheduled posts.
+  if Gemini TTS daily quota is genuinely exhausted, guaranteeing zero missed scheduled posts.
 - Tags every word with `scene_idx` so karaoke captions never bleed across scene cuts.
 """
 import asyncio
@@ -10,6 +11,7 @@ import base64
 import os
 import re
 import subprocess
+import time
 import wave
 import requests
 
@@ -46,11 +48,21 @@ def _write_pcm_wav(pcm_bytes: bytes, out_wav: str, sample_rate: int = 24000) -> 
         wf.writeframes(pcm_bytes)
 
 
-def _run_gemini_tts(text: str, out_wav: str, voice_name: str, style_note: str) -> bool:
-    """Synthesize natural Hindi speech via Gemini 2.5 Flash Preview TTS. Returns True on success."""
+def _run_gemini_tts(
+    text: str,
+    out_wav: str,
+    voice_name: str,
+    style_note: str,
+    max_attempts: int = 3,
+) -> tuple[bool, bool]:
+    """
+    Synthesize natural Hindi speech via Gemini 2.5 Flash Preview TTS.
+    Returns (success, daily_quota_exhausted).
+    Retries transient 429/500/503 errors with backoff so RPM spikes never break voice consistency.
+    """
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
     if not api_key:
-        return False
+        return False, True
 
     clean_text = _normalize_brand_pronunciation(text)
     prompt = (
@@ -73,30 +85,52 @@ def _run_gemini_tts(text: str, out_wav: str, voice_name: str, style_note: str) -
             },
         },
     }
-    try:
-        resp = requests.post(url, json=payload, timeout=45)
-        if resp.status_code != 200:
-            print(f"[voiceover] Gemini TTS HTTP {resp.status_code}, falling back to edge-tts")
-            return False
-        candidates = resp.json().get("candidates", [])
-        parts = candidates[0].get("content", {}).get("parts", []) if candidates else []
-        for part in parts:
-            inline = part.get("inlineData") or part.get("inline_data")
-            if inline and inline.get("data"):
-                raw = base64.b64decode(inline["data"])
-                mime = str(inline.get("mimeType") or inline.get("mime_type") or "")
-                # Parse sample rate if present (e.g., audio/L16;codec=pcm;rate=24000)
-                sr_match = re.search(r"rate=(\d+)", mime)
-                sr = int(sr_match.group(1)) if sr_match else 24000
-                if "wav" in mime.lower() or raw[:4] == b"RIFF":
-                    with open(out_wav, "wb") as f:
-                        f.write(raw)
-                else:
-                    _write_pcm_wav(raw, out_wav, sample_rate=sr)
-                return os.path.exists(out_wav) and os.path.getsize(out_wav) > 2000
-    except Exception as e:
-        print(f"[voiceover] Gemini TTS error ({e}), falling back to edge-tts")
-    return False
+
+    backoff_waits = [8, 22, 30]
+    for attempt in range(max_attempts):
+        try:
+            resp = requests.post(url, json=payload, timeout=50)
+            if resp.status_code == 200:
+                candidates = resp.json().get("candidates", [])
+                parts = candidates[0].get("content", {}).get("parts", []) if candidates else []
+                for part in parts:
+                    inline = part.get("inlineData") or part.get("inline_data")
+                    if inline and inline.get("data"):
+                        raw = base64.b64decode(inline["data"])
+                        mime = str(inline.get("mimeType") or inline.get("mime_type") or "")
+                        sr_match = re.search(r"rate=(\d+)", mime)
+                        sr = int(sr_match.group(1)) if sr_match else 24000
+                        if "wav" in mime.lower() or raw[:4] == b"RIFF":
+                            with open(out_wav, "wb") as f:
+                                f.write(raw)
+                        else:
+                            _write_pcm_wav(raw, out_wav, sample_rate=sr)
+                        if os.path.exists(out_wav) and os.path.getsize(out_wav) > 2000:
+                            return True, False
+                print(f"[voiceover] Gemini TTS returned empty audio on attempt {attempt + 1}")
+            elif resp.status_code in (429, 500, 502, 503, 504):
+                body_lower = resp.text.lower()
+                if resp.status_code == 429 and ("perday" in body_lower or "daily" in body_lower or "rpd" in body_lower):
+                    print("[voiceover] Gemini TTS daily quota exhausted; switching cleanly to edge-tts.")
+                    return False, True
+                wait_s = backoff_waits[min(attempt, len(backoff_waits) - 1)]
+                print(
+                    f"[voiceover] Gemini TTS HTTP {resp.status_code} (attempt {attempt + 1}/{max_attempts}), "
+                    f"waiting {wait_s}s before retry..."
+                )
+                if attempt < max_attempts - 1:
+                    time.sleep(wait_s)
+                    continue
+            else:
+                print(f"[voiceover] Gemini TTS HTTP {resp.status_code}; switching to edge-tts.")
+                return False, False
+        except Exception as e:
+            wait_s = backoff_waits[min(attempt, len(backoff_waits) - 1)]
+            print(f"[voiceover] Gemini TTS error ({e}) on attempt {attempt + 1}/{max_attempts}")
+            if attempt < max_attempts - 1:
+                time.sleep(wait_s)
+                continue
+    return False, False
 
 
 async def _run_edge_tts(text: str, out_mp3: str, voice: str = DEFAULT_VOICE, rate: str = "+4%") -> list[dict]:
@@ -151,9 +185,10 @@ def generate_scene_voiceovers(
     tail_sec: float = 0.85,
 ) -> dict:
     """
-    Generate per-scene Hindi voiceovers (Gemini TTS primary -> edge-tts automatic fallback),
-    concatenate into one WAV track with clean gaps + ending tail, and return scene windows &
-    scene-tagged word timings.
+    Generate per-scene Hindi voiceovers with single-voice consistency:
+    - Tries Gemini TTS (Aoede / Orus) with RPM pacing & backoff retries.
+    - If Scene 0 cannot use Gemini TTS (e.g., daily quota reached), uses edge-tts
+      consistently across ALL scenes so audio never switches voice mid-video.
     """
     os.makedirs(work_dir, exist_ok=True)
     scene_meta = []
@@ -162,6 +197,7 @@ def generate_scene_voiceovers(
     cursor = 0.0
     gap_sec = 0.22
     provider_used = "edge-tts"
+    use_gemini = bool(gemini_voice)
 
     for idx, sc in enumerate(scenes):
         spoken = sc.get("voiceover_hi", "").strip()
@@ -169,10 +205,22 @@ def generate_scene_voiceovers(
         raw_audio = os.path.join(work_dir, f"vo_scene_{idx:02d}.wav")
 
         ok = False
-        if gemini_voice:
-            ok = _run_gemini_tts(spoken, raw_audio, voice_name=gemini_voice, style_note=style_note)
+        if use_gemini and gemini_voice:
+            if idx > 0:
+                # Gentle RPM pacing between scenes to prevent free-tier 429 bursts
+                time.sleep(1.8)
+            ok, daily_exhausted = _run_gemini_tts(
+                spoken,
+                raw_audio,
+                voice_name=gemini_voice,
+                style_note=style_note,
+                max_attempts=3 if idx > 0 else 2,
+            )
             if ok:
                 provider_used = f"gemini-tts:{gemini_voice}"
+            elif daily_exhausted or idx == 0:
+                # Disable Gemini for remaining scenes so the whole video stays one consistent voice
+                use_gemini = False
 
         if not ok:
             raw_audio = os.path.join(work_dir, f"vo_scene_{idx:02d}.mp3")

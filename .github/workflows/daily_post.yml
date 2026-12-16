@@ -1,10 +1,16 @@
-name: Daily Instagram Post (5:47 PM IST)
+name: Daily Instagram Post (6:00 PM IST target)
 
 on:
   schedule:
-    # 5:47 PM IST = 12:17 UTC (off-peak minute to reduce GitHub Actions cron delay)
-    - cron: "17 12 * * *"
+    # Target live time: 6:00 PM IST (12:30 UTC).
+    # Triggered 23 min early at 5:37 PM IST (12:07 UTC, off-peak odd minute)
+    # to absorb GitHub Actions queue delay + render/upload time.
+    - cron: "7 12 * * *"
   workflow_dispatch: {}
+
+concurrency:
+  group: yummy-mithila-daily-post
+  cancel-in-progress: false
 
 permissions:
   contents: write
@@ -37,8 +43,11 @@ jobs:
           git config user.name "Yummy Mithila Bot"
           git config user.email "bot@yummymithila.com"
           git add published/
-          git diff --cached --quiet || git commit -m "chore: render daily post"
-          git push
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: render daily post"
+            git pull --rebase origin main
+            git push
+          fi
 
       - name: Publish Post to Instagram (@yummymithila)
         env:
@@ -50,5 +59,8 @@ jobs:
       - name: Save 7-day non-repeat history
         run: |
           git add data/history.json published/
-          git diff --cached --quiet || git commit -m "chore: update post history"
-          git push
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: update post history"
+            git pull --rebase origin main
+            git push
+          fi

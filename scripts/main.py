@@ -23,6 +23,11 @@ PUBLISHED_DIR = os.path.join(ROOT, "published")
 PENDING_META_PATH = os.path.join(PUBLISHED_DIR, "pending_meta.json")
 
 AUDIO_EXTS = (".mp3", ".wav", ".m4a", ".aac")
+IST = datetime.timezone(datetime.timedelta(hours=5, minutes=30))
+
+
+def today_ist_iso() -> str:
+    return datetime.datetime.now(IST).date().isoformat()
 
 
 def load_json(path: str) -> dict:
@@ -148,8 +153,8 @@ QUEUED_REEL_META = os.path.join(PUBLISHED_DIR, "queued_next_reel.json")
 
 
 def daily_limit_reached(history: dict, mode: str) -> bool:
-    """Return True if today's scheduled daily cap is already met (1 Reel/day, 2 Stories/day)."""
-    today = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
+    """Return True if today's IST scheduled daily cap is already met (1 Reel/day, 2 Stories/day)."""
+    today = today_ist_iso()
     bucket = "posts" if mode == "post" else "stories"
     limit = 1 if mode == "post" else 2
     today_count = sum(1 for e in history.get(bucket, []) if e.get("date") == today)
@@ -159,8 +164,8 @@ def daily_limit_reached(history: dict, mode: str) -> bool:
 def should_skip_today(history: dict, mode: str, skip_flag: bool = False) -> bool:
     env_skip = os.environ.get("SKIP_IF_POSTED_TODAY", "0").strip() == "1"
     if (skip_flag or env_skip) and daily_limit_reached(history, mode):
-        today = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
-        print(f"[main] Daily limit already reached for {mode} on {today}; skipping scheduled run.")
+        today = today_ist_iso()
+        print(f"[main] Daily limit already reached for {mode} on {today} (IST); skipping scheduled run.")
         return True
     return False
 

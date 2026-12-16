@@ -8,9 +8,9 @@
     "strict_no_watermark": true
   },
   "schedule_ist": {
-    "story_time_1": "10:47 AM IST (05:17 UTC)",
-    "story_time_2": "8:17 PM IST (14:47 UTC)",
-    "post_time": "5:47 PM IST (12:17 UTC)"
+    "story_time_1": "11:00 AM IST target (cron 10:37 AM IST / 05:07 UTC)",
+    "story_time_2": "8:30 PM IST target (cron 8:07 PM IST / 14:37 UTC)",
+    "post_time": "6:00 PM IST target (cron 5:37 PM IST / 12:07 UTC)"
   },
   "rules": {
     "no_repeat_image_days": 7,

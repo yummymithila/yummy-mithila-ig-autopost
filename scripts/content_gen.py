@@ -1,9 +1,13 @@
 """Generate fresh, rule-compliant Instagram Post & Story copy + topic-matched music genre via Gemini API."""
+import datetime
 import json
 import os
 import random
 import re
+import time
 import requests
+
+IST = datetime.timezone(datetime.timedelta(hours=5, minutes=30))
 
 VALID_GENRES = (
     "indian_and_world",
@@ -215,11 +219,18 @@ Return ONLY valid JSON with these exact keys:
   "caption": "Engaging 2-paragraph Instagram caption (60-90 words) highlighting the makhana benefit and ending with a clear 'Buy Yummy Mithila on Flipkart' CTA. Do NOT include hashtags (we append them automatically)."
 }}"""
     else:
+        ist_hour = datetime.datetime.now(IST).hour
+        slot_label = "11:00 AM morning" if ist_hour < 15 else "8:30 PM evening"
+        slot_vibe = (
+            "mid-morning tea / workday healthy food habit"
+            if ist_hour < 15
+            else "evening wind-down / light guilt-free night snacking habit"
+        )
         prompt = f"""You are a senior social media copywriter for "{rules['brand']['name']}" ({rules['brand']['handle']}), an authentic Indian brand selling healthy, homemade, olive-oil roasted makhana on Flipkart.
 
-Create fresh content for today's 11 AM Instagram Story.
+Create fresh content for today's {slot_label} Instagram Story (focus: {slot_vibe}).
 Rules:
-- Share ONE simple, actionable daily healthy food habit (e.g., swapping fried evening snacks, mindful portioning, reading ingredient labels, staying hydrated before snacking, avoiding refined sugar slumps, packing clean travel/office snacks).
+- Share ONE simple, actionable daily healthy food habit suited to {slot_label} (e.g., swapping fried evening snacks, mindful portioning, reading ingredient labels, staying hydrated before snacking, avoiding late-night sugar/chips, packing clean office snacks).
 - Connect it naturally to choosing healthy makhana from Yummy Mithila and include a clear "Buy on Flipkart" CTA.
 - Do NOT repeat or closely paraphrase any of these recent headlines: {recent_str}
 - Never mention AI.
@@ -231,13 +242,13 @@ Return ONLY valid JSON with these exact keys:
   "eyebrow": "2-3 UPPERCASE WORDS (e.g. DAILY HEALTHY HABIT)",
   "headline": "3-5 punchy words (max 28 chars)",
   "habit_tip": "1 crisp, motivating tip (max 105 chars) linking the healthy habit to Yummy Mithila makhana",
-  "poll_question": "Short relatable 11 AM healthy-habit question (max 42 chars)",
+  "poll_question": "Short relatable {slot_label} healthy-habit question (max 42 chars)",
   "poll_option_a": "Common unhealthy snack (max 26 chars)",
   "poll_option_b": "Healthy roasted makhana swap (max 26 chars)",
   "photo_caption": "2-4 word lowercase polaroid caption",
   "stock_query": "2-4 word real photo query for Wikimedia Commons",
   "beat_voiceovers_hi": [
-    "10-12 words Devanagari Hindi morning poll question for male voice hi-IN-MadhurNeural",
+    "10-12 words Devanagari Hindi {slot_label} poll question for natural Indian male voice",
     "10-12 words Devanagari Hindi daily healthy food habit tip",
     "10-12 words Devanagari Hindi introducing यमी मिथिला roasted makhana (always write यमी मिथिला)",
     "10-12 words Devanagari Hindi Flipkart CTA + reply MAKHANA for link"
@@ -255,23 +266,28 @@ Return ONLY valid JSON with these exact keys:
                 "responseMimeType": "application/json",
             },
         }
-        try:
-            resp = requests.post(url, json=payload, timeout=30)
-            if resp.status_code == 200:
-                raw_text = resp.json()["candidates"][0]["content"]["parts"][0]["text"]
-                data = _extract_json(raw_text)
-                if mode == "post" and all(k in data for k in ("eyebrow", "headline", "subheadline", "pills", "caption")):
-                    data["pills"] = [str(p)[:22] for p in data["pills"][:3]]
-                    data["music_genre"] = infer_music_genre(data, rules)
-                    hashtags = " ".join(rules["post"]["hashtags"])
-                    data["full_caption"] = f"{data['caption'].strip()}\n\n{hashtags}"
-                    return data
-                if mode == "story" and all(k in data for k in ("eyebrow", "headline", "habit_tip")):
-                    data.setdefault("cta_text", "Buy Healthy Makhana on Flipkart")
-                    data["music_genre"] = infer_music_genre(data, rules)
-                    return data
-        except Exception as e:
-            print(f"[content_gen] Gemini API fallback triggered: {e}")
+        for attempt in range(3):
+            try:
+                resp = requests.post(url, json=payload, timeout=35)
+                if resp.status_code == 200:
+                    raw_text = resp.json()["candidates"][0]["content"]["parts"][0]["text"]
+                    data = _extract_json(raw_text)
+                    if mode == "post" and all(k in data for k in ("eyebrow", "headline", "subheadline", "pills", "caption")):
+                        data["pills"] = [str(p)[:22] for p in data["pills"][:3]]
+                        data["music_genre"] = infer_music_genre(data, rules)
+                        hashtags = " ".join(rules["post"]["hashtags"])
+                        data["full_caption"] = f"{data['caption'].strip()}\n\n{hashtags}"
+                        return data
+                    if mode == "story" and all(k in data for k in ("eyebrow", "headline", "habit_tip")):
+                        data.setdefault("cta_text", "Buy Healthy Makhana on Flipkart")
+                        data["music_genre"] = infer_music_genre(data, rules)
+                        return data
+                if attempt < 2:
+                    time.sleep(4 * (attempt + 1))
+            except Exception as e:
+                print(f"[content_gen] Gemini API attempt {attempt + 1}/3 failed: {e}")
+                if attempt < 2:
+                    time.sleep(4 * (attempt + 1))
 
     # Curated fallback (guarantees zero missed days)
     pool = FALLBACK_POSTS if mode == "post" else FALLBACK_STORIES
@@ -483,22 +499,27 @@ Return ONLY valid JSON:
             "contents": [{"parts": [{"text": prompt}]}],
             "generationConfig": {"temperature": 0.85, "responseMimeType": "application/json"},
         }
-        try:
-            resp = requests.post(url, json=payload, timeout=35)
-            if resp.status_code == 200:
-                raw_text = resp.json()["candidates"][0]["content"]["parts"][0]["text"]
-                data = _extract_json(raw_text)
-                if (
-                    isinstance(data.get("scenes"), list)
-                    and len(data["scenes"]) == 5
-                    and all(s.get("voiceover_hi") for s in data["scenes"])
-                ):
-                    data["music_genre"] = infer_music_genre(data, rules)
-                    hashtags = " ".join(rules["post"]["hashtags"])
-                    data["full_caption"] = f"{data.get('caption', '').strip()}\n\n{hashtags}"
-                    return data
-        except Exception as e:
-            print(f"[content_gen] Gemini Reel script fallback triggered: {e}")
+        for attempt in range(3):
+            try:
+                resp = requests.post(url, json=payload, timeout=40)
+                if resp.status_code == 200:
+                    raw_text = resp.json()["candidates"][0]["content"]["parts"][0]["text"]
+                    data = _extract_json(raw_text)
+                    if (
+                        isinstance(data.get("scenes"), list)
+                        and len(data["scenes"]) == 5
+                        and all(s.get("voiceover_hi") for s in data["scenes"])
+                    ):
+                        data["music_genre"] = infer_music_genre(data, rules)
+                        hashtags = " ".join(rules["post"]["hashtags"])
+                        data["full_caption"] = f"{data.get('caption', '').strip()}\n\n{hashtags}"
+                        return data
+                if attempt < 2:
+                    time.sleep(4 * (attempt + 1))
+            except Exception as e:
+                print(f"[content_gen] Gemini Reel script attempt {attempt + 1}/3 failed: {e}")
+                if attempt < 2:
+                    time.sleep(4 * (attempt + 1))
 
     unused = [item for item in FALLBACK_REELS if item["headline"] not in recent_headlines]
     chosen = json.loads(json.dumps(random.choice(unused or FALLBACK_REELS)))

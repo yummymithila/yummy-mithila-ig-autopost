@@ -1,12 +1,16 @@
-name: Daily Instagram Stories (10:47 AM & 8:17 PM IST)
+name: Daily Instagram Stories (11:00 AM & 8:30 PM IST targets)
 
 on:
   schedule:
-    # Story #1: 10:47 AM IST = 05:17 UTC (off-peak minute to reduce cron delay)
-    - cron: "17 5 * * *"
-    # Story #2: 8:17 PM IST = 14:47 UTC (off-peak minute to reduce cron delay)
-    - cron: "47 14 * * *"
+    # Target Story #1: 11:00 AM IST -> triggered 23 min early at 10:37 AM IST (05:07 UTC)
+    - cron: "7 5 * * *"
+    # Target Story #2: 8:30 PM IST -> triggered 23 min early at 8:07 PM IST (14:37 UTC)
+    - cron: "37 14 * * *"
   workflow_dispatch: {}
+
+concurrency:
+  group: yummy-mithila-daily-story
+  cancel-in-progress: false
 
 permissions:
   contents: write
@@ -39,8 +43,11 @@ jobs:
           git config user.name "Yummy Mithila Bot"
           git config user.email "bot@yummymithila.com"
           git add published/
-          git diff --cached --quiet || git commit -m "chore: render daily story"
-          git push
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: render daily story"
+            git pull --rebase origin main
+            git push
+          fi
 
       - name: Publish Story to Instagram (@yummymithila)
         env:
@@ -52,5 +59,8 @@ jobs:
       - name: Save 7-day non-repeat history
         run: |
           git add data/history.json
-          git diff --cached --quiet || git commit -m "chore: update story history"
-          git push
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: update story history"
+            git pull --rebase origin main
+            git push
+          fi

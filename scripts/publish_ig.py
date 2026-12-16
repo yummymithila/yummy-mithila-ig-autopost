@@ -1,4 +1,4 @@
-"""Publish Posts, Reels, and Stories to Instagram via Meta Graph API."""
+"""Publish Posts, Reels, and Stories to Instagram via Meta Graph API with transient retries."""
 import os
 import time
 import requests
@@ -6,7 +6,7 @@ import requests
 GRAPH_BASE = "https://graph.facebook.com/v21.0"
 
 
-def wait_for_public_url(url: str, max_wait_sec: int = 90) -> None:
+def wait_for_public_url(url: str, max_wait_sec: int = 120) -> None:
     """Wait until GitHub raw URL is live and serving HTTP 200."""
     deadline = time.time() + max_wait_sec
     while time.time() < deadline:
@@ -21,21 +21,46 @@ def wait_for_public_url(url: str, max_wait_sec: int = 90) -> None:
     raise RuntimeError(f"Media URL did not become reachable in time: {url}")
 
 
-def _poll_container(creation_id: str, token: str, timeout_sec: int = 180) -> None:
+def _post_with_retry(url: str, data: dict, label: str, max_attempts: int = 3) -> dict:
+    last_err = None
+    for attempt in range(max_attempts):
+        try:
+            resp = requests.post(url, data=data, timeout=35)
+            parsed = resp.json()
+            if "id" in parsed:
+                return parsed
+            last_err = f"HTTP {resp.status_code}: {parsed}"
+            if resp.status_code < 500 and parsed.get("error", {}).get("is_transient") is not True:
+                break
+        except Exception as e:
+            last_err = str(e)
+        if attempt < max_attempts - 1:
+            wait_s = 6 * (attempt + 1)
+            print(f"[publish_ig] {label} retry {attempt + 1}/{max_attempts} after {wait_s}s ({last_err})")
+            time.sleep(wait_s)
+    raise RuntimeError(f"Failed to {label}: {last_err}")
+
+
+def _poll_container(creation_id: str, token: str, timeout_sec: int = 210) -> None:
     deadline = time.time() + timeout_sec
     while time.time() < deadline:
-        r = requests.get(
-            f"{GRAPH_BASE}/{creation_id}",
-            params={"fields": "status_code,status", "access_token": token},
-            timeout=20,
-        )
-        data = r.json()
-        code = data.get("status_code")
-        print(f"[publish_ig] Container {creation_id} status: {code}")
-        if code == "FINISHED":
-            return
-        if code in ("ERROR", "EXPIRED"):
-            raise RuntimeError(f"Instagram media container failed: {data}")
+        try:
+            r = requests.get(
+                f"{GRAPH_BASE}/{creation_id}",
+                params={"fields": "status_code,status", "access_token": token},
+                timeout=20,
+            )
+            data = r.json()
+            code = data.get("status_code")
+            print(f"[publish_ig] Container {creation_id} status: {code}")
+            if code == "FINISHED":
+                return
+            if code in ("ERROR", "EXPIRED"):
+                raise RuntimeError(f"Instagram media container failed: {data}")
+        except RuntimeError:
+            raise
+        except Exception as e:
+            print(f"[publish_ig] Transient poll error ({e}); retrying...")
         time.sleep(6)
     raise RuntimeError(f"Timed out waiting for Instagram container {creation_id}")
 
@@ -68,26 +93,21 @@ def publish_to_instagram(
             payload["image_url"] = media_url
             payload["caption"] = caption
 
-    create_resp = requests.post(f"{GRAPH_BASE}/{ig_id}/media", data=payload, timeout=30)
-    create_data = create_resp.json()
-    if "id" not in create_data:
-        raise RuntimeError(f"Failed to create Instagram media container: {create_data}")
-
+    create_data = _post_with_retry(
+        f"{GRAPH_BASE}/{ig_id}/media",
+        data=payload,
+        label="create Instagram media container",
+    )
     creation_id = create_data["id"]
     print(f"[publish_ig] Created container ID: {creation_id}")
 
-    # Poll until Meta finishes downloading & processing the video/image
     _poll_container(creation_id, token)
 
-    pub_resp = requests.post(
+    pub_data = _post_with_retry(
         f"{GRAPH_BASE}/{ig_id}/media_publish",
         data={"creation_id": creation_id, "access_token": token},
-        timeout=30,
+        label="publish Instagram media",
     )
-    pub_data = pub_resp.json()
-    if "id" not in pub_data:
-        raise RuntimeError(f"Failed to publish Instagram media: {pub_data}")
-
     media_id = pub_data["id"]
     print(f"[publish_ig] Published successfully! Instagram Media ID: {media_id}")
     return media_id
