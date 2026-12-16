@@ -47,6 +47,6 @@ jobs:
 
       - name: Save 7-day non-repeat history
         run: |
-          git add data/history.json
+          git add data/history.json published/
           git diff --cached --quiet || git commit -m "chore: update post history"
           git push

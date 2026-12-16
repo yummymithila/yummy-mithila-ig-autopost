@@ -302,7 +302,7 @@ FALLBACK_REELS = [
                 "save_cue": "Save & share with your 5 PM chai partner",
                 "stock_query": "Masala chai Indian tea snack",
                 "voiceover_hi": "शाम की भूख में गलत स्नैक आपकी पूरी डाइट खराब कर सकता है। ये वीडियो अभी सेव कर लो!",
-                "subtitle_en": "Shaam ki bhookh mein galat snack aapki diet kharab kar sakta hai. Save this!",
+                "subtitle_en": "Shaam ki bhookh mein galat snack aapki poori diet kharab kar sakta hai. Ye video abhi save kar lo!",
             },
             {
                 "tag": "THE 5 PM MISTAKE",
@@ -313,7 +313,7 @@ FALLBACK_REELS = [
                 ],
                 "stock_query": "Potato chips fried snack",
                 "voiceover_hi": "तले हुए चिप्स और नमकीन में होता है पाम ऑयल और खाली कैलोरी, जिससे शाम को आलस और वजन बढ़ता है।",
-                "subtitle_en": "Fried chips aur namkeen mein palm oil aur empty calories hote hain.",
+                "subtitle_en": "Tale hue chips aur namkeen mein palm oil aur khaali calories hoti hain, jisse aalas aur weight badhta hai.",
             },
             {
                 "tag": "SMART 5 PM SWAP",
@@ -325,19 +325,19 @@ FALLBACK_REELS = [
                 ],
                 "stock_query": "Roasted Makhana Foxnut bowl",
                 "voiceover_hi": "इसकी जगह रोस्टेड मखाना लो। लो ग्लाइसेमिक इंडेक्स, हाई फाइबर और प्लांट प्रोटीन, जो डिनर तक पेट भरा रखता है।",
-                "subtitle_en": "Iski jagah roasted makhana lo: low GI, high fiber aur plant protein.",
+                "subtitle_en": "Iski jagah roasted makhana lo. Low glycemic index, high fiber aur plant protein, jo dinner tak pet bhara rakhta hai.",
             },
             {
                 "tag": "MITHILA KE RASOI SE",
                 "brand_headline": "Yummy Mithila Roasted Makhana",
                 "badges": ["100% Homemade", "Olive Oil Roasted", "Zero Preservatives"],
                 "voiceover_hi": "और अगर घर जैसा स्वाद चाहिए, तो यमी मिथिला का ऑलिव ऑयल रोस्टेड मखाना ट्राई करो।",
-                "subtitle_en": "Ghar jaisa swad chahiye, toh Yummy Mithila olive oil roasted makhana try karo.",
+                "subtitle_en": "Aur agar ghar jaisa swad chahiye, toh Yummy Mithila ka olive oil roasted makhana try karo.",
             },
             {
                 "comment_cta": "Comment your favourite flavour • Share with a friend",
                 "voiceover_hi": "फ्लिपकार्ट पर यमी मिथिला सर्च करके आज ही ऑर्डर करो, और कमेंट में बताओ आपका फेवरेट फ्लेवर कौन सा है!",
-                "subtitle_en": "Flipkart par Yummy Mithila search karo aur comment mein apna flavour batao!",
+                "subtitle_en": "Flipkart par Yummy Mithila search karke aaj hi order karo, aur comment mein batao aapka favourite flavour kaun sa hai!",
             },
         ],
     },
@@ -418,7 +418,7 @@ Strict Rules:
 - Scene 4 introduces Yummy Mithila naturally.
 - Scene 5 drives Flipkart search ("Yummy Mithila") + asks a specific question for COMMENTS and SHARES.
 - Voiceover (`voiceover_hi`): Natural, calm, trustworthy Devanagari Hindi for hi-IN-SwaraNeural. ALWAYS write the brand name as "यमी मिथिला" (never "यम्मी मिथिला") so it is spoken smoothly in one go.
-- Subtitle (`subtitle_en`): Matching crisp Hinglish caption (10-14 words).
+- Subtitle (`subtitle_en`): Exact word-for-word Hinglish transliteration of `voiceover_hi` (same word count so karaoke highlights stay 100% locked to speech).
 - Do NOT repeat these recent topics: {recent_str}
 - Never make medical cure claims and never mention AI.
 - Pick the best matching background music genre from:

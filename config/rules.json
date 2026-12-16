@@ -23,9 +23,13 @@
     "model_image": "ym_pack_01.png",
     "voiceover": {
       "enabled": true,
+      "provider": "gemini",
+      "gemini_reel_voice": "Aoede",
+      "gemini_story_voice": "Orus",
       "voice": "hi-IN-SwaraNeural",
+      "story_voice": "hi-IN-MadhurNeural",
       "language": "hi-IN",
-      "story_voice": "hi-IN-MadhurNeural"
+      "tail_seconds": 0.85
     },
     "story_duration_seconds": 20.0
   },

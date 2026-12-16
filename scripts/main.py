@@ -143,9 +143,36 @@ def pick_non_repeating_music(
     return least_recent, least_recent.split("/")[0] if "/" in least_recent else preferred_genre
 
 
+QUEUED_REEL_MP4 = os.path.join(PUBLISHED_DIR, "queued_next_reel.mp4")
+QUEUED_REEL_META = os.path.join(PUBLISHED_DIR, "queued_next_reel.json")
+
+
 def prepare(mode: str, dry_run: bool = False) -> dict:
     rules = load_json(RULES_PATH)
     history = load_json(HISTORY_PATH)
+
+    # One-time pre-approved Reel override (publishes once on next 6 PM run, then clears)
+    if mode == "post" and os.path.exists(QUEUED_REEL_MP4) and os.path.exists(QUEUED_REEL_META):
+        qmeta = load_json(QUEUED_REEL_META)
+        os.makedirs(PUBLISHED_DIR, exist_ok=True)
+        shutil.copy2(QUEUED_REEL_MP4, os.path.join(PUBLISHED_DIR, "latest_post.mp4"))
+        meta = {
+            "date": datetime.datetime.now(datetime.timezone.utc).date().isoformat(),
+            "mode": "post",
+            "image": qmeta.get("image", "ym_pack_03.jpg"),
+            "music": qmeta.get("music", "indian_and_world/01_saffron_and_silk.mp3"),
+            "music_genre": qmeta.get("music_genre", "indian_and_world"),
+            "theme": qmeta.get("theme", "Editorial Reel v2 (Gemini Aoede VO)"),
+            "headline": qmeta.get("headline", "5 PM Craving Weight-Loss Swap"),
+            "caption": qmeta.get("caption", ""),
+            "is_video": True,
+            "media_rel_path": "published/latest_post.mp4",
+            "from_queue": True,
+        }
+        if not dry_run:
+            save_json(PENDING_META_PATH, meta)
+        print(f"[main] Using pre-approved queued Reel: {meta['headline']}")
+        return meta
 
     no_repeat_days = rules["rules"].get("no_repeat_image_days", 7)
     no_repeat_music_days = rules["rules"].get("no_repeat_music_days", 7)
@@ -201,6 +228,9 @@ def prepare(mode: str, dry_run: bool = False) -> dict:
                     scenes=reel_script["scenes"],
                     work_dir=vo_tmp,
                     voice=vo_cfg.get("voice", DEFAULT_VOICE),
+                    gemini_voice=vo_cfg.get("gemini_reel_voice", "Aoede"),
+                    style_note="natural, warm, trustworthy Indian female health creator tone, crisp conversational pace",
+                    tail_sec=float(vo_cfg.get("tail_seconds", 0.85)),
                 )
                 render_res = render_kinetic_reel(
                     script=reel_script,
@@ -285,6 +315,10 @@ def prepare(mode: str, dry_run: bool = False) -> dict:
                         scenes=[{"voiceover_hi": ln, "subtitle_en": ln} for ln in vo_lines],
                         work_dir=st_tmp,
                         voice=st_voice,
+                        gemini_voice=vo_cfg.get("gemini_story_voice", "Orus"),
+                        style_note="warm, friendly, natural Indian male morning wellness host, crisp conversational pace",
+                        speed_factor=1.14,
+                        tail_sec=float(vo_cfg.get("tail_seconds", 0.85)),
                     )
                     vo_path = vo_data["voiceover_path"]
                     beat_wins = vo_data["scenes"]
@@ -367,6 +401,11 @@ def publish(mode: str) -> None:
         "ig_media_id": ig_media_id,
     })
     save_json(HISTORY_PATH, history)
+    if mode == "post" and meta.get("from_queue"):
+        for qf in (QUEUED_REEL_MP4, QUEUED_REEL_META):
+            if os.path.exists(qf):
+                os.remove(qf)
+        print("[main] Cleared one-time queued_next_reel after publishing.")
     print(f"[main] Recorded {mode} in data/history.json.")
 
 

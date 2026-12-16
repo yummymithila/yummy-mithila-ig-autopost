@@ -172,12 +172,15 @@ def _draw_safe_top_bar(
     d.text((SAFE_RIGHT - (sb[2] - sb[0]), y + 15), step_txt, font=f_step, fill=(235, 235, 230, 215))
 
 
-def _draw_safe_karaoke(canvas: Image.Image, t: float, words: list[dict], fonts: dict):
-    """Draw clean, natural karaoke subtitles strictly inside the Instagram safe zone (y=1365, x=68..895)."""
+def _draw_safe_karaoke(canvas: Image.Image, t: float, words: list[dict], fonts: dict, sc_idx: int | None = None):
+    """Draw clean, natural karaoke subtitles strictly inside the Instagram safe zone, scoped per scene."""
     if not words:
         return
+    scoped = [w for w in words if sc_idx is None or w.get("scene_idx", sc_idx) == sc_idx]
+    if not scoped:
+        return
     chunk_size = 4
-    chunks = [words[i : i + chunk_size] for i in range(0, len(words), chunk_size)]
+    chunks = [scoped[i : i + chunk_size] for i in range(0, len(scoped), chunk_size)]
     active_chunk = None
     for ch in chunks:
         if ch[0]["start"] - 0.12 <= t <= ch[-1]["end"] + 0.25:
@@ -438,7 +441,7 @@ def render_kinetic_reel(
                 f_sc = _fit_font(fonts["sans_semibold"], sub_txt, SAFE_W, 30, 22)
                 d.text((SAFE_LEFT, y_hl + 206 + int(20 * (1 - p2))), f"SAVE  •  {sub_txt}", font=f_sc, fill=MUTED_LIGHT)
 
-            _draw_safe_karaoke(bg, t, word_timings, fonts)
+            _draw_safe_karaoke(bg, t, word_timings, fonts, sc_idx)
             return bg.convert("RGB")
 
         # ── SCENE 2: THE PROBLEM (Real Fried Chips Photo + Seamless Scrim + Animated Red Strikethrough) ──
@@ -475,7 +478,7 @@ def render_kinetic_reel(
                     d.text((SAFE_LEFT + 24, fy + 64), desc, font=f_item_s, fill=MUTED_LIGHT)
                     fy += 132
 
-            _draw_safe_karaoke(bg, t, word_timings, fonts)
+            _draw_safe_karaoke(bg, t, word_timings, fonts, sc_idx)
             return bg.convert("RGB")
 
         # ── SCENE 3: SEARCHABLE HEALTH TIP (Seamless Split-Bleed Roasted Makhana + 3 Save-Worthy Points) ──
@@ -509,7 +512,7 @@ def render_kinetic_reel(
                     d.text((SAFE_LEFT + 28, ty + oy + 68), t_desc, font=f_item_s, fill=MUTED_LIGHT)
                 ty += 146
 
-            _draw_safe_karaoke(bg, t, word_timings, fonts)
+            _draw_safe_karaoke(bg, t, word_timings, fonts, sc_idx)
             return bg.convert("RGB")
 
         # ── SCENE 4: NATURAL BRAND REVEAL (Full-Bleed Real Model Photo, Seamless Editorial Scrim) ──
@@ -541,7 +544,7 @@ def render_kinetic_reel(
                 d.text((bx + 17, by_p + 9), btxt, font=f_b, fill=CHARCOAL)
                 bx += bw + 14
 
-            _draw_safe_karaoke(bg, t, word_timings, fonts)
+            _draw_safe_karaoke(bg, t, word_timings, fonts, sc_idx)
             return bg.convert("RGB")
 
         # ── SCENE 5: INTERACTIVE FLIPKART MOBILE MOCKUP + COMMENT/SHARE ENGAGEMENT CTA ──
@@ -563,7 +566,7 @@ def render_kinetic_reel(
         sb = d.textbbox((0, 0), f_sub_cta, font=f_sc)
         d.text((SAFE_LEFT + (SAFE_W - (sb[2] - sb[0])) // 2, 1296), f_sub_cta, font=f_sc, fill=MUTED_LIGHT)
 
-        _draw_safe_karaoke(bg, t, word_timings, fonts)
+        _draw_safe_karaoke(bg, t, word_timings, fonts, sc_idx)
         return bg.convert("RGB")
 
     # Save crisp cover frame (Scene 1 fully revealed)
