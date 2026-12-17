@@ -1,13 +1,12 @@
 {
   "date": "2026-12-17",
-  "mode": "post",
-  "image": "ym_pack_07.jpg",
-  "model_image": "ym_model_02.jpg",
-  "music": "reels_beats/18 Hip Hop 02.mp3",
-  "music_genre": "reels_beats",
-  "theme": "Kinetic Editorial Reel (Hindi VO)",
-  "headline": "Post-Workout Smart Indian Crunch",
-  "caption": "Fitness food fact: You don't need expensive imported bars for clean post-workout energy. Makhana delivers ~9.7g plant protein, complex carbs, and potassium per 100g.\n\nSearch 'Yummy Mithila' on Flipkart for clean fitness snacking!\n\n#YummyMithila #MakhanaBenefits #HealthySnacking #RoastedMakhana #FoxNuts #GuiltFreeSnacking #MithilaTaste #IndianSuperfood #HealthySnacksIndia #BuyOnFlipkart",
+  "mode": "story",
+  "image": "ym_jar_08.jpg",
+  "music": "lofi_and_chill/14 Sweet September.mp3",
+  "music_genre": "lofi_and_chill",
+  "theme": "Morning Botanical Story (20s)",
+  "headline": "Be Kind To Your Gut",
+  "caption": "",
   "is_video": true,
-  "media_rel_path": "published/latest_post.mp4"
+  "media_rel_path": "published/latest_story.mp4"
 }
