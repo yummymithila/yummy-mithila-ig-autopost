@@ -45,15 +45,20 @@ def pick_non_repeating_image(
     history: dict,
     no_repeat_days: int = 7,
     exclude: set[str] | None = None,
+    allowed: list[str] | None = None,
+    history_key: str = "image",
 ) -> str:
-    """Pick a packaging image that has NOT been used in any post or story within the last 7 days."""
+    """Pick a verified front-branded jar or model image without repeating recent picks."""
     exclude = exclude or set()
-    all_images = sorted(
-        f for f in os.listdir(PACKAGING_DIR)
-        if not f.startswith(".")
-        and f.lower().endswith((".jpg", ".jpeg", ".png"))
-        and f not in exclude
-    )
+    if allowed:
+        all_images = [f for f in allowed if os.path.exists(os.path.join(PACKAGING_DIR, f)) and f not in exclude]
+    else:
+        all_images = sorted(
+            f for f in os.listdir(PACKAGING_DIR)
+            if not f.startswith(".")
+            and f.lower().endswith((".jpg", ".jpeg", ".png"))
+            and f not in exclude
+        )
     if not all_images:
         all_images = sorted(
             f for f in os.listdir(PACKAGING_DIR)
@@ -62,22 +67,28 @@ def pick_non_repeating_image(
     if not all_images:
         raise RuntimeError(f"No packaging images found in {PACKAGING_DIR}")
 
-    cutoff = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=no_repeat_days)).date()
+    cutoff = (datetime.datetime.now(IST) - datetime.timedelta(days=no_repeat_days)).date()
     recently_used = set()
+    used_order = []
     for bucket in ("posts", "stories"):
         for entry in history.get(bucket, []):
+            val = entry.get(history_key)
+            if val:
+                used_order.append(val)
             try:
                 dt = datetime.date.fromisoformat(entry["date"])
-                if dt >= cutoff:
-                    recently_used.add(entry["image"])
+                if dt >= cutoff and val:
+                    recently_used.add(val)
             except Exception:
                 pass
 
     candidates = [img for img in all_images if img not in recently_used]
     if not candidates:
-        used_order = [e["image"] for e in (history.get("posts", []) + history.get("stories", []))]
-        candidates = sorted(all_images, key=lambda x: used_order.index(x) if x in used_order else -1)
-        return candidates[0]
+        # Pick least-recently-used image (never repeating the immediately previous one)
+        last_used = used_order[-1] if used_order else None
+        pool = [img for img in all_images if img != last_used] or all_images
+        pool.sort(key=lambda x: (len(used_order) - 1 - used_order[::-1].index(x)) if x in used_order else -1)
+        return pool[0]
 
     return random.choice(candidates)
 
@@ -213,11 +224,17 @@ def prepare(mode: str, dry_run: bool = False, skip_if_posted_today: bool = False
         and has_ffmpeg
     )
 
+    branded_jars = rules["rules"].get("branded_jar_images") or []
+    model_pool = rules["rules"].get("model_images") or [rules["rules"].get("model_image", "ym_pack_01.png")]
+
     if use_kinetic_reel:
-        model_filename = rules["rules"].get("model_image", "ym_pack_01.png")
+        # Rotate across all 3 verified model photos in Scene 4 and all 9 front-branded jars in Scene 5
+        model_filename = pick_non_repeating_image(
+            history, no_repeat_days=2, allowed=model_pool, history_key="model_image"
+        )
         model_path = os.path.join(PACKAGING_DIR, model_filename)
         chosen_image = pick_non_repeating_image(
-            history, no_repeat_days=no_repeat_days, exclude={model_filename}
+            history, no_repeat_days=no_repeat_days, exclude={model_filename}, allowed=branded_jars
         )
         jar_path = os.path.join(PACKAGING_DIR, chosen_image)
         if not os.path.exists(model_path):
@@ -272,9 +289,10 @@ def prepare(mode: str, dry_run: bool = False, skip_if_posted_today: bool = False
                 )
             media_rel = os.path.relpath(render_res["mp4_path"], ROOT)
             meta = {
-                "date": datetime.datetime.now(datetime.timezone.utc).date().isoformat(),
+                "date": today_ist_iso(),
                 "mode": mode,
                 "image": chosen_image,
+                "model_image": model_filename,
                 "music": chosen_music,
                 "music_genre": actual_genre,
                 "theme": "Kinetic Editorial Reel (Hindi VO)",
@@ -293,8 +311,11 @@ def prepare(mode: str, dry_run: bool = False, skip_if_posted_today: bool = False
         except Exception as e:
             print(f"[main] Kinetic Reel voiceover/render fallback to standard renderer: {e}")
 
-    # Standard Story / Fallback Post pipeline
-    chosen_image = pick_non_repeating_image(history, no_repeat_days=no_repeat_days)
+    # Standard Story / Fallback Post pipeline: rotate across ALL 9 front-branded jars + 3 model photos
+    story_branded_pool = list(branded_jars) + list(model_pool)
+    chosen_image = pick_non_repeating_image(
+        history, no_repeat_days=no_repeat_days, allowed=story_branded_pool or None
+    )
     image_path = os.path.join(PACKAGING_DIR, chosen_image)
     copy_data = generate_copy(mode=mode, rules=rules, recent_headlines=recent_headlines)
 
@@ -422,6 +443,7 @@ def publish(mode: str, skip_if_posted_today: bool = False) -> None:
     history.setdefault(bucket, []).append({
         "date": meta["date"],
         "image": meta["image"],
+        "model_image": meta.get("model_image"),
         "music": meta.get("music"),
         "music_genre": meta.get("music_genre"),
         "theme": meta["theme"],

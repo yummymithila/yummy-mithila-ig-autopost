@@ -21,6 +21,22 @@
     "video_duration_seconds": 6.5,
     "fps": 30,
     "model_image": "ym_pack_01.png",
+    "model_images": [
+      "ym_pack_01.png",
+      "ym_model_02.jpg",
+      "ym_pack_24.jpg"
+    ],
+    "branded_jar_images": [
+      "ym_pack_02.jpg",
+      "ym_pack_06.jpg",
+      "ym_pack_07.jpg",
+      "ym_pack_12.jpg",
+      "ym_pack_15.jpg",
+      "ym_pack_18.jpg",
+      "ym_pack_21.jpg",
+      "ym_jar_08.jpg",
+      "ym_jar_09.jpg"
+    ],
     "voiceover": {
       "enabled": true,
       "provider": "gemini",

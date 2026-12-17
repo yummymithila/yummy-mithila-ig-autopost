@@ -358,15 +358,16 @@ def render_morning_story(
 
             return canvas.convert("RGB")
 
-        # ── BEAT 3 (10–15s): REAL YUMMY MITHILA JAR POLAROID SPOTLIGHT ──
+        # ── BEAT 3 (10–15s): REAL YUMMY MITHILA JAR OR MODEL POLAROID SPOTLIGHT ──
         if beat == 2:
             _draw_story_header(canvas, "MITHILA KE RASOI SE", 2, fonts, logo_sm)
 
             p1 = _prog(lt, 0.05, 0.50)
+            is_model_shot = os.path.basename(jar_image_path) in ("ym_pack_01.png", "ym_model_02.jpg", "ym_pack_24.jpg")
             pol = _make_polaroid(
                 jar_img, 610, 610,
                 "Yummy Mithila • Roasted Makhana",
-                f_cap, angle=2.0, zoom=1.02 + 0.06 * (lt / cur_beat_dur), y_bias=0.48,
+                f_cap, angle=2.0, zoom=1.02 + 0.06 * (lt / cur_beat_dur), y_bias=0.22 if is_model_shot else 0.48,
             )
             canvas.alpha_composite(pol, ((W - pol.width) // 2, 345 + int(34 * (1 - p1))))
 
