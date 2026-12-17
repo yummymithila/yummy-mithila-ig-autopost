@@ -465,11 +465,15 @@ def publish(mode: str, skip_if_posted_today: bool = False) -> None:
         cover_url=cover_url,
     )
     if mode == "post" and meta.get("is_video") and ig_media_id:
-        first_comment = (
-            "Want to order on Flipkart? Comment your favourite flavour below "
-            "(Tomato Twist, Peri Peri, Minty Salted, or Combo) and we'll DM you "
-            "all 4 direct Flipkart links! 🌿💛"
-        )
+        first_comments = [
+            "Be honest — chai ke saath biscuits ya kuch crunchy aur light? 👇",
+            "Quick poll: team Spicy Peri Peri 🔥 ya team Classic Minty Salted 🌿?",
+            "Kabhi snack packet ke peeche oil check kiya hai? Drop a ✋ ya 😅",
+            "5 PM bhookh hits different… aapka go-to craving kya hota hai? 👇",
+            "Ghar mein sabse pehle kaun sa khatam hota hai — tangy, spicy, ya lightly salted?",
+            "Ek honest sawaal: raat 10 baje ki bhookh ka sabse common culprit kya hai? 😅",
+        ]
+        first_comment = random.choice(first_comments)
         post_first_comment(ig_media_id, first_comment)
 
     history = load_json(HISTORY_PATH)
