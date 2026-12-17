@@ -315,13 +315,13 @@ FALLBACK_REELS = [
         ),
         "scenes": [
             {
-                "tag": "SAVE THIS • 5 PM HEALTH TIP",
+                "tag": "HEALTH FACT",
                 "line1": "SHAAM KI BHOOKH?",
                 "line2": "YE GALTI MAT KARO.",
-                "save_cue": "Save & share with your 5 PM chai partner",
+                "save_cue": "Why 5 PM snacks silently derail fitness",
                 "stock_query": "Masala chai Indian tea snack",
-                "voiceover_hi": "शाम की भूख में गलत स्नैक आपकी पूरी डाइट खराब कर सकता है। ये वीडियो अभी सेव कर लो!",
-                "subtitle_en": "Shaam ki bhookh mein galat snack aapki poori diet kharab kar sakta hai. Ye video abhi save kar lo!",
+                "voiceover_hi": "शाम की भूख में गलत स्नैक आपकी पूरी डाइट खराब कर सकता है।",
+                "subtitle_en": "Shaam ki bhookh mein galat snack aapki poori diet kharab kar sakta hai.",
             },
             {
                 "tag": "THE 5 PM MISTAKE",
@@ -371,13 +371,13 @@ FALLBACK_REELS = [
         ),
         "scenes": [
             {
-                "tag": "SAVE THIS • WORKDAY FACT",
+                "tag": "WORKDAY FACT",
                 "line1": "OFFICE MEIN NEEND?",
                 "line2": "CHECK YOUR SNACK.",
-                "save_cue": "Share this with your office desk buddy",
+                "save_cue": "The hidden cause of 4 PM office fatigue",
                 "stock_query": "Office desk coffee laptop",
-                "voiceover_hi": "ऑफिस में दोपहर चार बजे नींद आने का असली कारण आपका स्नैक हो सकता है। ये रील अभी सेव करो!",
-                "subtitle_en": "Office mein 4 baje neend aane ka asli karan aapka snack ho sakta hai. Ye reel abhi save karo!",
+                "voiceover_hi": "ऑफिस में दोपहर चार बजे नींद आने का असली कारण आपका स्नैक है।",
+                "subtitle_en": "Office mein 4 baje neend aane ka asli karan aapka snack hai.",
             },
             {
                 "tag": "THE SUGAR CRASH",
@@ -427,13 +427,13 @@ FALLBACK_REELS = [
         ),
         "scenes": [
             {
-                "tag": "SAVE THIS • FOOD LABEL FACT",
+                "tag": "FOOD LABEL FACT",
                 "line1": "READ THIS BEFORE",
                 "line2": "BUYING ANY SNACK.",
-                "save_cue": "Share with anyone who checks food labels",
+                "save_cue": "The oil hidden in most evening snacks",
                 "stock_query": "Grocery store snack aisle",
-                "voiceover_hi": "अगली बार कोई भी स्नैक खरीदने से पहले उसके पीछे का ऑयल ज़रूर पढ़ना। ये फैक्ट सेव कर लो!",
-                "subtitle_en": "Agli baar koi bhi snack kharidne se pehle uske peeche ka oil zaroor padhna. Ye fact save kar lo!",
+                "voiceover_hi": "अगली बार कोई भी स्नैक खरीदने से पहले उसके पीछे का ऑयल ज़रूर पढ़ना।",
+                "subtitle_en": "Agli baar koi bhi snack kharidne se pehle uske peeche ka oil zaroor padhna.",
             },
             {
                 "tag": "THE OIL REALITY",
@@ -483,13 +483,13 @@ FALLBACK_REELS = [
         ),
         "scenes": [
             {
-                "tag": "SAVE THIS • GUT HEALTH FACT",
+                "tag": "GUT HEALTH FACT",
                 "line1": "RAAT KO BHOOKH?",
                 "line2": "YE FACT JAAN LO.",
-                "save_cue": "Send this to a late-night snacker",
+                "save_cue": "Why fried snacks disturb deep sleep",
                 "stock_query": "Night kitchen tea mug",
-                "voiceover_hi": "रात नौ बजे के बाद भारी स्नैक खाने से आपकी नींद और पाचन दोनों बिगड़ सकते हैं। ये सेव कर लो!",
-                "subtitle_en": "Raat 9 baje ke baad bhari snack khane se aapki neend aur pachan dono bigad sakte hain. Ye save kar lo!",
+                "voiceover_hi": "रात नौ बजे के बाद भारी स्नैक खाने से नींद और पाचन दोनों बिगड़ते हैं।",
+                "subtitle_en": "Raat 9 baje ke baad bhari snack khane se neend aur pachan dono bigadte hain.",
             },
             {
                 "tag": "THE NIGHT MISTAKE",
@@ -539,13 +539,13 @@ FALLBACK_REELS = [
         ),
         "scenes": [
             {
-                "tag": "SAVE THIS • NUTRITION FACT",
+                "tag": "NUTRITION FACT",
                 "line1": "MILK ALONE ISN'T",
                 "line2": "THE ONLY CALCIUM.",
-                "save_cue": "Save this for your family's daily diet",
+                "save_cue": "One desi superfood families overlook",
                 "stock_query": "Healthy Indian food bowl",
-                "voiceover_hi": "क्या आप जानते हो दूध के अलावा एक देसी सुपरफूड भी आपकी हड्डियों के लिए कमाल का है? सेव कर लो!",
-                "subtitle_en": "Kya aap jante ho doodh ke alawa ek desi superfood bhi haddiyon ke liye kamal ka hai? Save kar lo!",
+                "voiceover_hi": "दूध के अलावा एक देसी सुपरफूड भी आपकी हड्डियों के लिए कमाल का है।",
+                "subtitle_en": "Doodh ke alawa ek desi superfood bhi aapki haddiyon ke liye kamal ka hai.",
             },
             {
                 "tag": "THE NUTRITION GAP",
@@ -595,13 +595,13 @@ FALLBACK_REELS = [
         ),
         "scenes": [
             {
-                "tag": "SAVE THIS • FITNESS FACT",
+                "tag": "FITNESS FACT",
                 "line1": "WORKOUT KE BAAD",
                 "line2": "YE DESI SUPERFOOD.",
-                "save_cue": "Share with your gym or walking partner",
+                "save_cue": "9.7g plant protein • Zero added sugar",
                 "stock_query": "Fitness workout dumbbell water",
-                "voiceover_hi": "वर्कआउट के बाद महंगे प्रोटीन बार लेने से पहले इस देसी सुपरफूड के न्यूट्रिशन फैक्ट्स जान लो!",
-                "subtitle_en": "Workout ke baad mehenge protein bar lene se pehle is desi superfood ke nutrition facts jaan lo!",
+                "voiceover_hi": "वर्कआउट के बाद महंगे प्रोटीन बार से पहले इस देसी सुपरफूड को देखो।",
+                "subtitle_en": "Workout ke baad mehenge protein bar se pehle is desi superfood ko dekho.",
             },
             {
                 "tag": "THE PROTEIN BAR MYTH",
@@ -651,13 +651,13 @@ FALLBACK_REELS = [
         ),
         "scenes": [
             {
-                "tag": "SAVE THIS • PARENTING TIP",
+                "tag": "PARENTING TIP",
                 "line1": "KIDS TIFFIN MEIN",
                 "line2": "YE SWAP KARO.",
-                "save_cue": "Share with every parent you know",
+                "save_cue": "Why oily chips dull kids' real appetite",
                 "stock_query": "Healthy lunch box tiffin",
-                "voiceover_hi": "बच्चों के टिफिन में पैकेट चिप्स रखने से पहले ये छोटा सा फूड फैक्ट ज़रूर जान लो। अभी सेव करो!",
-                "subtitle_en": "Bacchon ke tiffin mein packet chips rakhne se pehle ye food fact zaroor jaan lo. Abhi save karo!",
+                "voiceover_hi": "बच्चों के टिफिन में पैकेट चिप्स रखने से पहले ये छोटा सा फूड फैक्ट जानो।",
+                "subtitle_en": "Bacchon ke tiffin mein packet chips rakhne se pehle ye chhota sa food fact jaano.",
             },
             {
                 "tag": "THE TIFFIN PROBLEM",

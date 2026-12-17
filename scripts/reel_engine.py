@@ -401,7 +401,15 @@ def _draw_flipkart_phone_mockup(
         sd.text((tx, cy + 118), "Olive Oil Roasted • 90g", font=f_ps, fill=(95, 102, 112))
 
         sd.rounded_rectangle((tx, cy + 154, tx + 86, cy + 186), radius=6, fill=FK_GREEN)
-        sd.text((tx + 12, cy + 160), "4.8 ★", font=_load_font(fonts["sans_bold"], 19), fill=(255, 255, 255))
+        sd.text((tx + 13, cy + 159), "4.8", font=_load_font(fonts["sans_bold"], 19), fill=(255, 255, 255))
+        # Crisp vector 5-pointed star (avoids missing Unicode star tofu box on Linux/macOS)
+        sx_c, sy_c = tx + 62, cy + 170
+        star_pts = []
+        for si in range(10):
+            ang = -math.pi / 2 + si * (math.pi / 5)
+            rad = 9.0 if si % 2 == 0 else 4.0
+            star_pts.append((sx_c + rad * math.cos(ang), sy_c + rad * math.sin(ang)))
+        sd.polygon(star_pts, fill=(255, 255, 255))
         sd.text((tx + 96, cy + 160), "Verified", font=f_ps, fill=(95, 102, 112))
 
         sd.text((tx, cy + 204), "₹238", font=_load_font(fonts["sans_bold"], 32), fill=CHARCOAL)
@@ -491,12 +499,22 @@ def _render_explore_cover(
     d.rounded_rectangle((x2 - 26, y2 - 14, x2 + w2 + 26, y2 + (b2[3] - b2[1]) + 24), radius=18, fill=accent)
     d.text((x2, y2), line2, font=f2, fill=theme["accent_text"])
 
-    # Short sub-hook line
+    # Short sub-hook line inside translucent dark pill (razor-sharp over jar/model/video)
     sub = script.get("cover_sub") or sc0.get("save_cue") or "The swap most Indians miss"
-    f_cs = _fit_font(fonts["sans_semibold"], sub, 840, 36, 26)
+    f_cs = _fit_font(fonts["sans_semibold"], sub, 820, 34, 24)
     sb = d.textbbox((0, 0), sub, font=f_cs)
+    sub_w = sb[2] - sb[0]
+    sub_h = sb[3] - sb[1]
+    sx = (W - sub_w) // 2
     sy = y2 + (b2[3] - b2[1]) + 56
-    d.text(((W - (sb[2] - sb[0])) // 2, sy), sub, font=f_cs, fill=WARM_CREAM)
+    d.rounded_rectangle(
+        (sx - 24, sy - 11, sx + sub_w + 24, sy + sub_h + 15),
+        radius=26,
+        fill=(14, 15, 15, 215),
+        outline=accent + (125,),
+        width=2,
+    )
+    d.text((sx, sy), sub, font=f_cs, fill=WARM_CREAM)
 
     # Subtle branded footer inside the 1080x1080 crop bottom edge
     if logo_sm:
