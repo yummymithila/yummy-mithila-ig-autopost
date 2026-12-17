@@ -200,6 +200,20 @@
       "#IndianSuperfood",
       "#HealthySnacksIndia",
       "#BuyOnFlipkart"
+    ],
+    "flipkart_links": [
+      {
+        "label": "Tomato Twist Makhana",
+        "url": "https://dl.flipkart.com/dl/yummy-mithila-tomato-flavoured-makhana-roasted-olive-oil-namkeen/p/itme9798bd3d21bd?pid=SNSHMY86ZUY7FH7S&lid=LSTSNSHMY86ZUY7FH7SZP60GB&marketplace=FLIPKART&q=yummy+mithila&store=eat&srno=s_1_3&otracker=search&otracker1=search&fm=search-autosuggest&iid=27aa9f28-db7e-4f45-867f-7d9012027d27.SNSHMY86ZUY7FH7S.SEARCH&ppt=sp&ppn=sp&ssid=ujo2qzkndc0000001797534438596&qH=fb90c2cef28bbd0d&ov_redirect=true&ov_redirect=true&_refId=&_appId=CL"
+      },
+      {
+        "label": "Peri Peri Makhana",
+        "url": "https://dl.flipkart.com/s/vTDCZxNNNN"
+      },
+      {
+        "label": "Combo Pack of 3 (Tomato, Mint, Peri Peri)",
+        "url": "https://dl.flipkart.com/s/8!UwNVuuuN"
+      }
     ]
   },
   "story": {

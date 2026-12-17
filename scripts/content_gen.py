@@ -861,9 +861,28 @@ Return ONLY valid JSON:
     unused = [item for item in FALLBACK_POSTS if item["headline"] not in recent_headlines]
     chosen = dict(random.choice(unused or FALLBACK_POSTS))
     chosen["music_genre"] = infer_music_genre(chosen, rules)
-    hashtags = " ".join(rules["post"]["hashtags"])
-    chosen["full_caption"] = f"{chosen['caption'].strip()}\n\n{hashtags}"
+    chosen["full_caption"] = _build_full_post_caption(chosen["caption"], rules)
     return chosen
+
+
+def _build_full_post_caption(base_caption: str, rules: dict) -> str:
+    """Assemble Reel/Post caption with all configured Flipkart product links + hashtags (<= 2200 chars)."""
+    links = rules.get("post", {}).get("flipkart_links", [])
+    link_block = ""
+    if links:
+        lines = ["🛒 Order Yummy Mithila on Flipkart:"]
+        for item in links:
+            lines.append(f"• {item['label']}: {item['url']}")
+        link_block = "\n".join(lines)
+    hashtags = " ".join(rules["post"]["hashtags"])
+    parts = [p for p in (base_caption.strip(), link_block, hashtags) if p]
+    full = "\n\n".join(parts)
+    if len(full) > 2180:
+        overflow = len(full) - 2180
+        trimmed_base = base_caption.strip()[:-overflow - 3].rstrip() + "..."
+        parts = [p for p in (trimmed_base, link_block, hashtags) if p]
+        full = "\n\n".join(parts)
+    return full
 
 
 def generate_reel_script(rules: dict, recent_headlines: list[str]) -> dict:
@@ -965,13 +984,11 @@ Return ONLY valid JSON:
         and all(s.get("voiceover_hi") for s in data["scenes"])
     ):
         data["music_genre"] = infer_music_genre(data, rules)
-        hashtags = " ".join(rules["post"]["hashtags"])
-        data["full_caption"] = f"{data.get('caption', '').strip()}\n\n{hashtags}"
+        data["full_caption"] = _build_full_post_caption(data.get("caption", ""), rules)
         return data
 
     unused = [item for item in FALLBACK_REELS if item["headline"] not in recent_headlines]
     chosen = json.loads(json.dumps(random.choice(unused or FALLBACK_REELS)))
     chosen["music_genre"] = infer_music_genre(chosen, rules)
-    hashtags = " ".join(rules["post"]["hashtags"])
-    chosen["full_caption"] = f"{chosen['caption'].strip()}\n\n{hashtags}"
+    chosen["full_caption"] = _build_full_post_caption(chosen["caption"], rules)
     return chosen
