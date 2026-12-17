@@ -119,3 +119,24 @@ def publish_to_instagram(
     media_id = pub_data["id"]
     print(f"[publish_ig] Published successfully! Instagram Media ID: {media_id}")
     return media_id
+
+
+def post_first_comment(media_id: str, message: str) -> bool:
+    """Post a clean first comment on a newly published Reel (never fails the main publish)."""
+    token = os.environ.get("IG_ACCESS_TOKEN", "").strip()
+    if not media_id or not message or not token:
+        return False
+    try:
+        resp = requests.post(
+            f"{GRAPH_BASE}/{media_id}/comments",
+            data={"message": message, "access_token": token},
+            timeout=20,
+        )
+        data = resp.json()
+        if resp.status_code == 200 and "id" in data:
+            print(f"[publish_ig] First comment posted on {media_id}: {data['id']}")
+            return True
+        print(f"[publish_ig] First comment skipped (HTTP {resp.status_code}): {data}")
+    except Exception as e:
+        print(f"[publish_ig] First comment error (non-fatal): {e}")
+    return False

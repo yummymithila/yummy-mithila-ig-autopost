@@ -8,7 +8,7 @@ import shutil
 import tempfile
 
 from content_gen import generate_copy, generate_reel_script
-from publish_ig import publish_to_instagram
+from publish_ig import post_first_comment, publish_to_instagram
 from reel_engine import render_kinetic_reel
 from renderer import THEMES, render_creative
 from story_engine import render_morning_story
@@ -464,6 +464,13 @@ def publish(mode: str, skip_if_posted_today: bool = False) -> None:
         caption=meta.get("caption", ""),
         cover_url=cover_url,
     )
+    if mode == "post" and meta.get("is_video") and ig_media_id:
+        first_comment = (
+            "Want to order on Flipkart? Comment your favourite flavour below "
+            "(Tomato Twist, Peri Peri, Minty Salted, or Combo) and we'll DM you "
+            "all 4 direct Flipkart links! 🌿💛"
+        )
+        post_first_comment(ig_media_id, first_comment)
 
     history = load_json(HISTORY_PATH)
     bucket = "posts" if mode == "post" else "stories"
