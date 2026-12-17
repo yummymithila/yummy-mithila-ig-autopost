@@ -2,11 +2,15 @@ name: Daily Instagram Post (6:00 PM IST target)
 
 on:
   schedule:
-    # Target live time: 6:00 PM IST (12:30 UTC).
-    # Triggered 23 min early at 5:37 PM IST (12:07 UTC, off-peak odd minute)
-    # to absorb GitHub Actions queue delay + render/upload time.
-    - cron: "7 12 * * *"
-  workflow_dispatch: {}
+    # Backup native GitHub cron: 53 min early at 5:07 PM IST (11:37 UTC) to absorb
+    # GitHub's 30-45 min queue lag; release gate holds publish until exact 6:00 PM IST.
+    - cron: "37 11 * * *"
+  workflow_dispatch:
+    inputs:
+      target_ist:
+        description: "Optional exact IST publish time (e.g. 18:00 for cron-job.org; leave blank to publish now)"
+        required: false
+        default: ""
 
 concurrency:
   group: yummy-mithila-daily-post
@@ -35,7 +39,7 @@ jobs:
       - name: Generate animated Post
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          SKIP_IF_POSTED_TODAY: ${{ github.event_name == 'schedule' && '1' || '0' }}
+          SKIP_IF_POSTED_TODAY: ${{ (github.event_name == 'schedule' || inputs.target_ist != '') && '1' || '0' }}
         run: python scripts/main.py --mode post --prepare-only
 
       - name: Host generated media on GitHub (zero Cloudinary)
@@ -49,11 +53,18 @@ jobs:
             git push
           fi
 
+      - name: Wait until exact 6:00 PM IST publish window
+        env:
+          SKIP_IF_POSTED_TODAY: ${{ (github.event_name == 'schedule' || inputs.target_ist != '') && '1' || '0' }}
+        run: |
+          TARGET="${{ github.event_name == 'schedule' && 'auto' || inputs.target_ist }}"
+          python scripts/wait_until_ist.py --mode post --target "$TARGET" --lead-seconds 45
+
       - name: Publish Post to Instagram (@yummymithila)
         env:
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
           IG_ACCOUNT_ID: ${{ secrets.IG_ACCOUNT_ID }}
-          SKIP_IF_POSTED_TODAY: ${{ github.event_name == 'schedule' && '1' || '0' }}
+          SKIP_IF_POSTED_TODAY: ${{ (github.event_name == 'schedule' || inputs.target_ist != '') && '1' || '0' }}
         run: python scripts/main.py --mode post --publish-only
 
       - name: Save 7-day non-repeat history

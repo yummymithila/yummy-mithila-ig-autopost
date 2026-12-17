@@ -2,11 +2,17 @@ name: Daily Instagram Stories (11:00 AM & 8:30 PM IST targets)
 
 on:
   schedule:
-    # Target Story #1: 11:00 AM IST -> triggered 23 min early at 10:37 AM IST (05:07 UTC)
-    - cron: "7 5 * * *"
-    # Target Story #2: 8:30 PM IST -> triggered 23 min early at 8:07 PM IST (14:37 UTC)
-    - cron: "37 14 * * *"
-  workflow_dispatch: {}
+    # Backup native GitHub crons (53 min early to absorb queue lag; release gate holds until exact IST time):
+    # Story #1 (11:00 AM IST target) -> 10:07 AM IST (04:37 UTC)
+    - cron: "37 4 * * *"
+    # Story #2 (8:30 PM IST target) -> 7:37 PM IST (14:07 UTC)
+    - cron: "7 14 * * *"
+  workflow_dispatch:
+    inputs:
+      target_ist:
+        description: "Optional exact IST publish time (11:00 or 20:30 for cron-job.org; leave blank to publish now)"
+        required: false
+        default: ""
 
 concurrency:
   group: yummy-mithila-daily-story
@@ -35,7 +41,7 @@ jobs:
       - name: Generate animated Story
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          SKIP_IF_POSTED_TODAY: ${{ github.event_name == 'schedule' && '1' || '0' }}
+          SKIP_IF_POSTED_TODAY: ${{ (github.event_name == 'schedule' || inputs.target_ist != '') && '1' || '0' }}
         run: python scripts/main.py --mode story --prepare-only
 
       - name: Host generated media on GitHub (zero Cloudinary)
@@ -49,11 +55,18 @@ jobs:
             git push
           fi
 
+      - name: Wait until exact IST publish window (11:00 AM / 8:30 PM)
+        env:
+          SKIP_IF_POSTED_TODAY: ${{ (github.event_name == 'schedule' || inputs.target_ist != '') && '1' || '0' }}
+        run: |
+          TARGET="${{ github.event_name == 'schedule' && 'auto' || inputs.target_ist }}"
+          python scripts/wait_until_ist.py --mode story --target "$TARGET" --lead-seconds 45
+
       - name: Publish Story to Instagram (@yummymithila)
         env:
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
           IG_ACCOUNT_ID: ${{ secrets.IG_ACCOUNT_ID }}
-          SKIP_IF_POSTED_TODAY: ${{ github.event_name == 'schedule' && '1' || '0' }}
+          SKIP_IF_POSTED_TODAY: ${{ (github.event_name == 'schedule' || inputs.target_ist != '') && '1' || '0' }}
         run: python scripts/main.py --mode story --publish-only
 
       - name: Save 7-day non-repeat history
