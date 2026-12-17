@@ -276,39 +276,48 @@ def render_morning_story(
                 d.rounded_rectangle((cx + 6, cy + 10, cx + cw + 6, cy + ch + 10), radius=34, fill=(40, 35, 28, 28))
                 d.rounded_rectangle((cx, cy, cx + cw, cy + ch), radius=34, fill=WHITE, outline=(228, 222, 210), width=2)
 
-                # Poll header bar
+                # Poll header bar (dynamic per story)
                 d.rounded_rectangle((cx, cy, cx + cw, cy + 88), radius=34, fill=SAGE_DEEP)
                 d.rectangle((cx, cy + 54, cx + cw, cy + 88), fill=SAGE_DEEP)
-                ph_txt = "QUICK MORNING POLL"
+                ph_txt = str(story_data.get("poll_header", "QUICK HEALTH POLL")).upper()
                 pb = d.textbbox((0, 0), ph_txt, font=f_sans_semi)
                 d.text(((W - (pb[2] - pb[0])) // 2, cy + 28), ph_txt, font=f_sans_semi, fill=WHITE)
 
                 opt_a = story_data.get("poll_option_a", "Biscuits or Fried Namkeen")
                 opt_b = story_data.get("poll_option_b", "Light Roasted Makhana")
+                pct_str = str(story_data.get("poll_pct", "84%")).strip()
+                try:
+                    pct_val = max(0.70, min(0.92, int(pct_str.replace("%", "")) / 100.0))
+                except Exception:
+                    pct_val = 0.84
+                    pct_str = "84%"
 
                 # Option A (muted)
                 oy = cy + 124
                 d.rounded_rectangle((cx + 34, oy, cx + cw - 34, oy + 96), radius=22, fill=(244, 241, 235), outline=(222, 216, 206), width=2)
-                d.text((cx + 64, oy + 28), f"A.   {opt_a}", font=f_sans_bold, fill=MUTED_INK)
+                f_opt_a = _fit_font(fonts["sans_bold"], f"A.   {opt_a}", cw - 130, 32, 22)
+                d.text((cx + 64, oy + 28), f"A.   {opt_a}", font=f_opt_a, fill=MUTED_INK)
 
                 # Option B (animates into sage highlight + vote bar!)
                 oy2 = oy + 124
                 vote_p = _prog(lt, 1.8, 0.75)
                 d.rounded_rectangle((cx + 34, oy2, cx + cw - 34, oy2 + 96), radius=22, fill=SAGE_SOFT, outline=SAGE_DEEP, width=3)
                 if vote_p > 0.05:
-                    fill_w = int((cw - 68) * 0.84 * vote_p)
+                    fill_w = int((cw - 68) * pct_val * vote_p)
                     d.rounded_rectangle((cx + 34, oy2, cx + 34 + max(44, fill_w), oy2 + 96), radius=22, fill=SAGE_DEEP)
                 b_col = WHITE if vote_p > 0.45 else SAGE_DEEP
-                d.text((cx + 64, oy2 + 28), f"B.   {opt_b}", font=f_sans_bold, fill=b_col)
+                f_opt_b = _fit_font(fonts["sans_bold"], f"B.   {opt_b}", cw - 205, 32, 22)
+                d.text((cx + 64, oy2 + 28), f"B.   {opt_b}", font=f_opt_b, fill=b_col)
                 if vote_p > 0.65:
-                    d.text((cx + cw - 122, oy2 + 30), "84%", font=f_sans_bold, fill=SAGE_DEEP)
+                    d.text((cx + cw - 122, oy2 + 30), pct_str, font=f_sans_bold, fill=SAGE_DEEP)
 
-            # Bottom safe-zone nudge
+            # Bottom safe-zone nudge (dynamic per story)
             p3 = _prog(lt, 1.4, 0.45)
             if p3 > 0.05:
-                note = "Small 11 AM swaps make the biggest difference"
-                nb = d.textbbox((0, 0), note, font=f_sans_med)
-                d.text(((W - (nb[2] - nb[0])) // 2, 1265), note, font=f_sans_med, fill=MUTED_INK)
+                note = story_data.get("poll_subnote", "Small daily swaps make the biggest difference")
+                f_nt = _fit_font(fonts["sans_medium"], note, SAFE_W - 20, 26, 20)
+                nb = d.textbbox((0, 0), note, font=f_nt)
+                d.text(((W - (nb[2] - nb[0])) // 2, 1265), note, font=f_nt, fill=MUTED_INK)
 
             return canvas.convert("RGB")
 
@@ -389,12 +398,15 @@ def render_morning_story(
             d.ellipse((cx - 98, cy - 98, cx + 98, cy + 98), fill=WHITE, outline=(228, 222, 210), width=3)
             canvas.alpha_composite(logo_lg, (cx - logo_lg.width // 2, cy - logo_lg.height // 2))
 
-        # Warm Serif Brand Headline
+        # Warm Serif Brand Headline (dynamic per story)
         p2 = _prog(lt, 0.25, 0.45)
         y_h = 615 + int(24 * (1 - p2))
-        for ln, col in [("Upgrade Your", INK), ("Daily Snack Shelf", SAGE_DEEP)]:
-            lb = d.textbbox((0, 0), ln, font=f_serif_xl)
-            d.text(((W - (lb[2] - lb[0])) // 2, y_h), ln, font=f_serif_xl, fill=col)
+        cta_l1 = story_data.get("cta_headline_1", "Upgrade Your")
+        cta_l2 = story_data.get("cta_headline_2", "Daily Snack Shelf")
+        for ln, col in [(cta_l1, INK), (cta_l2, SAGE_DEEP)]:
+            f_cl = _fit_font(fonts["serif_bold"], ln, SAFE_W, 66, 44)
+            lb = d.textbbox((0, 0), ln, font=f_cl)
+            d.text(((W - (lb[2] - lb[0])) // 2, y_h), ln, font=f_cl, fill=col)
             y_h += 80
 
         # Native Instagram Link-Sticker style Flipkart CTA Card (with subtle pulse)

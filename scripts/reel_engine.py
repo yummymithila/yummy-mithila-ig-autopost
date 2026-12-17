@@ -235,16 +235,29 @@ def _draw_flipkart_phone_mockup(
     product_title: str = "Yummy Mithila Roasted Makhana",
     product_sub: str = "Minty Salted • Olive Oil Roasted • 90g",
 ):
-    """Draw a sleek iPhone mockup inside the IG safe zone searching 'Yummy Mithila' on Flipkart."""
-    pw, ph = 640, 880
-    px = SAFE_LEFT + (SAFE_W - pw) // 2
-    py = 335
+    """Draw a photorealistic iPhone 16 Pro mockup inside the IG safe zone searching 'Yummy Mithila' on Flipkart."""
+    pw, ph = 646, 886
+    pad_x = 12  # room for left/right physical iPhone buttons
+    px = SAFE_LEFT + (SAFE_W - (pw + pad_x * 2)) // 2
+    py = 332
 
-    phone = Image.new("RGBA", (pw, ph), (0, 0, 0, 0))
+    phone = Image.new("RGBA", (pw + pad_x * 2, ph + 16), (0, 0, 0, 0))
     pd = ImageDraw.Draw(phone)
 
-    # Outer metallic phone bezel + screen background
-    pd.rounded_rectangle((0, 0, pw - 1, ph - 1), radius=58, fill=(28, 30, 34, 255), outline=(110, 115, 125, 255), width=4)
+    # Soft ambient drop shadow behind iPhone
+    pd.rounded_rectangle((pad_x + 8, 12, pad_x + pw + 4, ph + 12), radius=64, fill=(0, 0, 0, 125))
+
+    # Physical iPhone titanium side buttons (Action + Volume Up/Down on left, Power on right)
+    btn_col = (128, 134, 144, 255)
+    pd.rounded_rectangle((pad_x - 6, 148, pad_x + 2, 188), radius=3, fill=btn_col)   # Action button
+    pd.rounded_rectangle((pad_x - 6, 212, pad_x + 2, 282), radius=3, fill=btn_col)   # Volume Up
+    pd.rounded_rectangle((pad_x - 6, 298, pad_x + 2, 368), radius=3, fill=btn_col)   # Volume Down
+    pd.rounded_rectangle((pad_x + pw - 2, 232, pad_x + pw + 6, 336), radius=3, fill=btn_col)  # Power button
+
+    # Outer brushed titanium iPhone frame + inner obsidian glass bezel
+    pd.rounded_rectangle((pad_x, 0, pad_x + pw - 1, ph - 1), radius=62, fill=(44, 47, 53, 255), outline=(145, 150, 160, 255), width=4)
+    pd.rounded_rectangle((pad_x + 5, 5, pad_x + pw - 6, ph - 6), radius=57, fill=(14, 15, 17, 255), outline=(72, 76, 84, 255), width=2)
+
     scr_m = 16
     sw, sh = pw - scr_m * 2, ph - scr_m * 2
 
@@ -252,13 +265,29 @@ def _draw_flipkart_phone_mockup(
     sd = ImageDraw.Draw(screen)
 
     # Flipkart Blue Header
-    sd.rectangle((0, 0, sw, 172), fill=FK_BLUE)
+    sd.rectangle((0, 0, sw, 176), fill=FK_BLUE)
 
-    # Status bar + Dynamic Island
-    f_stat = _load_font(fonts["sans_bold"], 20)
-    sd.text((28, 18), "5:00", font=f_stat, fill=(255, 255, 255))
-    sd.rounded_rectangle((sw // 2 - 58, 12, sw // 2 + 58, 38), radius=14, fill=(14, 15, 18))
-    sd.text((sw - 126, 18), "5G  100%", font=f_stat, fill=(255, 255, 255))
+    # Authentic iOS Status Bar (9:41 + Dynamic Island with lens gleam + 4-bar signal + battery icon)
+    f_stat = _load_font(fonts["sans_bold"], 21)
+    sd.text((34, 18), "9:41", font=f_stat, fill=(255, 255, 255))
+
+    # Dynamic Island pill + subtle front camera lens glint
+    di_x0, di_y0, di_x1, di_y1 = sw // 2 - 68, 12, sw // 2 + 68, 42
+    sd.rounded_rectangle((di_x0, di_y0, di_x1, di_y1), radius=15, fill=(10, 11, 13))
+    sd.ellipse((di_x1 - 26, di_y0 + 7, di_x1 - 10, di_y0 + 23), fill=(26, 36, 54), outline=(45, 58, 82), width=1)
+    sd.ellipse((di_x1 - 21, di_y0 + 11, di_x1 - 16, di_y0 + 16), fill=(90, 125, 185))
+
+    # iOS 4-bar Cellular Signal icon
+    sig_x = sw - 122
+    for bi, bh in enumerate([6, 9, 13, 17]):
+        bx = sig_x + bi * 7
+        sd.rounded_rectangle((bx, 35 - bh, bx + 4, 35), radius=1, fill=(255, 255, 255))
+    sd.text((sw - 90, 18), "5G", font=_load_font(fonts["sans_bold"], 18), fill=(255, 255, 255))
+    # iOS Battery icon
+    bat_x, bat_y = sw - 58, 20
+    sd.rounded_rectangle((bat_x, bat_y, bat_x + 30, bat_y + 15), radius=4, outline=(255, 255, 255), width=2)
+    sd.rounded_rectangle((bat_x + 3, bat_y + 3, bat_x + 25, bat_y + 12), radius=2, fill=(76, 217, 100))
+    sd.rectangle((bat_x + 31, bat_y + 5, bat_x + 33, bat_y + 10), fill=(255, 255, 255))
 
     # Official Flipkart logo in blue header (on crisp white mini badge)
     if fk_logo:
@@ -347,8 +376,11 @@ def _draw_flipkart_phone_mockup(
             sd.text((fx + 14, fy_p + 7), fl, font=f_fl, fill=FK_BLUE)
             fx += fw + 12
 
-    # Mask screen into phone bezel
-    phone.paste(screen, (scr_m, scr_m), _rounded_mask(sw, sh, 44))
+    # Authentic iOS Home Indicator pill at bottom of screen
+    sd.rounded_rectangle((sw // 2 - 78, sh - 16, sw // 2 + 78, sh - 10), radius=3, fill=(32, 34, 38, 195))
+
+    # Mask screen into iPhone bezel
+    phone.paste(screen, (pad_x + scr_m, scr_m), _rounded_mask(sw, sh, 46))
     canvas.alpha_composite(phone, (px, py))
 
 
@@ -452,7 +484,8 @@ def render_kinetic_reel(
             _draw_safe_top_bar(bg, sc.get("tag", "THE 5 PM MISTAKE"), 2, 5, g_prog, fonts)
             d = ImageDraw.Draw(bg)
 
-            d.text((SAFE_LEFT, 825), "WHY YOU FEEL HEAVY AT 6 PM", font=f_small, fill=SOFT_YELLOW)
+            eyebrow_s2 = str(sc.get("eyebrow", "THE HIDDEN FOOD FACT")).upper()
+            d.text((SAFE_LEFT, 825), eyebrow_s2, font=f_small, fill=SOFT_YELLOW)
 
             bad_lbl = sc.get("bad_label", "FRIED CHIPS & NAMKEEN").upper()
             f_bad = _fit_font(fonts["sans_bold"], bad_lbl, SAFE_W, 68, 42)

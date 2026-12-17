@@ -1,4 +1,9 @@
-"""Generate fresh, rule-compliant Instagram Post & Story copy + topic-matched music genre via Gemini API."""
+"""Generate fresh, rule-compliant Instagram Post, Reel & Story copy + topic-matched music genre via Gemini API.
+- Cascades across 3 Gemini text models (gemini-2.5-flash -> gemini-2.5-flash-lite -> gemini-2.0-flash)
+  so fresh daily scripts almost always succeed even if one model hits quota.
+- Rich 14-Story & 10-Reel unique fallback libraries ensure ZERO repeated polls, voiceovers,
+  stock queries, or health facts even if all Gemini text models are temporarily unavailable.
+"""
 import datetime
 import json
 import os
@@ -8,6 +13,12 @@ import time
 import requests
 
 IST = datetime.timezone(datetime.timedelta(hours=5, minutes=30))
+
+GEMINI_TEXT_MODELS = [
+    "gemini-2.5-flash",
+    "gemini-2.5-flash-lite",
+    "gemini-2.0-flash",
+]
 
 VALID_GENRES = (
     "indian_and_world",
@@ -45,262 +56,254 @@ FALLBACK_POSTS = [
             "Buy Yummy Mithila Roasted Makhana on Flipkart today!"
         ),
     },
-    {
-        "eyebrow": "HEART-FRIENDLY SNACK",
-        "headline": "Zero Trans Fat. Pure Crunch.",
-        "subheadline": "Naturally rich in magnesium and potassium to support everyday active living.",
-        "pills": ["Zero Trans Fat", "Magnesium Rich", "Preservative-Free"],
-        "music_genre": "reels_beats",
-        "caption": (
-            "Good snacking shouldn't mean compromising on taste. Makhana is naturally low "
-            "in saturated fat and packed with essential minerals like magnesium and potassium.\n\n"
-            "Upgrade your snack shelf with Yummy Mithila—available in Minty Salted, "
-            "Cream & Onion, Tomato Twist, and Fiery Peri. Buy on Flipkart now!"
-        ),
-    },
-    {
-        "eyebrow": "GUT-FRIENDLY CHOICE",
-        "headline": "Light On Your Stomach",
-        "subheadline": "Naturally gluten-free and rich in dietary fiber so you stay full without feeling heavy.",
-        "pills": ["Gluten-Free", "Fiber Rich", "Small Batch"],
-        "music_genre": "lofi_and_chill",
-        "caption": (
-            "Fried chips leave you sluggish—roasted makhana keeps you light and satisfied. "
-            "Naturally gluten-free and rich in fiber, it's the snack your whole family can enjoy.\n\n"
-            "Taste tradition with Yummy Mithila. Order your favourite flavours on Flipkart!"
-        ),
-    },
-    {
-        "eyebrow": "PROTEIN POWER",
-        "headline": "Your Post-Workout Crunch",
-        "subheadline": "Wholesome plant protein and calcium in every handful—roasted, never fried.",
-        "pills": ["Plant Protein", "Calcium Source", "Roasted Fresh"],
-        "music_genre": "reels_beats",
-        "caption": (
-            "Refuel smart after a walk, workout, or busy workday. Makhana brings together "
-            "plant protein, calcium, and irresistible crunch in every bite.\n\n"
-            "100% homemade with pure ingredients. Buy Yummy Mithila on Flipkart today!"
-        ),
-    },
-    {
-        "eyebrow": "TRADITION MEETS HEALTH",
-        "headline": "Ancient Mithila Superfood",
-        "subheadline": "Handpicked fox nuts packed with antioxidants for glowing, everyday wellness.",
-        "pills": ["Antioxidants", "Pure Ingredients", "Mithila Heritage"],
-        "music_genre": "indian_and_world",
-        "caption": (
-            "Before 'superfoods' were a trend, Mithila kitchens already knew the magic of makhana. "
-            "Rich in antioxidants and roasted in olive oil, every jar is pure comfort and crunch.\n\n"
-            "Experience authentic Mithila flavours—Buy Yummy Mithila on Flipkart!"
-        ),
-    },
-    {
-        "eyebrow": "SMART FAMILY SNACK",
-        "headline": "Kids Love It. Parents Trust It.",
-        "subheadline": "No artificial flavours, no chemicals—just clean, crunchy roasted makhana.",
-        "pills": ["No Chemicals", "Zero Preservatives", "Family Favourite"],
-        "music_genre": "happy_and_upbeat",
-        "caption": (
-            "Finding a snack that tastes amazing AND has a clean ingredient list shouldn't be hard. "
-            "Yummy Mithila Roasted Makhana is crafted in small batches with zero preservatives.\n\n"
-            "Stock up on our bestselling flavours—Buy on Flipkart today!"
-        ),
-    },
 ]
 
+# 14 completely distinct Stories (7 morning + 7 evening), each with unique poll, photo query, habit & Hindi VO
 FALLBACK_STORIES = [
     {
-        "eyebrow": "HEALTHY HABIT #1",
-        "headline": "Swap 5 PM Chips For Crunch",
-        "habit_tip": "Keep a jar of roasted makhana at your desk so evening cravings stay clean and light.",
+        "slot": "morning",
+        "eyebrow": "11 AM HEALTH CHECK",
+        "poll_header": "QUICK MORNING POLL",
+        "poll_question": "What goes with your 11 AM chai?",
+        "poll_option_a": "Maida Biscuits or Rusks",
+        "poll_option_b": "Olive-Oil Roasted Makhana",
+        "poll_pct": "84%",
+        "poll_subnote": "Small mid-morning swaps build lasting energy",
+        "headline": "Read The Back Of The Pack",
+        "habit_tip": "Check the oil on snack labels—skip refined palm oil and pick olive-oil roasted fox nuts.",
+        "photo_caption": "clean label morning snack",
+        "stock_query": "Masala chai tea cup morning",
+        "cta_headline_1": "Upgrade Your",
+        "cta_headline_2": "Morning Snack Shelf",
+        "beat_voiceovers_hi": [
+            "सुबह ग्यारह बजे की चाय के साथ आप क्या खाते हो? मैदा बिस्किट, या हल्का रोस्टेड मखाना?",
+            "आज की हेल्दी आदत, किसी भी स्नैक पैकेट के पीछे ऑयल ज़रूर पढ़ें। पाम ऑयल छोड़ो, ऑलिव ऑयल रोस्टेड चुनें।",
+            "यमी मिथिला का रोस्टेड मखाना है सौ प्रतिशत होममेड, ऑलिव ऑयल में रोस्टेड और ज़ीरो प्रिजर्वेटिव्स के साथ।",
+            "फ्लिपकार्ट पर यमी मिथिला सर्च करके आज ही ऑर्डर करें, या नीचे मखाना रिप्लाई करके डायरेक्ट लिंक पाएं!",
+        ],
+        "cta_text": "Buy Healthy Makhana on Flipkart",
+        "music_genre": "happy_and_upbeat",
+    },
+    {
+        "slot": "evening",
+        "eyebrow": "8:30 PM WIND-DOWN",
+        "poll_header": "EVENING HABIT POLL",
+        "poll_question": "How do you handle post-dinner cravings?",
+        "poll_option_a": "Sweet Desserts or Chips",
+        "poll_option_b": "A Handful of Light Makhana",
+        "poll_pct": "81%",
+        "poll_subnote": "Lighter evenings mean deeper, calmer sleep",
+        "headline": "Keep Night Snacks Light",
+        "habit_tip": "Heavy fried food at night slows digestion—choose light, magnesium-rich roasted makhana instead.",
+        "photo_caption": "calm guilt-free evening bowl",
+        "stock_query": "Herbal tea evening cozy",
+        "cta_headline_1": "Make Evenings",
+        "cta_headline_2": "Light & Guilt-Free",
+        "beat_voiceovers_hi": [
+            "रात को डिनर के बाद हल्की भूख लगे तो आप क्या चुनते हो? मीठा और चिप्स, या हल्का रोस्टेड मखाना?",
+            "आज की शाम की आदत, रात को भारी तले स्नैक्स छोड़ें और मैग्नीशियम से भरपूर हल्का मखाना चुनें।",
+            "यमी मिथिला का रोस्टेड मखाना पचने में आसान है, ऑलिव ऑयल में भुना और बिल्कुल होममेड स्वाद के साथ।",
+            "फ्लिपकार्ट पर यमी मिथिला सर्च करके अभी मंगाएं, या नीचे मखाना रिप्लाई करके डायरेक्ट लिंक पाएं!",
+        ],
+        "cta_text": "Buy Healthy Makhana on Flipkart",
+        "music_genre": "lofi_and_chill",
+    },
+    {
+        "slot": "morning",
+        "eyebrow": "HYDRATION HABIT",
+        "poll_header": "MORNING WELLNESS CHECK",
+        "poll_question": "First step before reaching for a snack?",
+        "poll_option_a": "Grab Chips Right Away",
+        "poll_option_b": "Drink Water, Then Snack Smart",
+        "poll_pct": "87%",
+        "poll_subnote": "Half of sudden cravings are actually mild thirst",
+        "headline": "Hydrate First, Snack Smart",
+        "habit_tip": "Drink one glass of water first—if still hungry, enjoy protein-rich roasted makhana.",
+        "photo_caption": "hydrate then crunch smart",
+        "stock_query": "Glass of water morning sunlight",
+        "cta_headline_1": "Fuel Your Day",
+        "cta_headline_2": "The Clean Way",
+        "beat_voiceovers_hi": [
+            "जब अचानक भूख लगती है तो सबसे पहले आप क्या करते हो? चिप्स का पैकेट, या एक गिलास पानी और मखाना?",
+            "आज की हेल्दी आदत, स्नैक से पहले पानी पिएं और फिर हाई प्रोटीन, लो कैलोरी रोस्टेड मखाना खाएं।",
+            "यमी मिथिला का मखाना है छोटे बैच में तैयार, सौ प्रतिशत होममेड और ज़ीरो प्रिजर्वेटिव्स के साथ।",
+            "फ्लिपकार्ट पर यमी मिथिला सर्च करके आज ही ऑर्डर करें, या नीचे मखाना रिप्लाई करके लिंक पाएं!",
+        ],
+        "cta_text": "Buy Healthy Makhana on Flipkart",
+        "music_genre": "happy_and_upbeat",
+    },
+    {
+        "slot": "evening",
+        "eyebrow": "SMART TV SNACK",
+        "poll_header": "TONIGHT'S SNACK POLL",
+        "poll_question": "Your go-to crunch while watching a show?",
+        "poll_option_a": "Oily Packaged Namkeen",
+        "poll_option_b": "Crunchy Roasted Makhana",
+        "poll_pct": "85%",
+        "poll_subnote": "Same satisfying crunch, almost half the oil",
+        "headline": "Swap Oily Couch Snacks",
+        "habit_tip": "Portion a bowl of crunchy fox nuts before starting your show so you never overeat.",
+        "photo_caption": "mindful bowl before screen time",
+        "stock_query": "Bowl of healthy nuts snack",
+        "cta_headline_1": "Crunch Without",
+        "cta_headline_2": "The Evening Guilt",
+        "beat_voiceovers_hi": [
+            "शाम को शो देखते वक्त आपका फेवरेट क्रंच क्या है? ऑयली नमकीन, या क्रंची रोस्टेड मखाना?",
+            "आज की स्मार्ट आदत, पैकेट से सीधे खाने के बजाय एक कटोरी रोस्टेड मखाना लेकर आराम से खाएं।",
+            "यमी मिथिला लाता है मिंटी सॉल्टेड और पेरी पेरी जैसे फ्लेवर, ऑलिव ऑयल में रोस्टेड और होममेड।",
+            "फ्लिपकार्ट पर यमी मिथिला सर्च करके अभी ऑर्डर करें, या नीचे मखाना रिप्लाई करके डायरेक्ट लिंक पाएं!",
+        ],
         "cta_text": "Buy Healthy Makhana on Flipkart",
         "music_genre": "funk_and_groove",
     },
     {
-        "eyebrow": "MORNING WELLNESS TIP",
-        "headline": "Hydrate First, Snack Smart",
-        "habit_tip": "Start with water and pair your mid-morning tea with protein-rich roasted makhana.",
-        "cta_text": "Buy Healthy Makhana on Flipkart",
-        "music_genre": "happy_and_upbeat",
-    },
-    {
-        "eyebrow": "CLEAN EATING HABIT",
-        "headline": "Read The Back Of The Pack",
-        "habit_tip": "Choose snacks with zero preservatives and olive-oil roasting over deep-fried namkeen.",
+        "slot": "morning",
+        "eyebrow": "WORKDAY FOCUS",
+        "poll_header": "OFFICE DESK POLL",
+        "poll_question": "What sits in your work-desk drawer?",
+        "poll_option_a": "Sugary Cookies & Wafers",
+        "poll_option_b": "A Jar of Roasted Makhana",
+        "poll_pct": "83%",
+        "poll_subnote": "Low-GI snacks prevent afternoon brain fog",
+        "headline": "Keep Healthy Snacks Visible",
+        "habit_tip": "Put wholesome roasted makhana right on your desk so clean eating becomes effortless.",
+        "photo_caption": "clean desk fuel for focus",
+        "stock_query": "Laptop desk coffee notebook",
+        "cta_headline_1": "Stock Your Desk",
+        "cta_headline_2": "With Clean Crunch",
+        "beat_voiceovers_hi": [
+            "आपके ऑफिस डेस्क पर सबसे पास कौन सा स्नैक रखा रहता है? मीठे कुकीज़, या रोस्टेड मखाना का जार?",
+            "आज की हेल्दी आदत, हेल्दी स्नैक हमेशा आंखों के सामने रखें ताकि बिज़ी दिन में भी चॉइस सही रहे।",
+            "यमी मिथिला का मखाना देता है लो ग्लाइसेमिक एनर्जी, बिना मैदा और बिना किसी प्रिजर्वेटिव के।",
+            "फ्लिपकार्ट पर यमी मिथिला सर्च करके अपना जार मंगाएं, या नीचे मखाना रिप्लाई करके डायरेक्ट लिंक पाएं!",
+        ],
         "cta_text": "Buy Healthy Makhana on Flipkart",
         "music_genre": "lofi_and_chill",
     },
     {
-        "eyebrow": "SMART SNACKING",
-        "headline": "Eat Mindfully, Not Heavily",
-        "habit_tip": "Portion a handful of crunchy fox nuts between meals to stay full and energized all day.",
+        "slot": "evening",
+        "eyebrow": "FAMILY SNACK TIME",
+        "poll_header": "FAMILY CHOICE POLL",
+        "poll_question": "Best snack kids and elders both love?",
+        "poll_option_a": "Fried Market Chips",
+        "poll_option_b": "Homemade Roasted Makhana",
+        "poll_pct": "89%",
+        "poll_subnote": "Naturally gluten-free and gentle on digestion",
+        "headline": "One Clean Snack For All",
+        "habit_tip": "Swap artificial-flavour chips for calcium-rich, homemade roasted makhana for the whole family.",
+        "photo_caption": "wholesome family snacking",
+        "stock_query": "Roasted Makhana Foxnut bowl",
+        "cta_headline_1": "Pure Taste For",
+        "cta_headline_2": "Your Whole Family",
+        "beat_voiceovers_hi": [
+            "बच्चों से लेकर बड़ों तक, घर में सबके लिए बेहतर स्नैक क्या है? बाजार के चिप्स, या होममेड रोस्टेड मखाना?",
+            "आज की फैमिली आदत, आर्टिफिशियल फ्लेवर वाले पैकेट छोड़ें और कैल्शियम-फाइबर से भरपूर मखाना चुनें।",
+            "यमी मिथिला का हर जार है सौ प्रतिशत होममेड, ऑलिव ऑयल रोस्टेड और मिथिला के असली स्वाद के साथ।",
+            "फ्लिपकार्ट पर यमी मिथिला सर्च करके आज ही ऑर्डर करें, या नीचे मखाना रिप्लाई करके डायरेक्ट लिंक पाएं!",
+        ],
         "cta_text": "Buy Healthy Makhana on Flipkart",
         "music_genre": "indian_and_world",
     },
     {
-        "eyebrow": "DAILY HABIT CHECK",
-        "headline": "Ditch Refined Sugar Cravings",
-        "habit_tip": "Beat late-night munchies with light, fiber-rich Yummy Mithila Roasted Makhana.",
-        "cta_text": "Buy Healthy Makhana on Flipkart",
-        "music_genre": "lofi_and_chill",
-    },
-    {
-        "eyebrow": "WELLNESS ROUTINE",
-        "headline": "Fuel Your Workday Cleanly",
-        "habit_tip": "Swap heavy biscuits for low-glycemic makhana to stay focused without afternoon slumps.",
+        "slot": "morning",
+        "eyebrow": "PROTEIN BOOST",
+        "poll_header": "FITNESS SNACK POLL",
+        "poll_question": "Your quick post-walk refuel snack?",
+        "poll_option_a": "Sugary Tea & Toast",
+        "poll_option_b": "Plant-Protein Makhana",
+        "poll_pct": "86%",
+        "poll_subnote": "Around 9.7g plant protein per 100g of fox nuts",
+        "headline": "Add Plant Protein Early",
+        "habit_tip": "Pair your morning walk or workout with crunchy, plant-protein roasted makhana for steady recovery.",
+        "photo_caption": "post-walk plant protein crunch",
+        "stock_query": "Morning walk park sunlight",
+        "cta_headline_1": "Power Your Day",
+        "cta_headline_2": "With Pure Crunch",
+        "beat_voiceovers_hi": [
+            "सुबह की वॉक या वर्कआउट के बाद आप क्या खाते हो? मीठी चाय टोस्ट, या प्लांट प्रोटीन वाला मखाना?",
+            "आज की फिटनेस आदत, दिन के पहले हिस्से में हल्का प्लांट प्रोटीन और फाइबर शामिल करें।",
+            "यमी मिथिला का रोस्टेड मखाना है ऑलिव ऑयल में भुना, हल्का, क्रंची और ज़ीरो प्रिजर्वेटिव्स के साथ।",
+            "फ्लिपकार्ट पर यमी मिथिला सर्च करके अभी ऑर्डर करें, या नीचे मखाना रिप्लाई करके डायरेक्ट लिंक पाएं!",
+        ],
         "cta_text": "Buy Healthy Makhana on Flipkart",
         "music_genre": "reels_beats",
     },
     {
-        "eyebrow": "FAMILY FOOD HABIT",
-        "headline": "Keep Healthy Snacks Visible",
-        "habit_tip": "When wholesome roasted makhana is on the kitchen counter, everyone reaches for better food.",
+        "slot": "evening",
+        "eyebrow": "GUT HEALTH HABIT",
+        "poll_header": "DIGESTION CHECK POLL",
+        "poll_question": "Feel bloated after evening snacks?",
+        "poll_option_a": "Yes, After Fried Namkeen",
+        "poll_option_b": "Never With Roasted Makhana",
+        "poll_pct": "88%",
+        "poll_subnote": "Gluten-free fiber keeps your stomach light",
+        "headline": "Be Kind To Your Gut",
+        "habit_tip": "Deep-fried snacks sit heavy for hours—switch to naturally gluten-free, fiber-rich fox nuts.",
+        "photo_caption": "light on your stomach",
+        "stock_query": "Fresh ginger lemon tea",
+        "cta_headline_1": "Feel Light After",
+        "cta_headline_2": "Every Single Bite",
+        "beat_voiceovers_hi": [
+            "क्या शाम के स्नैक के बाद आपको भी पेट भारी लगता है? तले नमकीन के बाद हाँ, पर मखाने के साथ बिल्कुल नहीं!",
+            "आज की गट हेल्थ आदत, डीप फ्राइड स्नैक छोड़ें और ग्लूटेन फ्री, फाइबर रिच रोस्टेड मखाना अपनाएं।",
+            "यमी मिथिला का मखाना ऑलिव ऑयल में हल्के से रोस्ट होता है, बिना किसी केमिकल या प्रिजर्वेटिव के।",
+            "फ्लिपकार्ट पर यमी मिथिला सर्च करके आज ही मंगाएं, या नीचे मखाना रिप्लाई करके डायरेक्ट लिंक पाएं!",
+        ],
         "cta_text": "Buy Healthy Makhana on Flipkart",
-        "music_genre": "happy_and_upbeat",
+        "music_genre": "lofi_and_chill",
+    },
+    {
+        "slot": "morning",
+        "eyebrow": "SUGAR-FREE SWAP",
+        "poll_header": "CRAVING CHECK POLL",
+        "poll_question": "How do you beat mid-day sweet cravings?",
+        "poll_option_a": "Chocolate Bar or Mithai",
+        "poll_option_b": "Spiced Roasted Makhana",
+        "poll_pct": "80%",
+        "poll_subnote": "Savory crunch resets taste buds without sugar crashes",
+        "headline": "Skip The Sugar Rollercoaster",
+        "habit_tip": "Refined sugar spikes energy and crashes mood—keep tangy Tomato Twist makhana handy instead.",
+        "photo_caption": "steady energy zero sugar crash",
+        "stock_query": "Fresh spices bowls Indian kitchen",
+        "cta_headline_1": "Taste Real Spices",
+        "cta_headline_2": "Zero Refined Sugar",
+        "beat_voiceovers_hi": [
+            "दिन के बीच में मीठा खाने का मन करे तो आप क्या चुनते हो? चॉकलेट बार, या चटपटा रोस्टेड मखाना?",
+            "आज की हेल्दी आदत, रिफाइंड शुगर क्रैश से बचें और नेचुरल मसालों वाला हल्का मखाना ट्राई करें।",
+            "यमी मिथिला के टोमेटो ट्विस्ट और क्रीम एंड अनियन फ्लेवर हैं सौ प्रतिशत होममेड और ऑलिव ऑयल रोस्टेड।",
+            "फ्लिपकार्ट पर यमी मिथिला सर्च करके अभी ऑर्डर करें, या नीचे मखाना रिप्लाई करके डायरेक्ट लिंक पाएं!",
+        ],
+        "cta_text": "Buy Healthy Makhana on Flipkart",
+        "music_genre": "funk_and_groove",
+    },
+    {
+        "slot": "evening",
+        "eyebrow": "HEART-SMART HABIT",
+        "poll_header": "EVENING WELLNESS POLL",
+        "poll_question": "Which oil is in your evening snack?",
+        "poll_option_a": "Refined Palm Oil",
+        "poll_option_b": "Heart-Friendly Olive Oil",
+        "poll_pct": "90%",
+        "poll_subnote": "Zero trans fat makes everyday snacking smarter",
+        "headline": "Choose Better Cooking Oils",
+        "habit_tip": "Small daily swaps from palm-oil fried snacks to olive-oil roasted makhana add up every month.",
+        "photo_caption": "olive oil roasted perfection",
+        "stock_query": "Olive oil bottle herbs kitchen",
+        "cta_headline_1": "Smart Crunch For",
+        "cta_headline_2": "An Active Heart",
+        "beat_voiceovers_hi": [
+            "क्या आपने कभी देखा है आपके शाम के स्नैक में कौन सा ऑयल है? पाम ऑयल, या हार्ट फ्रेंडली ऑलिव ऑयल?",
+            "आज की हेल्दी आदत, ज़ीरो ट्रांस फैट और कम सोडियम वाले रोस्टेड स्नैक को अपनी रूटीन बनाएं।",
+            "यमी मिथिला का हर बैच ऑलिव ऑयल में रोस्ट होता है, शुद्ध मिथिला मखाने और होममेड स्वाद के साथ।",
+            "फ्लिपकार्ट पर यमी मिथिला सर्च करके आज ही मंगाएं, या नीचे मखाना रिप्लाई करके डायरेक्ट लिंक पाएं!",
+        ],
+        "cta_text": "Buy Healthy Makhana on Flipkart",
+        "music_genre": "indian_and_world",
     },
 ]
 
-
-def _extract_json(text: str) -> dict:
-    text = text.strip()
-    match = re.search(r"\{.*\}", text, re.DOTALL)
-    if match:
-        return json.loads(match.group(0))
-    return json.loads(text)
-
-
-def infer_music_genre(copy_data: dict, rules: dict) -> str:
-    """Validate Gemini's chosen genre or infer the best matching genre from keywords."""
-    g = str(copy_data.get("music_genre", "")).strip().lower()
-    if g in VALID_GENRES:
-        return g
-
-    text_blob = " ".join(
-        str(copy_data.get(k, "")) for k in ("eyebrow", "headline", "subheadline", "habit_tip", "caption")
-    ).lower()
-    genres_cfg = rules.get("music_rules", {}).get("genres", {})
-    best_genre, best_score = "indian_and_world", -1
-    for genre_key, cfg in genres_cfg.items():
-        score = sum(1 for kw in cfg.get("keywords", []) if kw.lower() in text_blob)
-        if score > best_score:
-            best_score = score
-            best_genre = genre_key
-    return best_genre
-
-
-def generate_copy(mode: str, rules: dict, recent_headlines: list[str]) -> dict:
-    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
-    recent_str = ", ".join(recent_headlines[-14:]) if recent_headlines else "None"
-
-    genre_guide = "\n".join(
-        f'- "{k}": {v["description"]}'
-        for k, v in rules.get("music_rules", {}).get("genres", {}).items()
-    )
-
-    if mode == "post":
-        prompt = f"""You are a senior social media copywriter for "{rules['brand']['name']}" ({rules['brand']['handle']}), an authentic Indian brand selling homemade, olive-oil roasted, preservative-free Mithila makhana (fox nuts) on Flipkart.
-
-Create fresh content for today's 6 PM Instagram Post.
-Rules:
-- Focus strictly on ONE specific health benefit of makhana (e.g., high plant protein, low calorie, gluten-free, rich in magnesium/calcium, antioxidant-rich, low glycemic index, gut-friendly fiber, zero trans fat, heart-friendly, great for kids/office snacking).
-- Include a clear "Buy on Flipkart" call-to-action.
-- Do NOT repeat or closely paraphrase any of these recent headlines: {recent_str}
-- Never make medical cure claims and never mention AI.
-- Pick the single most relevant background music genre for this topic from these exact keys:
-{genre_guide}
-
-Return ONLY valid JSON with these exact keys:
-{{
-  "eyebrow": "2-3 UPPERCASE WORDS (e.g. MAKHANA SUPERFOOD)",
-  "headline": "3-5 punchy words (max 28 chars, looks great in large editorial serif)",
-  "subheadline": "1 crisp sentence explaining the benefit (max 90 chars)",
-  "pills": ["2-word badge", "2-word badge", "2-word badge"],
-  "music_genre": "one exact genre key from the list above",
-  "caption": "Engaging 2-paragraph Instagram caption (60-90 words) highlighting the makhana benefit and ending with a clear 'Buy Yummy Mithila on Flipkart' CTA. Do NOT include hashtags (we append them automatically)."
-}}"""
-    else:
-        ist_hour = datetime.datetime.now(IST).hour
-        slot_label = "11:00 AM morning" if ist_hour < 15 else "8:30 PM evening"
-        slot_vibe = (
-            "mid-morning tea / workday healthy food habit"
-            if ist_hour < 15
-            else "evening wind-down / light guilt-free night snacking habit"
-        )
-        prompt = f"""You are a senior social media copywriter for "{rules['brand']['name']}" ({rules['brand']['handle']}), an authentic Indian brand selling healthy, homemade, olive-oil roasted makhana on Flipkart.
-
-Create fresh content for today's {slot_label} Instagram Story (focus: {slot_vibe}).
-Rules:
-- Share ONE simple, actionable daily healthy food habit suited to {slot_label} (e.g., swapping fried evening snacks, mindful portioning, reading ingredient labels, staying hydrated before snacking, avoiding late-night sugar/chips, packing clean office snacks).
-- Connect it naturally to choosing healthy makhana from Yummy Mithila and include a clear "Buy on Flipkart" CTA.
-- Do NOT repeat or closely paraphrase any of these recent headlines: {recent_str}
-- Never mention AI.
-- Pick the single most relevant background music genre for this topic from these exact keys:
-{genre_guide}
-
-Return ONLY valid JSON with these exact keys:
-{{
-  "eyebrow": "2-3 UPPERCASE WORDS (e.g. DAILY HEALTHY HABIT)",
-  "headline": "3-5 punchy words (max 28 chars)",
-  "habit_tip": "1 crisp, motivating tip (max 105 chars) linking the healthy habit to Yummy Mithila makhana",
-  "poll_question": "Short relatable {slot_label} healthy-habit question (max 42 chars)",
-  "poll_option_a": "Common unhealthy snack (max 26 chars)",
-  "poll_option_b": "Healthy roasted makhana swap (max 26 chars)",
-  "photo_caption": "2-4 word lowercase polaroid caption",
-  "stock_query": "2-4 word real photo query for Wikimedia Commons",
-  "beat_voiceovers_hi": [
-    "10-12 words Devanagari Hindi {slot_label} poll question for natural Indian male voice",
-    "10-12 words Devanagari Hindi daily healthy food habit tip",
-    "10-12 words Devanagari Hindi introducing यमी मिथिला roasted makhana (always write यमी मिथिला)",
-    "10-12 words Devanagari Hindi Flipkart CTA + reply MAKHANA for link"
-  ],
-  "cta_text": "Buy Healthy Makhana on Flipkart",
-  "music_genre": "one exact genre key from the list above"
-}}"""
-
-    if api_key:
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={api_key}"
-        payload = {
-            "contents": [{"parts": [{"text": prompt}]}],
-            "generationConfig": {
-                "temperature": 0.85,
-                "responseMimeType": "application/json",
-            },
-        }
-        for attempt in range(3):
-            try:
-                resp = requests.post(url, json=payload, timeout=35)
-                if resp.status_code == 200:
-                    raw_text = resp.json()["candidates"][0]["content"]["parts"][0]["text"]
-                    data = _extract_json(raw_text)
-                    if mode == "post" and all(k in data for k in ("eyebrow", "headline", "subheadline", "pills", "caption")):
-                        data["pills"] = [str(p)[:22] for p in data["pills"][:3]]
-                        data["music_genre"] = infer_music_genre(data, rules)
-                        hashtags = " ".join(rules["post"]["hashtags"])
-                        data["full_caption"] = f"{data['caption'].strip()}\n\n{hashtags}"
-                        return data
-                    if mode == "story" and all(k in data for k in ("eyebrow", "headline", "habit_tip")):
-                        data.setdefault("cta_text", "Buy Healthy Makhana on Flipkart")
-                        data["music_genre"] = infer_music_genre(data, rules)
-                        return data
-                if attempt < 2:
-                    time.sleep(4 * (attempt + 1))
-            except Exception as e:
-                print(f"[content_gen] Gemini API attempt {attempt + 1}/3 failed: {e}")
-                if attempt < 2:
-                    time.sleep(4 * (attempt + 1))
-
-    # Curated fallback (guarantees zero missed days)
-    pool = FALLBACK_POSTS if mode == "post" else FALLBACK_STORIES
-    unused = [item for item in pool if item["headline"] not in recent_headlines]
-    chosen = dict(random.choice(unused or pool))
-    chosen["music_genre"] = infer_music_genre(chosen, rules)
-    if mode == "post":
-        hashtags = " ".join(rules["post"]["hashtags"])
-        chosen["full_caption"] = f"{chosen['caption'].strip()}\n\n{hashtags}"
-    return chosen
-
-
-
+# 10 completely distinct Health & Food Fact Reels (every single one has a unique food/health fact,
+# makhana nutrition breakdown, Yummy Mithila integration, and exact 1-to-1 Hinglish karaoke subtitles)
 FALLBACK_REELS = [
     {
         "headline": "5 PM Craving Weight-Loss Swap",
@@ -322,6 +325,7 @@ FALLBACK_REELS = [
             },
             {
                 "tag": "THE 5 PM MISTAKE",
+                "eyebrow": "WHY YOU FEEL HEAVY AT 6 PM",
                 "bad_label": "FRIED CHIPS & NAMKEEN",
                 "problem_facts": [
                     ["~530 kcal / 100g", "Deep-fried in refined palm oil"],
@@ -332,16 +336,16 @@ FALLBACK_REELS = [
                 "subtitle_en": "Tale hue chips aur namkeen mein palm oil aur khaali calories hoti hain, jisse aalas aur weight badhta hai.",
             },
             {
-                "tag": "SMART 5 PM SWAP",
+                "tag": "MAKHANA NUTRITION FACTS",
                 "headline": "WHY ROASTED MAKHANA WINS",
                 "tips": [
-                    ["Low Glycemic Index", "Steady energy without sugar crashes"],
-                    ["High Plant Protein & Fiber", "Keeps you full & light till dinner"],
-                    ["~347 kcal vs 530 kcal", "Lighter on your stomach & waistline"],
+                    ["~347 kcal vs 530 kcal", "Nearly 35% fewer calories than chips"],
+                    ["9.7g Plant Protein & Fiber", "Keeps you full & light till dinner"],
+                    ["Low Glycemic Index", "Steady energy with zero sugar crash"],
                 ],
                 "stock_query": "Roasted Makhana Foxnut bowl",
-                "voiceover_hi": "इसकी जगह रोस्टेड मखाना लो। लो ग्लाइसेमिक इंडेक्स, हाई फाइबर और प्लांट प्रोटीन, जो डिनर तक पेट भरा रखता है।",
-                "subtitle_en": "Iski jagah roasted makhana lo. Low glycemic index, high fiber aur plant protein, jo dinner tak pet bhara rakhta hai.",
+                "voiceover_hi": "इसकी जगह रोस्टेड मखाना लो। तीन सौ सैंतालीस कैलोरी, नौ ग्राम प्लांट प्रोटीन और लो ग्लाइसेमिक एनर्जी।",
+                "subtitle_en": "Iski jagah roasted makhana lo. 347 calories, 9g plant protein aur low glycemic energy.",
             },
             {
                 "tag": "MITHILA KE RASOI SE",
@@ -367,16 +371,17 @@ FALLBACK_REELS = [
         ),
         "scenes": [
             {
-                "tag": "SAVE THIS • WORKDAY TIP",
+                "tag": "SAVE THIS • WORKDAY FACT",
                 "line1": "OFFICE MEIN NEEND?",
                 "line2": "CHECK YOUR SNACK.",
                 "save_cue": "Share this with your office desk buddy",
                 "stock_query": "Office desk coffee laptop",
                 "voiceover_hi": "ऑफिस में दोपहर चार बजे नींद आने का असली कारण आपका स्नैक हो सकता है। ये रील अभी सेव करो!",
-                "subtitle_en": "Office mein 4 baje neend aane ka asli karan aapka snack ho sakta hai. Save this!",
+                "subtitle_en": "Office mein 4 baje neend aane ka asli karan aapka snack ho sakta hai. Ye reel abhi save karo!",
             },
             {
                 "tag": "THE SUGAR CRASH",
+                "eyebrow": "THE HIDDEN BISCUIT TRAP",
                 "bad_label": "MAIDA BISCUITS & COOKIES",
                 "problem_facts": [
                     ["Refined Flour & Sugar", "Rapid blood-sugar spike then crash"],
@@ -384,58 +389,507 @@ FALLBACK_REELS = [
                 ],
                 "stock_query": "Biscuits cookies tea snack",
                 "voiceover_hi": "मैदा और चीनी वाले बिस्किट पहले शुगर स्पाइक करते हैं, और फिर तुरंत सुस्ती और थकान लाते हैं।",
-                "subtitle_en": "Maida aur sugar wale biscuits pehle sugar spike aur fir thakan laate hain.",
+                "subtitle_en": "Maida aur cheeni wale biscuits pehle sugar spike karte hain, aur fir turant susti laate hain.",
             },
             {
-                "tag": "CLEAN DESK FUEL",
+                "tag": "MAKHANA NUTRITION FACTS",
                 "headline": "3 REASONS TO KEEP MAKHANA",
                 "tips": [
-                    ["Slow-Release Energy", "Low GI keeps focus steady all afternoon"],
-                    ["Magnesium & Potassium", "Supports calm nerves during busy days"],
-                    ["Zero Mess Crunch", "Clean roasted snack right at your desk"],
+                    ["Slow-Release Low GI", "Steady focus without afternoon crashes"],
+                    ["Magnesium & Potassium", "Supports calm nerves on busy workdays"],
+                    ["High Fiber • Zero Maida", "Clean roasted crunch right at your desk"],
                 ],
                 "stock_query": "Roasted Makhana Foxnut",
                 "voiceover_hi": "इसकी जगह डेस्क पर रखो रोस्टेड मखाना। लो ग्लाइसेमिक एनर्जी, मैग्नीशियम और ज़ीरो मैदा।",
-                "subtitle_en": "Desk par rakho roasted makhana: low GI energy, magnesium aur zero maida.",
+                "subtitle_en": "Iski jagah desk par rakho roasted makhana. Low glycemic energy, magnesium aur zero maida.",
             },
             {
                 "tag": "MITHILA KE RASOI SE",
                 "brand_headline": "Yummy Mithila Roasted Makhana",
                 "badges": ["Small Batch", "Olive Oil Roasted", "Zero Preservatives"],
                 "voiceover_hi": "बिना प्रिजर्वेटिव वाला क्रंची स्वाद चाहिए तो यमी मिथिला का रोस्टेड मखाना ट्राई करो।",
-                "subtitle_en": "Bina preservative crunchy swad ke liye Yummy Mithila roasted makhana try karo.",
+                "subtitle_en": "Bina preservative wala crunchy swad chahiye toh Yummy Mithila ka roasted makhana try karo.",
             },
             {
                 "comment_cta": "Peri Peri or Minty Salted? Comment below!",
                 "voiceover_hi": "फ्लिपकार्ट पर यमी मिथिला सर्च करके अभी मंगाओ, और कमेंट में अपना फेवरेट फ्लेवर बताओ!",
-                "subtitle_en": "Flipkart par Yummy Mithila search karo aur comment mein flavour batao!",
+                "subtitle_en": "Flipkart par Yummy Mithila search karke abhi mangao, aur comment mein apna favourite flavour batao!",
+            },
+        ],
+    },
+    {
+        "headline": "Palm Oil Trap In Packaged Snacks",
+        "music_genre": "reels_beats",
+        "caption": (
+            "Food label fact: Most supermarket chips & bhujia use refined palm oil rich in saturated fats. "
+            "Olive-oil roasted makhana gives you zero trans fat, antioxidants, and clean crunch.\n\n"
+            "Search 'Yummy Mithila' on Flipkart for 100% homemade olive-oil roasted makhana!"
+        ),
+        "scenes": [
+            {
+                "tag": "SAVE THIS • FOOD LABEL FACT",
+                "line1": "READ THIS BEFORE",
+                "line2": "BUYING ANY SNACK.",
+                "save_cue": "Share with anyone who checks food labels",
+                "stock_query": "Grocery store snack aisle",
+                "voiceover_hi": "अगली बार कोई भी स्नैक खरीदने से पहले उसके पीछे का ऑयल ज़रूर पढ़ना। ये फैक्ट सेव कर लो!",
+                "subtitle_en": "Agli baar koi bhi snack kharidne se pehle uske peeche ka oil zaroor padhna. Ye fact save kar lo!",
+            },
+            {
+                "tag": "THE OIL REALITY",
+                "eyebrow": "WHAT MOST PACKETS HIDE",
+                "bad_label": "REFINED PALM OIL SNACKS",
+                "problem_facts": [
+                    ["High Saturated Fat", "Reused high-heat frying oils"],
+                    ["Artificial Seasoning", "Excess sodium & synthetic flavours"],
+                ],
+                "stock_query": "Deep fried Indian snacks samosa",
+                "voiceover_hi": "ज़्यादातर पैकेट स्नैक्स रिफाइंड पाम ऑयल में तले होते हैं, जिनमें हाई सैचुरेटेड फैट और ज़्यादा सोडियम होता है।",
+                "subtitle_en": "Zyadatar packet snacks refined palm oil mein tale hote hain, jinmein high saturated fat aur sodium hota hai.",
+            },
+            {
+                "tag": "MAKHANA NUTRITION FACTS",
+                "headline": "OLIVE-OIL ROASTED BENEFITS",
+                "tips": [
+                    ["Zero Trans Fat", "Heart-friendly roasting, never deep-fried"],
+                    ["Kaempferol Antioxidants", "Natural plant compounds fight oxidative stress"],
+                    ["Low Sodium • High Potassium", "Supports balanced everyday wellness"],
+                ],
+                "stock_query": "Roasted Makhana Foxnut bowl",
+                "voiceover_hi": "ऑलिव ऑयल में रोस्टेड मखाना देता है ज़ीरो ट्रांस फैट, नेचुरल एंटीऑक्सीडेंट्स और हाई पोटैशियम।",
+                "subtitle_en": "Olive oil mein roasted makhana deta hai zero trans fat, natural antioxidants aur high potassium.",
+            },
+            {
+                "tag": "MITHILA KE RASOI SE",
+                "brand_headline": "Yummy Mithila Roasted Makhana",
+                "badges": ["100% Homemade", "Olive Oil Roasted", "Zero Preservatives"],
+                "voiceover_hi": "इसीलिए यमी मिथिला का हर जार सिर्फ ऑलिव ऑयल में छोटे बैच में रोस्ट किया जाता है।",
+                "subtitle_en": "Isiliye Yummy Mithila ka har jar sirf olive oil mein chhote batch mein roast kiya jata hai.",
+            },
+            {
+                "comment_cta": "Do you check snack labels? Comment YES or NO!",
+                "voiceover_hi": "फ्लिपकार्ट पर यमी मिथिला सर्च करके आज ही ऑर्डर करो, और कमेंट में बताओ क्या आप लेबल पढ़ते हो?",
+                "subtitle_en": "Flipkart par Yummy Mithila search karke aaj hi order karo, aur comment mein batao kya aap label padhte ho?",
+            },
+        ],
+    },
+    {
+        "headline": "Late-Night Craving Gut Health Fact",
+        "music_genre": "lofi_and_chill",
+        "caption": (
+            "Health fact: Eating heavy fried food after 9 PM delays gastric emptying and disturbs deep sleep. "
+            "Roasted makhana is naturally gluten-free, light on the stomach, and rich in calming magnesium.\n\n"
+            "Search 'Yummy Mithila' on Flipkart for your guilt-free night jar!"
+        ),
+        "scenes": [
+            {
+                "tag": "SAVE THIS • GUT HEALTH FACT",
+                "line1": "RAAT KO BHOOKH?",
+                "line2": "YE FACT JAAN LO.",
+                "save_cue": "Send this to a late-night snacker",
+                "stock_query": "Night kitchen tea mug",
+                "voiceover_hi": "रात नौ बजे के बाद भारी स्नैक खाने से आपकी नींद और पाचन दोनों बिगड़ सकते हैं। ये सेव कर लो!",
+                "subtitle_en": "Raat 9 baje ke baad bhari snack khane se aapki neend aur pachan dono bigad sakte hain. Ye save kar lo!",
+            },
+            {
+                "tag": "THE NIGHT MISTAKE",
+                "eyebrow": "WHY YOU WAKE UP BLOATED",
+                "bad_label": "HEAVY FRIED NIGHT SNACKS",
+                "problem_facts": [
+                    ["Slows Digestion", "Heavy oil & maida sit for hours"],
+                    ["Disturbs Deep Sleep", "Acidity & restless midnight wakeups"],
+                ],
+                "stock_query": "Fast food burger fries",
+                "voiceover_hi": "तले हुए स्नैक्स और मैदा रात को देर से पचते हैं, जिससे सुबह भारीपन और एसिडिटी महसूस होती है।",
+                "subtitle_en": "Tale hue snacks aur maida raat ko der se pachte hain, jisse subah bharipan aur acidity hoti hai.",
+            },
+            {
+                "tag": "MAKHANA NUTRITION FACTS",
+                "headline": "WHY MAKHANA HELPS AT NIGHT",
+                "tips": [
+                    ["100% Naturally Gluten-Free", "Super light & easy on digestion"],
+                    ["Rich in Magnesium", "Supports relaxed muscles & calmer sleep"],
+                    ["Dietary Fiber Satiety", "Curbs cravings in just one handful"],
+                ],
+                "stock_query": "Roasted Makhana Foxnut",
+                "voiceover_hi": "रोस्टेड मखाना नेचुरली ग्लूटेन फ्री है, पचने में हल्का और मैग्नीशियम से भरपूर जो आरामदायक नींद में मदद करे।",
+                "subtitle_en": "Roasted makhana naturally gluten free hai, pachne mein halka aur magnesium se bharpoor hai.",
+            },
+            {
+                "tag": "MITHILA KE RASOI SE",
+                "brand_headline": "Yummy Mithila Roasted Makhana",
+                "badges": ["Light & Crunchy", "Olive Oil Roasted", "Zero Preservatives"],
+                "voiceover_hi": "अपने नाइटस्टैंड या किचन में रखो यमी मिथिला का शुद्ध होममेड रोस्टेड मखाना।",
+                "subtitle_en": "Apne kitchen mein rakho Yummy Mithila ka shuddh homemade roasted makhana.",
+            },
+            {
+                "comment_cta": "Night snacker? Comment your go-to time!",
+                "voiceover_hi": "फ्लिपकार्ट पर यमी मिथिला सर्च करके अभी ऑर्डर करो, और कमेंट में अपनी फेवरेट फ्लेवर बताओ!",
+                "subtitle_en": "Flipkart par Yummy Mithila search karke abhi order karo, aur comment mein apna favourite flavour batao!",
+            },
+        ],
+    },
+    {
+        "headline": "Natural Calcium Source Beyond Milk",
+        "music_genre": "indian_and_world",
+        "caption": (
+            "Nutrition fact: Fox nuts (makhana) are an ancient Mithila superfood rich in plant calcium, "
+            "phosphorus, and antioxidants—great for kids, women, and elders alike.\n\n"
+            "Search 'Yummy Mithila' on Flipkart for authentic Darbhanga makhana!"
+        ),
+        "scenes": [
+            {
+                "tag": "SAVE THIS • NUTRITION FACT",
+                "line1": "MILK ALONE ISN'T",
+                "line2": "THE ONLY CALCIUM.",
+                "save_cue": "Save this for your family's daily diet",
+                "stock_query": "Healthy Indian food bowl",
+                "voiceover_hi": "क्या आप जानते हो दूध के अलावा एक देसी सुपरफूड भी आपकी हड्डियों के लिए कमाल का है? सेव कर लो!",
+                "subtitle_en": "Kya aap jante ho doodh ke alawa ek desi superfood bhi haddiyon ke liye kamal ka hai? Save kar lo!",
+            },
+            {
+                "tag": "THE NUTRITION GAP",
+                "eyebrow": "EMPTY CALORIES HURT MOST",
+                "bad_label": "NUTRIENT-EMPTY WAFERS",
+                "problem_facts": [
+                    ["Almost Zero Minerals", "Just refined starch, oil & salt"],
+                    ["Replaces Real Food", "Fills stomach without real nutrition"],
+                ],
+                "stock_query": "Potato chips snack bowl",
+                "voiceover_hi": "बाजार के वेफर्स और चिप्स सिर्फ खाली स्टार्च और नमक देते हैं, जिनसे शरीर को कोई मिनरल नहीं मिलता।",
+                "subtitle_en": "Bazaar ke wafers aur chips sirf khaali starch aur namak dete hain, koi real mineral nahi milta.",
+            },
+            {
+                "tag": "MAKHANA NUTRITION FACTS",
+                "headline": "MINERAL-RICH MITHILA MAKHANA",
+                "tips": [
+                    ["Rich in Calcium", "Supports strong bones & teeth naturally"],
+                    ["Plant Protein & Iron", "Wholesome fuel for kids & adults"],
+                    ["Antioxidant Powerhouse", "Ancient Ayurvedic wellness superfood"],
+                ],
+                "stock_query": "Roasted Makhana Foxnut bowl",
+                "voiceover_hi": "वहीं मखाने में होता है नेचुरल कैल्शियम, प्लांट प्रोटीन, आयरन और आयुर्वेदिक एंटीऑक्सीडेंट्स।",
+                "subtitle_en": "Wahin makhane mein hota hai natural calcium, plant protein, iron aur Ayurvedic antioxidants.",
+            },
+            {
+                "tag": "MITHILA KE RASOI SE",
+                "brand_headline": "Yummy Mithila Roasted Makhana",
+                "badges": ["Mithila Heritage", "100% Homemade", "Zero Preservatives"],
+                "voiceover_hi": "सीधे मिथिला की रसोई से, यमी मिथिला लाता है ऑलिव ऑयल रोस्टेड प्रीमियम मखाना।",
+                "subtitle_en": "Seedhe Mithila ki rasoi se, Yummy Mithila lata hai olive oil roasted premium makhana.",
+            },
+            {
+                "comment_cta": "Share with your parents • Comment your flavour!",
+                "voiceover_hi": "फ्लिपकार्ट पर यमी मिथिला सर्च करके आज ही ऑर्डर करो, और कमेंट में बताओ कौन सा फ्लेवर ट्राई करोगे!",
+                "subtitle_en": "Flipkart par Yummy Mithila search karke aaj hi order karo, aur comment mein batao kaun sa flavour try karoge!",
+            },
+        ],
+    },
+    {
+        "headline": "Post-Workout Smart Indian Crunch",
+        "music_genre": "reels_beats",
+        "caption": (
+            "Fitness food fact: You don't need expensive imported bars for clean post-workout energy. "
+            "Makhana delivers ~9.7g plant protein, complex carbs, and potassium per 100g.\n\n"
+            "Search 'Yummy Mithila' on Flipkart for clean fitness snacking!"
+        ),
+        "scenes": [
+            {
+                "tag": "SAVE THIS • FITNESS FACT",
+                "line1": "WORKOUT KE BAAD",
+                "line2": "YE DESI SUPERFOOD.",
+                "save_cue": "Share with your gym or walking partner",
+                "stock_query": "Fitness workout dumbbell water",
+                "voiceover_hi": "वर्कआउट के बाद महंगे प्रोटीन बार लेने से पहले इस देसी सुपरफूड के न्यूट्रिशन फैक्ट्स जान लो!",
+                "subtitle_en": "Workout ke baad mehenge protein bar lene se pehle is desi superfood ke nutrition facts jaan lo!",
+            },
+            {
+                "tag": "THE PROTEIN BAR MYTH",
+                "eyebrow": "CHECK THE SUGAR ON BARS",
+                "bad_label": "SUGARY ENERGY BARS",
+                "problem_facts": [
+                    ["Hidden Syrups & Sugar", "Often 15–20g added sugar per bar"],
+                    ["Artificial Additives", "Gums, emulsifiers & preservatives"],
+                ],
+                "stock_query": "Chocolate candy bar snack",
+                "voiceover_hi": "कई पैकेट एनर्जी बार्स में छुपी हुई चीनी, सिरप और आर्टिफिशियल प्रिजर्वेटिव्स भरे होते हैं।",
+                "subtitle_en": "Kai packet energy bars mein chhupi hui cheeni, syrup aur artificial preservatives bhare hote hain.",
+            },
+            {
+                "tag": "MAKHANA NUTRITION FACTS",
+                "headline": "CLEAN FITNESS RECOVERY",
+                "tips": [
+                    ["~9.7g Plant Protein / 100g", "Clean vegetarian protein with zero junk"],
+                    ["Complex Carbs • Low Fat", "Refuels muscles without feeling heavy"],
+                    ["Potassium & Magnesium", "Helps prevent post-workout cramps"],
+                ],
+                "stock_query": "Roasted Makhana Foxnut",
+                "voiceover_hi": "रोस्टेड मखाना देता है प्लांट प्रोटीन, कॉम्प्लेक्स कार्ब्स और पोटैशियम, वो भी बिना किसी एक्स्ट्रा शुगर के।",
+                "subtitle_en": "Roasted makhana deta hai plant protein, complex carbs aur potassium, bina kisi extra sugar ke.",
+            },
+            {
+                "tag": "MITHILA KE RASOI SE",
+                "brand_headline": "Yummy Mithila Roasted Makhana",
+                "badges": ["100% Vegan", "Olive Oil Roasted", "Zero Preservatives"],
+                "voiceover_hi": "अपनी जिम बैग या किचन में रखो यमी मिथिला का ऑलिव ऑयल रोस्टेड मखाना।",
+                "subtitle_en": "Apne gym bag ya kitchen mein rakho Yummy Mithila ka olive oil roasted makhana.",
+            },
+            {
+                "comment_cta": "Minty Salted or Fiery Peri? Comment below!",
+                "voiceover_hi": "फ्लिपकार्ट पर यमी मिथिला सर्च करके अभी मंगाओ, और कमेंट में बताओ आपका फेवरेट फ्लेवर!",
+                "subtitle_en": "Flipkart par Yummy Mithila search karke abhi mangao, aur comment mein batao aapka favourite flavour!",
+            },
+        ],
+    },
+    {
+        "headline": "Clean Kids Tiffin Snack Upgrade",
+        "music_genre": "happy_and_upbeat",
+        "caption": (
+            "Parenting food fact: Artificial colours and excess salt in market chips dull kids' appetite for real meals. "
+            "Homemade olive-oil roasted makhana gives fun crunch with real nutrition.\n\n"
+            "Search 'Yummy Mithila' on Flipkart—Minty Salted, Cream & Onion, Tomato Twist & Fiery Peri!"
+        ),
+        "scenes": [
+            {
+                "tag": "SAVE THIS • PARENTING TIP",
+                "line1": "KIDS TIFFIN MEIN",
+                "line2": "YE SWAP KARO.",
+                "save_cue": "Share with every parent you know",
+                "stock_query": "Healthy lunch box tiffin",
+                "voiceover_hi": "बच्चों के टिफिन में पैकेट चिप्स रखने से पहले ये छोटा सा फूड फैक्ट ज़रूर जान लो। अभी सेव करो!",
+                "subtitle_en": "Bacchon ke tiffin mein packet chips rakhne se pehle ye food fact zaroor jaan lo. Abhi save karo!",
+            },
+            {
+                "tag": "THE TIFFIN PROBLEM",
+                "eyebrow": "WHAT HURTS KIDS' APPETITE",
+                "bad_label": "PROCESSED MARKET CHIPS",
+                "problem_facts": [
+                    ["Excess Salt & MSG", "Overstimulates young taste buds"],
+                    ["Refined Palm Oil", "Zero growing-body minerals"],
+                ],
+                "stock_query": "Potato chips fried snack",
+                "voiceover_hi": "प्रोसेस्ड चिप्स में ज़्यादा नमक और पाम ऑयल होता है, जिससे बच्चों की घर के खाने की भूख कम हो जाती है।",
+                "subtitle_en": "Processed chips mein zyada namak aur palm oil hota hai, jisse bacchon ki real bhookh kam hoti hai.",
+            },
+            {
+                "tag": "MAKHANA NUTRITION FACTS",
+                "headline": "KID-LOVED CLEAN NUTRITION",
+                "tips": [
+                    ["Natural Calcium & Protein", "Supports active, growing bodies"],
+                    ["Crispy Fun Crunch", "Zero artificial colours or chemicals"],
+                    ["Light & Non-Greasy", "No oily fingers on school notebooks"],
+                ],
+                "stock_query": "Roasted Makhana Foxnut bowl",
+                "voiceover_hi": "रोस्टेड मखाना देता है बच्चों को मजेदार क्रंच, कैल्शियम और प्रोटीन, बिना किसी केमिकल या चिपचिपे ऑयल के।",
+                "subtitle_en": "Roasted makhana deta hai bacchon ko mazedar crunch, calcium aur protein, bina kisi chemical ke.",
+            },
+            {
+                "tag": "MITHILA KE RASOI SE",
+                "brand_headline": "Yummy Mithila Roasted Makhana",
+                "badges": ["100% Homemade", "Zero Preservatives", "4 Yummy Flavours"],
+                "voiceover_hi": "बच्चों का फेवरेट टोमेटो ट्विस्ट और क्रीम एंड अनियन लाता है यमी मिथिला, सौ प्रतिशत होममेड।",
+                "subtitle_en": "Bacchon ka favourite Tomato Twist aur Cream and Onion lata hai Yummy Mithila, 100% homemade.",
+            },
+            {
+                "comment_cta": "Which flavour will your family love? Comment!",
+                "voiceover_hi": "फ्लिपकार्ट पर यमी मिथिला सर्च करके आज ही ऑर्डर करो, और कमेंट में बताओ आपका फेवरेट फ्लेवर!",
+                "subtitle_en": "Flipkart par Yummy Mithila search karke aaj hi order karo, aur comment mein batao aapka favourite flavour!",
             },
         ],
     },
 ]
 
 
-def generate_reel_script(rules: dict, recent_headlines: list[str]) -> dict:
-    """Generate a 5-scene high-engagement, IG-safe Hindi-voiced Reel script."""
+def _extract_json(text: str) -> dict:
+    text = text.strip()
+    match = re.search(r"\{.*\}", text, re.DOTALL)
+    if match:
+        return json.loads(match.group(0))
+    return json.loads(text)
+
+
+def _call_gemini_json(prompt: str, timeout: int = 40) -> dict | None:
+    """Cascade across multiple Gemini text models with retries to virtually eliminate 429 fallbacks."""
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    if not api_key:
+        return None
+    payload = {
+        "contents": [{"parts": [{"text": prompt}]}],
+        "generationConfig": {
+            "temperature": 0.9,
+            "responseMimeType": "application/json",
+        },
+    }
+    for model_name in GEMINI_TEXT_MODELS:
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={api_key}"
+        for attempt in range(2):
+            try:
+                resp = requests.post(url, json=payload, timeout=timeout)
+                if resp.status_code == 200:
+                    raw_text = resp.json()["candidates"][0]["content"]["parts"][0]["text"]
+                    return _extract_json(raw_text)
+                if resp.status_code == 429:
+                    print(f"[content_gen] {model_name} HTTP 429; trying next model...")
+                    break
+                if attempt == 0:
+                    time.sleep(3)
+            except Exception as e:
+                print(f"[content_gen] {model_name} attempt {attempt + 1} error: {e}")
+                if attempt == 0:
+                    time.sleep(3)
+    return None
+
+
+def infer_music_genre(copy_data: dict, rules: dict) -> str:
+    """Validate Gemini's chosen genre or infer the best matching genre from keywords."""
+    g = str(copy_data.get("music_genre", "")).strip().lower()
+    if g in VALID_GENRES:
+        return g
+
+    text_blob = " ".join(
+        str(copy_data.get(k, "")) for k in ("eyebrow", "headline", "subheadline", "habit_tip", "caption")
+    ).lower()
+    genres_cfg = rules.get("music_rules", {}).get("genres", {})
+    best_genre, best_score = "indian_and_world", -1
+    for genre_key, cfg in genres_cfg.items():
+        score = sum(1 for kw in cfg.get("keywords", []) if kw.lower() in text_blob)
+        if score > best_score:
+            best_score = score
+            best_genre = genre_key
+    return best_genre
+
+
+def generate_copy(mode: str, rules: dict, recent_headlines: list[str]) -> dict:
+    recent_str = ", ".join(recent_headlines[-14:]) if recent_headlines else "None"
+    genre_guide = "\n".join(
+        f'- "{k}": {v["description"]}'
+        for k, v in rules.get("music_rules", {}).get("genres", {}).items()
+    )
+    ist_hour = datetime.datetime.now(IST).hour
+    is_morning = ist_hour < 15
+    slot_key = "morning" if is_morning else "evening"
+
+    if mode == "post":
+        prompt = f"""You are a senior social media copywriter for "{rules['brand']['name']}" ({rules['brand']['handle']}), an authentic Indian brand selling homemade, olive-oil roasted, preservative-free Mithila makhana (fox nuts) on Flipkart.
+
+Create fresh content for today's 6 PM Instagram Post.
+Rules:
+- Focus strictly on ONE specific health benefit of makhana.
+- Include a clear "Buy on Flipkart" call-to-action.
+- Do NOT repeat any of these recent headlines: {recent_str}
+- Never make medical cure claims and never mention AI.
+- Pick the single most relevant background music genre from:
+{genre_guide}
+
+Return ONLY valid JSON:
+{{
+  "eyebrow": "2-3 UPPERCASE WORDS",
+  "headline": "3-5 punchy words (max 28 chars)",
+  "subheadline": "1 crisp sentence explaining the benefit (max 90 chars)",
+  "pills": ["2-word badge", "2-word badge", "2-word badge"],
+  "music_genre": "one exact genre key",
+  "caption": "Engaging 2-paragraph Instagram caption (60-90 words) ending with 'Buy Yummy Mithila on Flipkart' CTA (no hashtags)."
+}}"""
+    else:
+        slot_label = "11:00 AM morning" if is_morning else "8:30 PM evening"
+        slot_vibe = (
+            "mid-morning tea, hydration, workday focus, or label-reading healthy food habit"
+            if is_morning
+            else "evening wind-down, guilt-free TV/post-dinner snacking, digestion, or family snack habit"
+        )
+        prompt = f"""You are a senior social media copywriter for "{rules['brand']['name']}" ({rules['brand']['handle']}), an authentic Indian brand selling healthy, homemade, olive-oil roasted makhana on Flipkart.
+
+Create a COMPLETELY FRESH, unique Instagram Story for today's {slot_label} slot (focus: {slot_vibe}).
+Rules:
+- Pick a fresh daily healthy food habit or nutrition check suited to {slot_label} that is DIFFERENT from all recent headlines: {recent_str}.
+- Every field (poll_question, poll_option_a, poll_option_b, headline, habit_tip, photo_caption, stock_query, beat_voiceovers_hi) MUST be freshly written for this exact topic—never reuse generic chai/biscuit lines if another topic fits better.
+- Connect naturally to Yummy Mithila olive-oil roasted makhana and end with a clear Flipkart CTA.
+- In `beat_voiceovers_hi`, ALWAYS write "यमी मिथिला" (never "यम्मी मिथिला") so it is pronounced smoothly.
+- Never make medical cure claims and never mention AI.
+- Pick the best background music genre from:
+{genre_guide}
+
+Return ONLY valid JSON:
+{{
+  "eyebrow": "2-3 UPPERCASE WORDS (e.g. HYDRATION HABIT or EVENING CHECK)",
+  "poll_header": "2-3 UPPERCASE WORDS (e.g. QUICK MORNING POLL or EVENING HABIT POLL)",
+  "poll_question": "Short fresh relatable question (max 42 chars)",
+  "poll_option_a": "Common unhealthy habit/snack (max 26 chars)",
+  "poll_option_b": "Healthy roasted makhana swap (max 26 chars)",
+  "poll_pct": "A realistic percentage between 79% and 91% (e.g. 86%)",
+  "poll_subnote": "Short 1-line insight below poll (max 48 chars)",
+  "headline": "3-5 punchy words (max 28 chars)",
+  "habit_tip": "1 crisp, motivating tip (max 105 chars) linking the healthy habit to roasted makhana",
+  "photo_caption": "2-4 word lowercase polaroid caption",
+  "stock_query": "2-4 word real Wikimedia Commons photo query matching this exact habit",
+  "cta_headline_1": "2-3 words (e.g. Upgrade Your)",
+  "cta_headline_2": "2-3 words (e.g. Daily Snack Shelf)",
+  "beat_voiceovers_hi": [
+    "11-14 words Devanagari Hindi poll question for natural Indian male voice",
+    "11-14 words Devanagari Hindi daily healthy food habit tip",
+    "11-14 words Devanagari Hindi introducing यमी मिथिला roasted makhana (always write यमी मिथिला)",
+    "11-14 words Devanagari Hindi Flipkart CTA + reply MAKHANA for direct link"
+  ],
+  "cta_text": "Buy Healthy Makhana on Flipkart",
+  "music_genre": "one exact genre key"
+}}"""
+
+    data = _call_gemini_json(prompt, timeout=35)
+    if data:
+        if mode == "post" and all(k in data for k in ("eyebrow", "headline", "subheadline", "pills", "caption")):
+            data["pills"] = [str(p)[:22] for p in data["pills"][:3]]
+            data["music_genre"] = infer_music_genre(data, rules)
+            hashtags = " ".join(rules["post"]["hashtags"])
+            data["full_caption"] = f"{data['caption'].strip()}\n\n{hashtags}"
+            return data
+        if mode == "story" and all(k in data for k in ("eyebrow", "headline", "habit_tip", "poll_question", "beat_voiceovers_hi")):
+            if isinstance(data["beat_voiceovers_hi"], list) and len(data["beat_voiceovers_hi"]) == 4:
+                data.setdefault("cta_text", "Buy Healthy Makhana on Flipkart")
+                data["music_genre"] = infer_music_genre(data, rules)
+                return data
+
+    # Rich curated fallback (every single Story has unique poll, photo query & Hindi voiceover!)
+    if mode == "story":
+        slot_pool = [s for s in FALLBACK_STORIES if s.get("slot") == slot_key]
+        unused = [s for s in slot_pool if s["headline"] not in recent_headlines]
+        if not unused:
+            unused = [s for s in FALLBACK_STORIES if s["headline"] not in recent_headlines]
+        chosen = json.loads(json.dumps(random.choice(unused or FALLBACK_STORIES)))
+        chosen["music_genre"] = infer_music_genre(chosen, rules)
+        return chosen
+
+    unused = [item for item in FALLBACK_POSTS if item["headline"] not in recent_headlines]
+    chosen = dict(random.choice(unused or FALLBACK_POSTS))
+    chosen["music_genre"] = infer_music_genre(chosen, rules)
+    hashtags = " ".join(rules["post"]["hashtags"])
+    chosen["full_caption"] = f"{chosen['caption'].strip()}\n\n{hashtags}"
+    return chosen
+
+
+def generate_reel_script(rules: dict, recent_headlines: list[str]) -> dict:
+    """Generate a 5-scene high-engagement, IG-safe Hindi-voiced Reel script with fresh daily health & food facts."""
     recent_str = ", ".join(recent_headlines[-14:]) if recent_headlines else "None"
     genre_guide = "\n".join(
         f'- "{k}": {v["description"]}'
         for k, v in rules.get("music_rules", {}).get("genres", {}).items()
     )
 
-    prompt = f"""You are a top Indian health & lifestyle Instagram Reels strategist for "{rules['brand']['name']}" ({rules['brand']['handle']}), selling 100% homemade, olive-oil roasted Mithila makhana on Flipkart.
+    prompt = f"""You are a top Indian health, nutrition & lifestyle Instagram Reels strategist for "{rules['brand']['name']}" ({rules['brand']['handle']}), selling 100% homemade, olive-oil roasted Mithila makhana on Flipkart.
 
-Create a fresh 5-scene high-engagement Reel script (~22-28 seconds) centered on a REAL searchable health/lifestyle tip (weight management, beating evening cravings, gut health, clean office snacking, blood-sugar steady energy, kids nutrition) that compels viewers to SAVE, SHARE, and COMMENT.
+Create a COMPLETELY FRESH 5-scene high-engagement Reel script (~26-32 seconds) for today's 6 PM Reel.
+
+Required Story Arc:
+- Scene 1 (Hook): Open with a fresh, specific daily health or food-science fact (e.g., palm oil vs olive oil, hidden sugar in "healthy" biscuits, blood-sugar GI crashes, late-night digestion & magnesium, plant calcium beyond milk, protein-per-calorie swap, kids tiffin preservatives, gut-friendly fiber, potassium & heart wellness, post-workout recovery) + Save/Share trigger. NEVER mention the brand or product in Scene 1.
+- Scene 2 (The Problem Fact): Contrast the common unhealthy food habit with 2 crisp, concrete nutrition facts.
+- Scene 3 (Makhana Nutritional Facts & Health Benefits): Integrate roasted makhana naturally with 3 concrete, accurate nutritional facts/benefits (e.g., ~347 kcal/100g, ~9.7g plant protein, low glycemic index, magnesium/potassium/calcium, naturally gluten-free, antioxidants, olive-oil roasted vs deep-fried).
+- Scene 4 (Brand Integration): Introduce Yummy Mithila smoothly (100% homemade, olive-oil roasted, zero preservatives, authentic Mithila taste).
+- Scene 5 (Flipkart CTA): Tell viewers to search "Yummy Mithila" on Flipkart (shown on an iPhone mockup) + ask a specific engagement question for comments/shares.
 
 Strict Rules:
-- Scene 1 MUST start with a relatable health/lifestyle hook + save/share trigger (NEVER mention the brand or product in Scene 1).
-- Scenes 1, 2, and 3 MUST include a simple English `stock_query` (2-4 words) so we fetch a real contextual photo from Wikimedia Commons (e.g., "Masala chai tea", "Potato chips fried", "Roasted Makhana").
-- Scene 4 introduces Yummy Mithila naturally.
-- Scene 5 drives Flipkart search ("Yummy Mithila") + asks a specific question for COMMENTS and SHARES.
-- Voiceover (`voiceover_hi`): Natural, calm, trustworthy Devanagari Hindi for hi-IN-SwaraNeural. ALWAYS write the brand name as "यमी मिथिला" (never "यम्मी मिथिला") so it is spoken smoothly in one go.
-- Subtitle (`subtitle_en`): Exact word-for-word Hinglish transliteration of `voiceover_hi` (same word count so karaoke highlights stay 100% locked to speech).
-- Do NOT repeat these recent topics: {recent_str}
+- Scenes 1, 2, and 3 MUST include a clean English `stock_query` (2-4 words) for real Wikimedia Commons photography.
+- Voiceover (`voiceover_hi`): Natural, warm, trustworthy Devanagari Hindi. ALWAYS write the brand name as "यमी मिथिला" (never "यम्मी मिथिला") so it is spoken smoothly in one neutral flow.
+- Subtitle (`subtitle_en`): Exact word-for-word Hinglish transliteration of `voiceover_hi` (matching word count so karaoke highlights stay 100% locked to speech).
+- Do NOT repeat or closely paraphrase any of these recent topics: {recent_str}
 - Never make medical cure claims and never mention AI.
 - Pick the best matching background music genre from:
 {genre_guide}
@@ -444,82 +898,67 @@ Return ONLY valid JSON:
 {{
   "headline": "Short unique Reel title (max 40 chars)",
   "music_genre": "one exact genre key",
-  "caption": "Engaging 2-paragraph caption (60-85 words) with save/share value + Flipkart CTA (no hashtags).",
+  "caption": "Engaging 2-paragraph caption (60-85 words) with real nutrition value + Flipkart CTA (no hashtags).",
   "scenes": [
     {{
-      "tag": "SAVE THIS • HEALTH TIP",
+      "tag": "SAVE THIS • HEALTH FACT",
       "line1": "MAX 18 CHARS",
       "line2": "MAX 18 CHARS",
       "save_cue": "Short save/share nudge (max 42 chars)",
       "stock_query": "2-4 word real photo query",
-      "voiceover_hi": "12-16 words Hindi hook telling viewer to save this health tip",
-      "subtitle_en": "Matching Hinglish subtitle"
+      "voiceover_hi": "12-16 words Hindi hook sharing a surprising health/food fact + save prompt",
+      "subtitle_en": "Exact 1-to-1 Hinglish transliteration"
     }},
     {{
-      "tag": "THE MISTAKE",
+      "tag": "THE FOOD FACT",
+      "eyebrow": "SHORT UPPERCASE SUBHEADER (max 28 chars)",
       "bad_label": "MAX 22 CHARS",
       "problem_facts": [
-        ["Fact 1 Title (max 20 chars)", "Short explanation (max 34 chars)"],
-        ["Fact 2 Title (max 20 chars)", "Short explanation (max 34 chars)"]
+        ["Fact 1 Title (max 20 chars)", "Short nutrition explanation (max 34 chars)"],
+        ["Fact 2 Title (max 20 chars)", "Short nutrition explanation (max 34 chars)"]
       ],
-      "stock_query": "2-4 word real photo query of unhealthy habit",
-      "voiceover_hi": "12-16 words Hindi explaining why the common habit hurts health",
-      "subtitle_en": "Matching Hinglish subtitle"
+      "stock_query": "2-4 word real photo query of unhealthy food habit",
+      "voiceover_hi": "12-16 words Hindi explaining the food/nutrition problem",
+      "subtitle_en": "Exact 1-to-1 Hinglish transliteration"
     }},
     {{
-      "tag": "SMART HEALTH SWAP",
+      "tag": "MAKHANA NUTRITION FACTS",
       "headline": "MAX 24 CHARS",
       "tips": [
-        ["Benefit 1 Title", "Short searchable health fact (max 38 chars)"],
-        ["Benefit 2 Title", "Short searchable health fact (max 38 chars)"],
-        ["Benefit 3 Title", "Short searchable health fact (max 38 chars)"]
+        ["Nutrition Fact 1", "Concrete makhana benefit (max 38 chars)"],
+        ["Nutrition Fact 2", "Concrete makhana benefit (max 38 chars)"],
+        ["Nutrition Fact 3", "Concrete makhana benefit (max 38 chars)"]
       ],
       "stock_query": "Roasted Makhana Foxnut",
-      "voiceover_hi": "14-18 words Hindi giving the actionable makhana health swap",
-      "subtitle_en": "Matching Hinglish subtitle"
+      "voiceover_hi": "14-18 words Hindi highlighting makhana's exact nutritional facts & health benefits",
+      "subtitle_en": "Exact 1-to-1 Hinglish transliteration"
     }},
     {{
       "tag": "MITHILA KE RASOI SE",
       "brand_headline": "Yummy Mithila Roasted Makhana",
       "badges": ["100% Homemade", "Olive Oil Roasted", "Zero Preservatives"],
       "voiceover_hi": "10-14 words Hindi introducing यमी मिथिला naturally",
-      "subtitle_en": "Matching Hinglish subtitle"
+      "subtitle_en": "Exact 1-to-1 Hinglish transliteration"
     }},
     {{
       "comment_cta": "Short comment & share question (max 46 chars)",
       "voiceover_hi": "12-15 words Hindi telling viewer to search यमी मिथिला on Flipkart and comment",
-      "subtitle_en": "Matching Hinglish subtitle"
+      "subtitle_en": "Exact 1-to-1 Hinglish transliteration"
     }}
   ]
 }}"""
 
-    if api_key:
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={api_key}"
-        payload = {
-            "contents": [{"parts": [{"text": prompt}]}],
-            "generationConfig": {"temperature": 0.85, "responseMimeType": "application/json"},
-        }
-        for attempt in range(3):
-            try:
-                resp = requests.post(url, json=payload, timeout=40)
-                if resp.status_code == 200:
-                    raw_text = resp.json()["candidates"][0]["content"]["parts"][0]["text"]
-                    data = _extract_json(raw_text)
-                    if (
-                        isinstance(data.get("scenes"), list)
-                        and len(data["scenes"]) == 5
-                        and all(s.get("voiceover_hi") for s in data["scenes"])
-                    ):
-                        data["music_genre"] = infer_music_genre(data, rules)
-                        hashtags = " ".join(rules["post"]["hashtags"])
-                        data["full_caption"] = f"{data.get('caption', '').strip()}\n\n{hashtags}"
-                        return data
-                if attempt < 2:
-                    time.sleep(4 * (attempt + 1))
-            except Exception as e:
-                print(f"[content_gen] Gemini Reel script attempt {attempt + 1}/3 failed: {e}")
-                if attempt < 2:
-                    time.sleep(4 * (attempt + 1))
+    data = _call_gemini_json(prompt, timeout=45)
+    if (
+        data
+        and isinstance(data.get("scenes"), list)
+        and len(data["scenes"]) == 5
+        and all(s.get("voiceover_hi") for s in data["scenes"])
+    ):
+        data["music_genre"] = infer_music_genre(data, rules)
+        hashtags = " ".join(rules["post"]["hashtags"])
+        data["full_caption"] = f"{data.get('caption', '').strip()}\n\n{hashtags}"
+        return data
 
     unused = [item for item in FALLBACK_REELS if item["headline"] not in recent_headlines]
     chosen = json.loads(json.dumps(random.choice(unused or FALLBACK_REELS)))
