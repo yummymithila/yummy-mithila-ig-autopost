@@ -1,0 +1,46 @@
+name: Instagram DM Auto-Reply (Flipkart Links)
+
+on:
+  schedule:
+    # Check for new Reel comments & Story replies every 15 minutes
+    - cron: "*/15 * * * *"
+  workflow_dispatch: {}
+
+concurrency:
+  group: yummy-mithila-dm-autoreply
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  reply-dms:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install requests
+        run: pip install requests
+
+      - name: Reply to new Reel comments & Story replies with Flipkart links
+        env:
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_ACCOUNT_ID: ${{ secrets.IG_ACCOUNT_ID }}
+        run: python scripts/dm_autoreply.py
+
+      - name: Save replied IDs
+        run: |
+          git config user.name "Yummy Mithila Bot"
+          git config user.email "bot@yummymithila.com"
+          git add data/dm_replied.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: update DM auto-reply log"
+            git pull --rebase origin main
+            git push
+          fi

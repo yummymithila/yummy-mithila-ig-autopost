@@ -430,16 +430,33 @@ def render_morning_story(
         if p4 > 0.05:
             ry = 1135
             d.rounded_rectangle((SAFE_LEFT + 36, ry, SAFE_RIGHT - 36, ry + 150), radius=28, fill=SAGE_SOFT)
-            r1 = "Reply 'MAKHANA' below"
-            r2 = "and we'll send you the direct Flipkart link"
+            r1 = "Reply anything below"
+            r2 = "and we'll DM all 4 Flipkart links instantly"
             b1 = d.textbbox((0, 0), r1, font=f_sans_bold)
             b2 = d.textbbox((0, 0), r2, font=f_sans_med)
-            d.text(((W - (b1[2] - b1[0])) // 2, ry + 30), r1, font=f_sans_bold, fill=SAGE_DEEP)
-            d.text(((W - (b2[2] - b2[0])) // 2, ry + 84), r2, font=f_sans_med, fill=INK)
+            d.text(((W - (b1[2] - b1[0])) // 2, ry + 26), r1, font=f_sans_bold, fill=SAGE_DEEP)
+            d.text(((W - (b2[2] - b2[0])) // 2, ry + 80), r2, font=f_sans_med, fill=INK)
 
-            handle = "@yummymithila  •  yummymithila.com"
-            hb = d.textbbox((0, 0), handle, font=f_cap)
-            d.text(((W - (hb[2] - hb[0])) // 2, 1340), handle, font=f_cap, fill=MUTED_INK)
+            feat = story_data.get("featured_product") or {}
+            feat_lbl = feat.get("label", "")
+            feat_url = feat.get("url", "")
+            if feat_lbl:
+                # Keep displayed URL clean & compact (never overflow safe zone)
+                disp_url = feat_url.split("?")[0] if len(feat_url) > 48 else feat_url
+                disp_url = disp_url.replace("https://", "")
+                if len(disp_url) > 44:
+                    disp_url = "dl.flipkart.com • Search 'Yummy Mithila'"
+                f_line1 = f"Today's Pick: {feat_lbl}"
+                f_ft1 = _fit_font(fonts["sans_bold"], f_line1, SAFE_W - 20, 26, 20)
+                fb1 = d.textbbox((0, 0), f_line1, font=f_ft1)
+                d.text(((W - (fb1[2] - fb1[0])) // 2, 1316), f_line1, font=f_ft1, fill=TERRACOTTA)
+                f_ft2 = _fit_font(fonts["sans_medium"], disp_url, SAFE_W - 20, 22, 18)
+                fb2 = d.textbbox((0, 0), disp_url, font=f_ft2)
+                d.text(((W - (fb2[2] - fb2[0])) // 2, 1354), disp_url, font=f_ft2, fill=MUTED_INK)
+            else:
+                handle = "@yummymithila  •  yummymithila.com"
+                hb = d.textbbox((0, 0), handle, font=f_cap)
+                d.text(((W - (hb[2] - hb[0])) // 2, 1340), handle, font=f_cap, fill=MUTED_INK)
 
         return canvas.convert("RGB")
 

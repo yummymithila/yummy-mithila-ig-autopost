@@ -390,6 +390,10 @@ def prepare(mode: str, dry_run: bool = False, skip_if_posted_today: bool = False
                     st_dur = max(18.0, vo_data["total_duration"])
                 except Exception as e:
                     print(f"[main] Story male voiceover fallback to music-only: {e}")
+            fk_links = rules.get("post", {}).get("flipkart_links", [])
+            if fk_links:
+                story_idx = len(history.get("stories", []))
+                copy_data["featured_product"] = fk_links[story_idx % len(fk_links)]
             render_res = render_morning_story(
                 story_data=copy_data,
                 jar_image_path=image_path,
