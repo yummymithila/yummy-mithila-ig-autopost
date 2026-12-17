@@ -303,6 +303,9 @@ def prepare(mode: str, dry_run: bool = False, skip_if_posted_today: bool = False
                 )
             media_rel = os.path.relpath(render_res["mp4_path"], ROOT)
             cover_rel = os.path.relpath(render_res["jpg_path"], ROOT)
+            reel_caption = reel_script.get("full_caption", "").strip()
+            if any(str(sid).startswith("coverr-vid:") for sid in new_stock_ids) and "coverr.co" not in reel_caption.lower():
+                reel_caption = f"{reel_caption}\n\nVideos by Coverr (coverr.co)" if reel_caption else "Videos by Coverr (coverr.co)"
             meta = {
                 "date": today_ist_iso(),
                 "mode": mode,
@@ -313,7 +316,7 @@ def prepare(mode: str, dry_run: bool = False, skip_if_posted_today: bool = False
                 "music_genre": actual_genre,
                 "theme": render_res.get("theme", "Kinetic Editorial Reel (Hindi VO)"),
                 "headline": reel_script["headline"],
-                "caption": reel_script.get("full_caption", ""),
+                "caption": reel_caption,
                 "is_video": True,
                 "media_rel_path": media_rel.replace("\\", "/"),
                 "cover_rel_path": cover_rel.replace("\\", "/"),
