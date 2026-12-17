@@ -271,8 +271,9 @@ def prepare(mode: str, dry_run: bool = False, skip_if_posted_today: bool = False
                     work_dir=vo_tmp,
                     voice=vo_cfg.get("voice", DEFAULT_VOICE),
                     gemini_voice=vo_cfg.get("gemini_reel_voice", "Aoede"),
-                    style_note="natural, warm, trustworthy Indian female health creator tone, crisp conversational pace",
-                    tail_sec=float(vo_cfg.get("tail_seconds", 0.85)),
+                    style_note="crisp, energetic, warm Indian female health creator tone, fast-paced Reels delivery",
+                    speed_factor=1.12,
+                    tail_sec=float(vo_cfg.get("tail_seconds", 0.65)),
                 )
                 render_res = render_kinetic_reel(
                     script=reel_script,

@@ -306,14 +306,14 @@ def _draw_flipkart_phone_mockup(
     sd.line([(53, sb_y + 28), (61, sb_y + 36)], fill=(110, 116, 126), width=3)
 
     query_full = "Yummy Mithila"
-    chars = int(min(len(query_full), max(0, (lt - 0.15) * 18)))
+    chars = int(min(len(query_full), max(0, (lt - 0.05) * 26)))
     typed = query_full[:chars]
     cursor_on = (int(lt * 6) % 2 == 0) and chars < len(query_full)
     f_search = _load_font(fonts["sans_semibold"], 24)
     sd.text((74, sb_y + 11), typed + ("|" if cursor_on else ""), font=f_search, fill=CHARCOAL)
 
-    # Search Results label
-    p_res = _prog(lt, 0.85, 0.45)
+    # Search Results label (appears fast at 0.55s for crisp ~4s finale)
+    p_res = _prog(lt, 0.55, 0.35)
     if p_res > 0.04:
         ry = 192 + int(40 * (1 - p_res))
         f_meta = _load_font(fonts["sans_medium"], 20)
@@ -455,30 +455,31 @@ def render_kinetic_reel(
             _draw_safe_top_bar(bg, sc.get("tag", "SAVE THIS • 5 PM HEALTH TIP"), 1, 5, g_prog, fonts)
             d = ImageDraw.Draw(bg)
 
-            p1 = _prog(lt, 0.08, 0.45)
+            # Instant-pop 0.22s Scene 1 hook so viewers lock in before the 3-second swipe mark
+            p1 = _prog(lt, 0.0, 0.22)
             hl1 = sc.get("line1", "SHAAM KI BHOOKH?").upper()
             hl2 = sc.get("line2", "YE GALTI MAT KARO.").upper()
             f1 = _fit_font(fonts["sans_bold"], hl1, SAFE_W, 74, 46)
             f2 = _fit_font(fonts["sans_bold"], hl2, SAFE_W - 24, 70, 44)
-            y_hl = 900 + int(32 * (1 - p1))
+            y_hl = 900 + int(20 * (1 - p1))
             d.text((SAFE_LEFT, y_hl), hl1, font=f1, fill=WARM_CREAM)
 
             b2 = d.textbbox((0, 0), hl2, font=f2)
             d.rounded_rectangle((SAFE_LEFT - 10, y_hl + 88, SAFE_LEFT + (b2[2] - b2[0]) + 18, y_hl + 172), radius=12, fill=SOFT_YELLOW)
             d.text((SAFE_LEFT + 4, y_hl + 96), hl2, font=f2, fill=CHARCOAL)
 
-            p2 = _prog(lt, 0.55, 0.45)
+            p2 = _prog(lt, 0.20, 0.28)
             if p2 > 0.05:
                 sub_txt = sc.get("save_cue", "Save & share with your 5 PM chai partner")
                 f_sc = _fit_font(fonts["sans_semibold"], sub_txt, SAFE_W, 30, 22)
-                d.text((SAFE_LEFT, y_hl + 206 + int(20 * (1 - p2))), f"SAVE  •  {sub_txt}", font=f_sc, fill=MUTED_LIGHT)
+                d.text((SAFE_LEFT, y_hl + 206 + int(14 * (1 - p2))), f"SAVE  •  {sub_txt}", font=f_sc, fill=MUTED_LIGHT)
 
             _draw_safe_karaoke(bg, t, word_timings, fonts, sc_idx)
             return bg.convert("RGB")
 
-        # ── SCENE 2: THE PROBLEM (Real Fried Chips Photo + Seamless Scrim + Animated Red Strikethrough) ──
+        # ── SCENE 2: THE PROBLEM (Real Fried Chips Photo + Seamless Scrim + Fast Red Strikethrough) ──
         if sc_idx == 1:
-            zoom = 1.04 + 0.08 * (lt / sc_dur)
+            zoom = 1.04 + 0.09 * (lt / sc_dur)
             bg = _crop_cover(s2_img, W, H, zoom=zoom, y_bias=0.38).convert("RGBA")
             bg.alpha_composite(scrim_full_dark, (0, 0))
             _draw_safe_top_bar(bg, sc.get("tag", "THE 5 PM MISTAKE"), 2, 5, g_prog, fonts)
@@ -492,19 +493,19 @@ def render_kinetic_reel(
             d.text((SAFE_LEFT, 870), bad_lbl, font=f_bad, fill=WARM_CREAM)
             ob = d.textbbox((SAFE_LEFT, 870), bad_lbl, font=f_bad)
             sy = (ob[1] + ob[3]) // 2
-            strike_p = _prog(lt, 0.45, 0.45)
+            strike_p = _prog(lt, 0.20, 0.30)
             if strike_p > 0.02:
                 sx2 = SAFE_LEFT - 6 + int(((ob[2] - ob[0]) + 18) * strike_p)
                 d.rectangle((SAFE_LEFT - 6, sy - 6, sx2, sy + 6), fill=CORAL_RED)
 
-            # Two clean translucent stat pills (balanced, not boxy)
-            p_st = _prog(lt, 0.85, 0.45)
+            # Two clean translucent stat pills (appear quickly at 0.40s)
+            p_st = _prog(lt, 0.40, 0.30)
             if p_st > 0.05:
                 facts = sc.get("problem_facts", [
                     ("~530 kcal / 100g", "Deep-fried in refined palm oil"),
                     ("Blood Sugar Spike", "Causes evening lethargy & cravings"),
                 ])
-                fy = 980 + int(24 * (1 - p_st))
+                fy = 980 + int(18 * (1 - p_st))
                 for title, desc in facts[:2]:
                     d.rounded_rectangle((SAFE_LEFT, fy, SAFE_RIGHT, fy + 114), radius=18, fill=(28, 22, 22, 205), outline=(232, 72, 58, 130), width=2)
                     d.text((SAFE_LEFT + 24, fy + 18), f"✕  {title}", font=f_item_t, fill=CORAL_RED)
@@ -516,7 +517,7 @@ def render_kinetic_reel(
 
         # ── SCENE 3: SEARCHABLE HEALTH TIP (Seamless Split-Bleed Roasted Makhana + 3 Save-Worthy Points) ──
         if sc_idx == 2:
-            zoom = 1.02 + 0.08 * (lt / sc_dur)
+            zoom = 1.02 + 0.09 * (lt / sc_dur)
             bg = Image.new("RGBA", (W, H), DEEP_FOREST + (255,))
             top_photo = _crop_cover(s3_img, W, 920, zoom=zoom, y_bias=0.72).convert("RGBA")
             bg.paste(top_photo, (0, 0))
@@ -535,7 +536,7 @@ def render_kinetic_reel(
             ])
             ty = 838
             for idx_t, (t_head, t_desc) in enumerate(tips[:3]):
-                tp = _prog(lt, 0.25 + idx_t * 0.45, 0.45)
+                tp = _prog(lt, 0.12 + idx_t * 0.28, 0.30)
                 if tp > 0.04:
                     oy = int(24 * (1 - tp))
                     # Subtle left emerald accent bar instead of heavy frame

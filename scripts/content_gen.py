@@ -876,19 +876,21 @@ def generate_reel_script(rules: dict, recent_headlines: list[str]) -> dict:
 
     prompt = f"""You are a top Indian health, nutrition & lifestyle Instagram Reels strategist for "{rules['brand']['name']}" ({rules['brand']['handle']}), selling 100% homemade, olive-oil roasted Mithila makhana on Flipkart.
 
-Create a COMPLETELY FRESH 5-scene high-engagement Reel script (~26-32 seconds) for today's 6 PM Reel.
+Create a TIGHT, FAST-PACED 5-scene high-retention Reel script (strictly 18-21 seconds total so viewers never drop off at 4 seconds!) for today's 6 PM Reel.
 
-Required Story Arc:
-- Scene 1 (Hook): Open with a fresh, specific daily health or food-science fact (e.g., palm oil vs olive oil, hidden sugar in "healthy" biscuits, blood-sugar GI crashes, late-night digestion & magnesium, plant calcium beyond milk, protein-per-calorie swap, kids tiffin preservatives, gut-friendly fiber, potassium & heart wellness, post-workout recovery) + Save/Share trigger. NEVER mention the brand or product in Scene 1.
-- Scene 2 (The Problem Fact): Contrast the common unhealthy food habit with 2 crisp, concrete nutrition facts.
-- Scene 3 (Makhana Nutritional Facts & Health Benefits): Integrate roasted makhana naturally with 3 concrete, accurate nutritional facts/benefits (e.g., ~347 kcal/100g, ~9.7g plant protein, low glycemic index, magnesium/potassium/calcium, naturally gluten-free, antioxidants, olive-oil roasted vs deep-fried).
-- Scene 4 (Brand Integration): Introduce Yummy Mithila smoothly (100% homemade, olive-oil roasted, zero preservatives, authentic Mithila taste).
-- Scene 5 (Flipkart CTA): Tell viewers to search "Yummy Mithila" on Flipkart (shown on an iPhone mockup) + ask a specific engagement question for comments/shares.
+Required Story Arc (ultra-punchy pacing):
+- Scene 1 (Hook — 3 seconds, 7-9 words MAX): Open with a shocking, relatable daily health/food fact or direct contrast (e.g., palm oil trap, hidden sugar in biscuits, 530 kcal vs 347 kcal, late-night digestion & magnesium, plant calcium beyond milk, kids tiffin preservatives, post-workout recovery). NEVER mention the brand in Scene 1.
+- Scene 2 (The Problem Fact — 3.5 seconds, 8-10 words MAX): State the unhealthy snack mistake with 2 crisp nutrition facts.
+- Scene 3 (Makhana Nutritional Facts — 4.5 seconds, 10-12 words MAX): Highlight makhana's exact nutritional facts & health benefits (~347 kcal, ~9.7g plant protein, low GI, calcium, magnesium, gluten-free, olive-oil roasted).
+- Scene 4 (Brand Integration — 3 seconds, 7-9 words MAX): Introduce Yummy Mithila naturally (100% homemade, olive-oil roasted, zero preservatives).
+- Scene 5 (Flipkart iPhone CTA + Comment Bait — 4 seconds, 8-10 words MAX): Tell viewers to search "Yummy Mithila" on Flipkart + ask a quick either/or comment question to boost comments & shares.
 
 Strict Rules:
+- Keep EVERY `voiceover_hi` line SHORT (strictly matching the word caps above — total script ~42-50 words so the finished Reel lands around 18-21 seconds!).
 - Scenes 1, 2, and 3 MUST include a clean English `stock_query` (2-4 words) for real Wikimedia Commons photography.
-- Voiceover (`voiceover_hi`): Natural, warm, trustworthy Devanagari Hindi. ALWAYS write the brand name as "यमी मिथिला" (never "यम्मी मिथिला") so it is spoken smoothly in one neutral flow.
-- Subtitle (`subtitle_en`): Exact word-for-word Hinglish transliteration of `voiceover_hi` (matching word count so karaoke highlights stay 100% locked to speech).
+- Voiceover (`voiceover_hi`): Crisp, natural Devanagari Hindi. ALWAYS write the brand name as "यमी मिथिला" (never "यम्मी मिथिला") so it is spoken smoothly in one neutral flow.
+- Subtitle (`subtitle_en`): Exact 1-to-1 word-for-word Hinglish transliteration of `voiceover_hi`.
+- Caption: Open with a 1-line punchy Hinglish curiosity hook, share the quick nutrition value, and end with a specific either/or question to drive comments & DM shares (e.g., "Minty Salted ya Fiery Peri? Comment below!").
 - Do NOT repeat or closely paraphrase any of these recent topics: {recent_str}
 - Never make medical cure claims and never mention AI.
 - Pick the best matching background music genre from:
@@ -898,15 +900,15 @@ Return ONLY valid JSON:
 {{
   "headline": "Short unique Reel title (max 40 chars)",
   "music_genre": "one exact genre key",
-  "caption": "Engaging 2-paragraph caption (60-85 words) with real nutrition value + Flipkart CTA (no hashtags).",
+  "caption": "Punchy 2-paragraph Hinglish/English caption (50-75 words) starting with a scroll-stopping hook and ending with a Flipkart CTA + either/or comment question (no hashtags).",
   "scenes": [
     {{
       "tag": "SAVE THIS • HEALTH FACT",
       "line1": "MAX 18 CHARS",
       "line2": "MAX 18 CHARS",
-      "save_cue": "Short save/share nudge (max 42 chars)",
+      "save_cue": "Short share/save hook (max 40 chars)",
       "stock_query": "2-4 word real photo query",
-      "voiceover_hi": "12-16 words Hindi hook sharing a surprising health/food fact + save prompt",
+      "voiceover_hi": "7-9 words punchy Hindi hook",
       "subtitle_en": "Exact 1-to-1 Hinglish transliteration"
     }},
     {{
@@ -918,7 +920,7 @@ Return ONLY valid JSON:
         ["Fact 2 Title (max 20 chars)", "Short nutrition explanation (max 34 chars)"]
       ],
       "stock_query": "2-4 word real photo query of unhealthy food habit",
-      "voiceover_hi": "12-16 words Hindi explaining the food/nutrition problem",
+      "voiceover_hi": "8-10 words Hindi food mistake",
       "subtitle_en": "Exact 1-to-1 Hinglish transliteration"
     }},
     {{
@@ -930,19 +932,19 @@ Return ONLY valid JSON:
         ["Nutrition Fact 3", "Concrete makhana benefit (max 38 chars)"]
       ],
       "stock_query": "Roasted Makhana Foxnut",
-      "voiceover_hi": "14-18 words Hindi highlighting makhana's exact nutritional facts & health benefits",
+      "voiceover_hi": "10-12 words Hindi makhana nutritional facts",
       "subtitle_en": "Exact 1-to-1 Hinglish transliteration"
     }},
     {{
       "tag": "MITHILA KE RASOI SE",
       "brand_headline": "Yummy Mithila Roasted Makhana",
       "badges": ["100% Homemade", "Olive Oil Roasted", "Zero Preservatives"],
-      "voiceover_hi": "10-14 words Hindi introducing यमी मिथिला naturally",
+      "voiceover_hi": "7-9 words Hindi introducing यमी मिथिला naturally",
       "subtitle_en": "Exact 1-to-1 Hinglish transliteration"
     }},
     {{
-      "comment_cta": "Short comment & share question (max 46 chars)",
-      "voiceover_hi": "12-15 words Hindi telling viewer to search यमी मिथिला on Flipkart and comment",
+      "comment_cta": "Punchy either/or comment question (max 44 chars)",
+      "voiceover_hi": "8-10 words Hindi Flipkart search + comment question",
       "subtitle_en": "Exact 1-to-1 Hinglish transliteration"
     }}
   ]
