@@ -1,0 +1,12 @@
+{
+  "comment_ids": [],
+  "message_ids": [],
+  "last_checked_utc": "2026-12-17T19:52:35.661563+00:00",
+  "last_notes": [
+    "comment DM error (17927508495429520): HTTP 400: (#-1) According policy for private replies, the comment is too old get a reply.",
+    "comment DM error (18397010671201263): HTTP 400: (#-1) According policy for private replies, the comment is too old get a reply.",
+    "comment DM error (18135755746650367): HTTP 400: (#-1) According policy for private replies, the comment is too old get a reply.",
+    "comment DM error (18036151724835585): HTTP 400: (#-1) According policy for private replies, the comment is too old get a reply.",
+    "comment DM error (18133602196727805): HTTP 400: (#-1) According policy for private replies, the comment is too old get a reply."
+  ]
+}
