@@ -866,23 +866,11 @@ Return ONLY valid JSON:
 
 
 def _build_full_post_caption(base_caption: str, rules: dict) -> str:
-    """Assemble Reel/Post caption with all configured Flipkart product links + hashtags (<= 2200 chars)."""
-    links = rules.get("post", {}).get("flipkart_links", [])
-    link_block = ""
-    if links:
-        lines = ["🛒 Order Yummy Mithila on Flipkart:"]
-        for item in links:
-            lines.append(f"• {item['label']}: {item['url']}")
-        link_block = "\n".join(lines)
+    """Assemble clean Reel/Post caption with comment-for-DM-link CTA + hashtags (no raw URLs)."""
+    cta_line = "Comment your favourite flavour below and we'll DM you all 4 direct Flipkart links instantly!"
     hashtags = " ".join(rules["post"]["hashtags"])
-    parts = [p for p in (base_caption.strip(), link_block, hashtags) if p]
-    full = "\n\n".join(parts)
-    if len(full) > 2180:
-        overflow = len(full) - 2180
-        trimmed_base = base_caption.strip()[:-overflow - 3].rstrip() + "..."
-        parts = [p for p in (trimmed_base, link_block, hashtags) if p]
-        full = "\n\n".join(parts)
-    return full
+    parts = [p for p in (base_caption.strip(), cta_line, hashtags) if p]
+    return "\n\n".join(parts)
 
 
 def generate_reel_script(rules: dict, recent_headlines: list[str]) -> dict:
