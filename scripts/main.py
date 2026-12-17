@@ -251,21 +251,33 @@ def prepare(mode: str, dry_run: bool = False, skip_if_posted_today: bool = False
         music_path = os.path.join(MUSIC_DIR, chosen_music) if chosen_music else None
 
         try:
-            from stock_media import fetch_stock_image
+            from stock_media import fetch_scene_media
+            day_number = len(history.get("posts", [])) + 1
+            used_stock_urls = set(history.get("used_stock_urls", []))
+            new_stock_ids = []
             with tempfile.TemporaryDirectory() as vo_tmp:
                 stock_fallbacks = [
                     "scene1_evening_chai.jpg",
                     "scene2_fried_snacks.jpg",
                     "scene3_roasted_makhana.jpg",
                 ]
-                stock_images = {}
+                stock_media = {}
                 for i_s, fb_name in enumerate(stock_fallbacks):
-                    q = reel_script["scenes"][i_s].get("stock_query", "")
-                    out_s = os.path.join(vo_tmp, f"stock_s{i_s + 1}.jpg")
-                    stock_images[f"scene{i_s + 1}"] = (
-                        fetch_stock_image(q, out_s, fallback_filename=fb_name)
-                        if q else os.path.join(ROOT, "assets", "stock", fb_name)
+                    sc_i = reel_script["scenes"][i_s]
+                    q = sc_i.get("video_query") or sc_i.get("stock_query", "")
+                    vid_out = os.path.join(vo_tmp, f"broll_s{i_s + 1}.mp4")
+                    img_out = os.path.join(vo_tmp, f"stock_s{i_s + 1}.jpg")
+                    res_m = fetch_scene_media(
+                        query=q,
+                        video_out=vid_out,
+                        photo_out=img_out,
+                        used_urls=used_stock_urls,
+                        prefer_video=True,
+                        fallback_filename=fb_name,
                     )
+                    stock_media[f"scene{i_s + 1}"] = res_m
+                    if res_m.get("source_id"):
+                        new_stock_ids.append(res_m["source_id"])
                 vo_data = generate_scene_voiceovers(
                     scenes=reel_script["scenes"],
                     work_dir=vo_tmp,
@@ -285,28 +297,34 @@ def prepare(mode: str, dry_run: bool = False, skip_if_posted_today: bool = False
                     total_duration=vo_data["total_duration"],
                     output_dir=PUBLISHED_DIR,
                     music_path=music_path,
-                    stock_images=stock_images,
+                    stock_media=stock_media,
+                    day_number=day_number,
                     fps=int(rules["rules"].get("fps", 30)),
                 )
             media_rel = os.path.relpath(render_res["mp4_path"], ROOT)
+            cover_rel = os.path.relpath(render_res["jpg_path"], ROOT)
             meta = {
                 "date": today_ist_iso(),
                 "mode": mode,
+                "day_number": day_number,
                 "image": chosen_image,
                 "model_image": model_filename,
                 "music": chosen_music,
                 "music_genre": actual_genre,
-                "theme": "Kinetic Editorial Reel (Hindi VO)",
+                "theme": render_res.get("theme", "Kinetic Editorial Reel (Hindi VO)"),
                 "headline": reel_script["headline"],
                 "caption": reel_script.get("full_caption", ""),
                 "is_video": True,
                 "media_rel_path": media_rel.replace("\\", "/"),
+                "cover_rel_path": cover_rel.replace("\\", "/"),
+                "stock_ids": new_stock_ids,
             }
             if not dry_run:
                 save_json(PENDING_META_PATH, meta)
             print(
-                f"[main] Prepared KINETIC REEL | Jar: {chosen_image} | Model: {model_filename} | "
-                f"Music: {chosen_music} ({actual_genre}) | Duration: {render_res['duration']:.1f}s"
+                f"[main] Prepared REEL DAY {day_number:02d} ({meta['theme']}) | Jar: {chosen_image} | "
+                f"Model: {model_filename} | Music: {chosen_music} | Duration: {render_res['duration']:.1f}s | "
+                f"Stock hits: {len(new_stock_ids)}"
             )
             return meta
         except Exception as e:
@@ -431,18 +449,23 @@ def publish(mode: str, skip_if_posted_today: bool = False) -> None:
     branch = os.environ.get("GITHUB_REF_NAME", "main").strip()
     cache_bust = int(datetime.datetime.now(datetime.timezone.utc).timestamp())
     media_url = f"https://raw.githubusercontent.com/{repo}/{branch}/{meta['media_rel_path']}?v={cache_bust}"
+    cover_url = None
+    if mode == "post" and meta.get("is_video") and meta.get("cover_rel_path"):
+        cover_url = f"https://raw.githubusercontent.com/{repo}/{branch}/{meta['cover_rel_path']}?v={cache_bust}"
 
     ig_media_id = publish_to_instagram(
         media_url=media_url,
         mode=mode,
         is_video=meta["is_video"],
         caption=meta.get("caption", ""),
+        cover_url=cover_url,
     )
 
     history = load_json(HISTORY_PATH)
     bucket = "posts" if mode == "post" else "stories"
     history.setdefault(bucket, []).append({
         "date": meta["date"],
+        "day_number": meta.get("day_number"),
         "image": meta["image"],
         "model_image": meta.get("model_image"),
         "music": meta.get("music"),
@@ -451,6 +474,13 @@ def publish(mode: str, skip_if_posted_today: bool = False) -> None:
         "headline": meta["headline"],
         "ig_media_id": ig_media_id,
     })
+    if meta.get("stock_ids"):
+        existing_used = list(history.get("used_stock_urls", []))
+        for sid in meta["stock_ids"]:
+            if sid and sid not in existing_used:
+                existing_used.append(sid)
+        # Keep last 120 used stock IDs so history stays compact
+        history["used_stock_urls"] = existing_used[-120:]
     save_json(HISTORY_PATH, history)
     if mode == "post" and meta.get("from_queue"):
         for qf in (QUEUED_REEL_MP4, QUEUED_REEL_META):

@@ -70,6 +70,7 @@ def publish_to_instagram(
     mode: str,
     is_video: bool,
     caption: str = "",
+    cover_url: str | None = None,
 ) -> str:
     ig_id = os.environ["IG_ACCOUNT_ID"].strip()
     token = os.environ["IG_ACCESS_TOKEN"].strip()
@@ -89,6 +90,13 @@ def publish_to_instagram(
             payload["video_url"] = media_url
             payload["share_to_feed"] = "true"
             payload["caption"] = caption
+            if cover_url:
+                try:
+                    wait_for_public_url(cover_url, max_wait_sec=60)
+                    payload["cover_url"] = cover_url
+                    print(f"[publish_ig] Attached custom high-CTR Reel cover: {cover_url}")
+                except Exception as e:
+                    print(f"[publish_ig] Cover URL unavailable, continuing without cover_url: {e}")
         else:
             payload["image_url"] = media_url
             payload["caption"] = caption

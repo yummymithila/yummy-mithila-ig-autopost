@@ -1,13 +1,13 @@
 """
-Instagram-Safe, Natural Editorial Reel Engine (v2) for Yummy Mithila.
-- Strict Instagram Reels Safe-Zone compliance:
-  * Top clear: 0..250px (IG camera/header)
-  * Bottom clear: 1500..1920px (IG caption/audio/nav)
-  * Right clear: 910..1080px (IG like/comment/share buttons)
-- Authentic full-bleed real photography with seamless gradient scrims (zero clunky AI-like boxes)
-- Starts with contextual free stock photos (NOT product images) + Save/Share health-tip hook
-- Scene 4 seamlessly blends real model photo + brand trust cues
-- Scene 5 features a realistic Flipkart app smartphone mockup live-typing "Yummy Mithila"
+High-Retention, Sales-Focused Editorial Reel Engine (v3) for Yummy Mithila.
+Upgrades:
+- Ongoing series pill: "HEALTH TIPS • DAY XX" (never "01/05"!)
+- 4 rotating editorial palettes so consecutive Reels look unmistakably fresh on the IG grid
+- Royalty-free Pexels/Pixabay MP4 video B-roll support (with Ken Burns photo fallback)
+- Dedicated high-CTR Explore & Profile-Grid Cover JPG (1080x1920, key hook centered in
+  1080x1350 & 1080x1080 crop safe zones) uploaded via Meta Graph API cover_url
+- Real iPhone 16 Pro mockup live-typing "Yummy Mithila" on Flipkart in Scene 5
+- Strict Instagram Reels Safe-Zone compliance + Romanised Hinglish karaoke subtitles
 - Strictly ZERO AI watermarks
 """
 import math
@@ -30,17 +30,50 @@ SAFE_W = SAFE_RIGHT - SAFE_LEFT  # 827px
 SAFE_TOP = 262     # Leaves 262px clear at top for IG Reels header
 SAFE_BOTTOM = 1465 # Leaves 455px clear at bottom for IG caption & audio bar
 
-# Natural Editorial Palette
-DARK_BG = (16, 17, 16)
-DEEP_FOREST = (15, 36, 27)
+# Shared Brand Colors
 WARM_CREAM = (250, 247, 240)
-SOFT_YELLOW = (248, 212, 72)
 CORAL_RED = (232, 72, 58)
 CHARCOAL = (22, 22, 22)
-MUTED_LIGHT = (205, 210, 204)
+MUTED_LIGHT = (212, 216, 210)
 FK_BLUE = (40, 116, 240)
 FK_YELLOW = (255, 229, 0)
 FK_GREEN = (38, 165, 65)
+
+# 4 Distinct Rotating Editorial Themes (eliminates repetitive grid appearance!)
+THEMES = [
+    {
+        "name": "Midnight Forest & Gold",
+        "primary": (15, 36, 27),
+        "card_bg": (24, 52, 40, 224),
+        "accent": (248, 212, 72),
+        "accent_text": (22, 22, 22),
+        "scrim": (13, 18, 15),
+    },
+    {
+        "name": "Deep Terracotta & Cream",
+        "primary": (48, 22, 16),
+        "card_bg": (68, 34, 25, 224),
+        "accent": (255, 198, 92),
+        "accent_text": (28, 18, 14),
+        "scrim": (26, 14, 12),
+    },
+    {
+        "name": "Royal Indigo & Amber",
+        "primary": (18, 24, 48),
+        "card_bg": (30, 38, 72, 224),
+        "accent": (255, 206, 84),
+        "accent_text": (18, 20, 32),
+        "scrim": (13, 16, 28),
+    },
+    {
+        "name": "Espresso Bronze & Mint",
+        "primary": (30, 24, 20),
+        "card_bg": (48, 38, 32, 224),
+        "accent": (122, 228, 178),
+        "accent_text": (18, 28, 22),
+        "scrim": (20, 16, 14),
+    },
+]
 
 
 def _ease_out(x: float) -> float:
@@ -97,7 +130,6 @@ def _rounded_mask(w: int, h: int, r: int) -> Image.Image:
 
 
 def _make_vertical_scrim(w: int, h: int, color: tuple, stops: list[tuple[float, int]]) -> Image.Image:
-    """Create a smooth vertical RGBA gradient scrim (list of (y_fraction, alpha_0_255))."""
     strip = Image.new("RGBA", (1, h), (0, 0, 0, 0))
     px = strip.load()
     for y in range(h):
@@ -112,6 +144,33 @@ def _make_vertical_scrim(w: int, h: int, color: tuple, stops: list[tuple[float, 
                 break
         px[0, y] = (color[0], color[1], color[2], max(0, min(255, alpha)))
     return strip.resize((w, h), Image.Resampling.BILINEAR)
+
+
+def _extract_video_frames(video_path: str, out_dir: str, fps: int, max_sec: float, tw: int = W, th: int = H) -> list[str]:
+    """Decode a royalty-free MP4 B-roll clip into center-cropped vertical JPEG frames."""
+    os.makedirs(out_dir, exist_ok=True)
+    vf = (
+        f"fps={fps},"
+        f"scale={tw}:{th}:force_original_aspect_ratio=increase,"
+        f"crop={tw}:{th}"
+    )
+    pattern = os.path.join(out_dir, "broll_%04d.jpg")
+    subprocess.run(
+        [
+            "ffmpeg", "-y", "-i", video_path,
+            "-t", f"{max_sec:.2f}",
+            "-vf", vf,
+            "-q:v", "4",
+            pattern,
+        ],
+        check=True,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.PIPE,
+    )
+    frames = sorted(
+        os.path.join(out_dir, f) for f in os.listdir(out_dir) if f.startswith("broll_") and f.endswith(".jpg")
+    )
+    return frames
 
 
 def _prepare_flipkart(max_w: int, max_h: int) -> Image.Image | None:
@@ -139,19 +198,19 @@ def _prepare_logo(size: int) -> Image.Image | None:
 def _draw_safe_top_bar(
     canvas: Image.Image,
     tag: str,
-    scene_num: int,
-    total_scenes: int,
+    day_number: int,
     global_prog: float,
     fonts: dict,
+    theme: dict,
     show_logo: Image.Image | None = None,
 ):
-    """Draw minimal progress bar at y=0 and safe-zone pill at y=265 (below IG top UI)."""
+    """Draw minimal progress bar + scene tag + ongoing 'HEALTH TIPS • DAY XX' pill (never 01/05)."""
     d = ImageDraw.Draw(canvas)
-    # Subtle 7px progress bar at top edge
-    d.rectangle((0, 0, int(W * max(0.02, min(1.0, global_prog))), 7), fill=SOFT_YELLOW)
+    accent = theme["accent"]
+    d.rectangle((0, 0, int(W * max(0.02, min(1.0, global_prog))), 7), fill=accent)
 
-    f_tag = _load_font(fonts["sans_bold"], 25)
-    f_step = _load_font(fonts["sans_semibold"], 24)
+    f_tag = _load_font(fonts["sans_bold"], 23)
+    f_day = _load_font(fonts["sans_bold"], 22)
 
     x = SAFE_LEFT
     y = SAFE_TOP
@@ -162,18 +221,38 @@ def _draw_safe_top_bar(
 
     tag_up = tag.upper()
     tb = d.textbbox((0, 0), tag_up, font=f_tag)
-    pw = (tb[2] - tb[0]) + 34
-    ph = 48
-    d.rounded_rectangle((x, y + 4, x + pw, y + 4 + ph), radius=24, fill=(18, 20, 19, 185), outline=(255, 255, 255, 65), width=2)
-    d.text((x + 17, y + 14), tag_up, font=f_tag, fill=SOFT_YELLOW)
+    pw = (tb[2] - tb[0]) + 32
+    ph = 46
+    d.rounded_rectangle(
+        (x, y + 4, x + pw, y + 4 + ph),
+        radius=23,
+        fill=(18, 20, 19, 195),
+        outline=accent + (185,),
+        width=2,
+    )
+    d.text((x + 16, y + 14), tag_up, font=f_tag, fill=accent)
 
-    step_txt = f"0{scene_num}/0{total_scenes}"
-    sb = d.textbbox((0, 0), step_txt, font=f_step)
-    d.text((SAFE_RIGHT - (sb[2] - sb[0]), y + 15), step_txt, font=f_step, fill=(235, 235, 230, 215))
+    # Ongoing series counter — NO ending day!
+    day_txt = f"DAY {day_number:02d}"
+    db = d.textbbox((0, 0), day_txt, font=f_day)
+    dw = (db[2] - db[0]) + 28
+    d.rounded_rectangle(
+        (SAFE_RIGHT - dw, y + 5, SAFE_RIGHT, y + 49),
+        radius=22,
+        fill=accent,
+    )
+    d.text((SAFE_RIGHT - dw + 14, y + 14), day_txt, font=f_day, fill=theme["accent_text"])
 
 
-def _draw_safe_karaoke(canvas: Image.Image, t: float, words: list[dict], fonts: dict, sc_idx: int | None = None):
-    """Draw clean, natural karaoke subtitles strictly inside the Instagram safe zone, scoped per scene."""
+def _draw_safe_karaoke(
+    canvas: Image.Image,
+    t: float,
+    words: list[dict],
+    fonts: dict,
+    theme: dict,
+    sc_idx: int | None = None,
+):
+    """Draw Romanised Hinglish karaoke subtitles strictly inside the Instagram safe zone."""
     if not words:
         return
     scoped = [w for w in words if sc_idx is None or w.get("scene_idx", sc_idx) == sc_idx]
@@ -200,25 +279,24 @@ def _draw_safe_karaoke(canvas: Image.Image, t: float, words: list[dict], fonts: 
         word_widths.append((item, bb[2] - bb[0], bb[3] - bb[1]))
 
     total_w = sum(w for _, w, _ in word_widths) + space_w * max(0, len(word_widths) - 1)
-    # Center inside SAFE_LEFT..SAFE_RIGHT (not full 1080) so IG right buttons never cover subtitles
     x = SAFE_LEFT + (SAFE_W - total_w) // 2
     y = 1372
 
-    # Soft translucent subtitle pill backdrop for guaranteed readability on any photo
     pad_x, pad_y = 22, 14
     max_h = max(wh for _, _, wh in word_widths)
     d.rounded_rectangle(
         (x - pad_x, y - pad_y, x + total_w + pad_x, y + max_h + pad_y + 6),
         radius=18,
-        fill=(14, 15, 14, 180),
+        fill=(14, 15, 14, 190),
     )
 
+    accent = theme["accent"]
     for item, ww, wh in word_widths:
         is_spoken = item["start"] <= t <= item["end"] + 0.08
         already_spoken = t > item["end"] + 0.08
         if is_spoken:
-            d.rounded_rectangle((x - 9, y - 6, x + ww + 9, y + wh + 10), radius=10, fill=SOFT_YELLOW)
-            d.text((x, y), item["word"], font=f_sub, fill=CHARCOAL)
+            d.rounded_rectangle((x - 9, y - 6, x + ww + 9, y + wh + 10), radius=10, fill=accent)
+            d.text((x, y), item["word"], font=f_sub, fill=theme["accent_text"])
         elif already_spoken:
             d.text((x, y), item["word"], font=f_sub, fill=WARM_CREAM)
         else:
@@ -232,64 +310,52 @@ def _draw_flipkart_phone_mockup(
     jar_img: Image.Image,
     fk_logo: Image.Image | None,
     fonts: dict,
-    product_title: str = "Yummy Mithila Roasted Makhana",
-    product_sub: str = "Minty Salted • Olive Oil Roasted • 90g",
 ):
-    """Draw a photorealistic iPhone 16 Pro mockup inside the IG safe zone searching 'Yummy Mithila' on Flipkart."""
+    """Photorealistic iPhone 16 Pro mockup searching 'Yummy Mithila' on Flipkart."""
     pw, ph = 646, 886
-    pad_x = 12  # room for left/right physical iPhone buttons
+    pad_x = 12
     px = SAFE_LEFT + (SAFE_W - (pw + pad_x * 2)) // 2
     py = 332
 
     phone = Image.new("RGBA", (pw + pad_x * 2, ph + 16), (0, 0, 0, 0))
     pd = ImageDraw.Draw(phone)
 
-    # Soft ambient drop shadow behind iPhone
-    pd.rounded_rectangle((pad_x + 8, 12, pad_x + pw + 4, ph + 12), radius=64, fill=(0, 0, 0, 125))
+    pd.rounded_rectangle((pad_x + 8, 12, pad_x + pw + 4, ph + 12), radius=64, fill=(0, 0, 0, 130))
 
-    # Physical iPhone titanium side buttons (Action + Volume Up/Down on left, Power on right)
     btn_col = (128, 134, 144, 255)
-    pd.rounded_rectangle((pad_x - 6, 148, pad_x + 2, 188), radius=3, fill=btn_col)   # Action button
-    pd.rounded_rectangle((pad_x - 6, 212, pad_x + 2, 282), radius=3, fill=btn_col)   # Volume Up
-    pd.rounded_rectangle((pad_x - 6, 298, pad_x + 2, 368), radius=3, fill=btn_col)   # Volume Down
-    pd.rounded_rectangle((pad_x + pw - 2, 232, pad_x + pw + 6, 336), radius=3, fill=btn_col)  # Power button
+    pd.rounded_rectangle((pad_x - 6, 148, pad_x + 2, 188), radius=3, fill=btn_col)
+    pd.rounded_rectangle((pad_x - 6, 212, pad_x + 2, 282), radius=3, fill=btn_col)
+    pd.rounded_rectangle((pad_x - 6, 298, pad_x + 2, 368), radius=3, fill=btn_col)
+    pd.rounded_rectangle((pad_x + pw - 2, 232, pad_x + pw + 6, 336), radius=3, fill=btn_col)
 
-    # Outer brushed titanium iPhone frame + inner obsidian glass bezel
     pd.rounded_rectangle((pad_x, 0, pad_x + pw - 1, ph - 1), radius=62, fill=(44, 47, 53, 255), outline=(145, 150, 160, 255), width=4)
     pd.rounded_rectangle((pad_x + 5, 5, pad_x + pw - 6, ph - 6), radius=57, fill=(14, 15, 17, 255), outline=(72, 76, 84, 255), width=2)
 
     scr_m = 16
     sw, sh = pw - scr_m * 2, ph - scr_m * 2
-
     screen = Image.new("RGBA", (sw, sh), (242, 244, 248, 255))
     sd = ImageDraw.Draw(screen)
 
-    # Flipkart Blue Header
     sd.rectangle((0, 0, sw, 176), fill=FK_BLUE)
 
-    # Authentic iOS Status Bar (9:41 + Dynamic Island with lens gleam + 4-bar signal + battery icon)
     f_stat = _load_font(fonts["sans_bold"], 21)
     sd.text((34, 18), "9:41", font=f_stat, fill=(255, 255, 255))
 
-    # Dynamic Island pill + subtle front camera lens glint
     di_x0, di_y0, di_x1, di_y1 = sw // 2 - 68, 12, sw // 2 + 68, 42
     sd.rounded_rectangle((di_x0, di_y0, di_x1, di_y1), radius=15, fill=(10, 11, 13))
     sd.ellipse((di_x1 - 26, di_y0 + 7, di_x1 - 10, di_y0 + 23), fill=(26, 36, 54), outline=(45, 58, 82), width=1)
     sd.ellipse((di_x1 - 21, di_y0 + 11, di_x1 - 16, di_y0 + 16), fill=(90, 125, 185))
 
-    # iOS 4-bar Cellular Signal icon
     sig_x = sw - 122
     for bi, bh in enumerate([6, 9, 13, 17]):
         bx = sig_x + bi * 7
         sd.rounded_rectangle((bx, 35 - bh, bx + 4, 35), radius=1, fill=(255, 255, 255))
     sd.text((sw - 90, 18), "5G", font=_load_font(fonts["sans_bold"], 18), fill=(255, 255, 255))
-    # iOS Battery icon
     bat_x, bat_y = sw - 58, 20
     sd.rounded_rectangle((bat_x, bat_y, bat_x + 30, bat_y + 15), radius=4, outline=(255, 255, 255), width=2)
     sd.rounded_rectangle((bat_x + 3, bat_y + 3, bat_x + 25, bat_y + 12), radius=2, fill=(76, 217, 100))
     sd.rectangle((bat_x + 31, bat_y + 5, bat_x + 33, bat_y + 10), fill=(255, 255, 255))
 
-    # Official Flipkart logo in blue header (on crisp white mini badge)
     if fk_logo:
         fk_sm = fk_logo.copy()
         fk_sm.thumbnail((156, 48), Image.Resampling.LANCZOS)
@@ -298,40 +364,34 @@ def _draw_flipkart_phone_mockup(
     else:
         sd.text((28, 58), "Flipkart", font=_load_font(fonts["sans_bold"], 32), fill=FK_YELLOW)
 
-    # Search Bar with live character-by-character typing of "Yummy Mithila"
     sb_y = 112
     sd.rounded_rectangle((22, sb_y, sw - 22, sb_y + 48), radius=10, fill=(255, 255, 255))
-    # Simple magnifying glass icon
     sd.ellipse((38, sb_y + 13, 56, sb_y + 31), outline=(110, 116, 126), width=3)
     sd.line([(53, sb_y + 28), (61, sb_y + 36)], fill=(110, 116, 126), width=3)
 
     query_full = "Yummy Mithila"
-    chars = int(min(len(query_full), max(0, (lt - 0.05) * 26)))
+    chars = int(min(len(query_full), max(0, (lt - 0.05) * 24)))
     typed = query_full[:chars]
     cursor_on = (int(lt * 6) % 2 == 0) and chars < len(query_full)
     f_search = _load_font(fonts["sans_semibold"], 24)
     sd.text((74, sb_y + 11), typed + ("|" if cursor_on else ""), font=f_search, fill=CHARCOAL)
 
-    # Search Results label (appears fast at 0.55s for crisp ~4s finale)
-    p_res = _prog(lt, 0.55, 0.35)
+    p_res = _prog(lt, 0.60, 0.35)
     if p_res > 0.04:
         ry = 192 + int(40 * (1 - p_res))
         f_meta = _load_font(fonts["sans_medium"], 20)
         sd.text((26, ry), "Showing results for 'Yummy Mithila'", font=f_meta, fill=(95, 102, 112))
 
-        # Product Result Card #1 (Hero Jar)
         cy = ry + 34
         ch = 356
         sd.rounded_rectangle((20, cy, sw - 20, cy + ch), radius=18, fill=(255, 255, 255), outline=(224, 228, 234), width=2)
 
-        # Product Jar thumbnail on left of card
         jw, jh = 200, 260
         j_crop = _crop_cover(jar_img, jw, jh, zoom=1.05).convert("RGBA")
         j_card = Image.new("RGBA", (jw, jh), (0, 0, 0, 0))
         j_card.paste(j_crop, (0, 0), _rounded_mask(jw, jh, 14))
         screen.alpha_composite(j_card, (36, cy + 20))
 
-        # Product details on right of card
         tx = 252
         f_pt = _load_font(fonts["sans_bold"], 24)
         f_ps = _load_font(fonts["sans_medium"], 19)
@@ -340,16 +400,13 @@ def _draw_flipkart_phone_mockup(
         sd.text((tx, cy + 92), "100% Homemade", font=f_ps, fill=(95, 102, 112))
         sd.text((tx, cy + 118), "Olive Oil Roasted • 90g", font=f_ps, fill=(95, 102, 112))
 
-        # Rating badge
         sd.rounded_rectangle((tx, cy + 154, tx + 86, cy + 186), radius=6, fill=FK_GREEN)
         sd.text((tx + 12, cy + 160), "4.8 ★", font=_load_font(fonts["sans_bold"], 19), fill=(255, 255, 255))
         sd.text((tx + 96, cy + 160), "Verified", font=f_ps, fill=(95, 102, 112))
 
-        # Price
         sd.text((tx, cy + 204), "₹238", font=_load_font(fonts["sans_bold"], 32), fill=CHARCOAL)
         sd.text((tx + 92, cy + 214), "Free Delivery", font=_load_font(fonts["sans_semibold"], 18), fill=FK_GREEN)
 
-        # Flipkart Yellow Buy Now CTA Button with subtle pulse
         pulse = 1.0 + 0.025 * math.sin(lt * 7.0)
         by = cy + 292
         btn_h = int(48 * pulse)
@@ -359,14 +416,13 @@ def _draw_flipkart_phone_mockup(
         bb = sd.textbbox((0, 0), bt, font=f_btn)
         sd.text(((sw - (bb[2] - bb[0])) // 2, by + 12), bt, font=f_btn, fill=CHARCOAL)
 
-        # Secondary flavour chips peeking below card (makes app screen feel 100% real!)
         fy = cy + ch + 20
         sd.rounded_rectangle((20, fy, sw - 20, fy + 152), radius=18, fill=(255, 255, 255), outline=(224, 228, 234), width=2)
         sd.text((38, fy + 18), "Popular Flavours by Yummy Mithila", font=_load_font(fonts["sans_bold"], 21), fill=CHARCOAL)
         flavours = ["Minty Salted", "Cream & Onion", "Fiery Peri", "Tomato Twist"]
         fx, fy_p = 38, fy + 58
         f_fl = _load_font(fonts["sans_semibold"], 18)
-        for i_f, fl in enumerate(flavours):
+        for fl in flavours:
             fb = sd.textbbox((0, 0), fl, font=f_fl)
             fw = (fb[2] - fb[0]) + 28
             if fx + fw > sw - 34:
@@ -376,12 +432,85 @@ def _draw_flipkart_phone_mockup(
             sd.text((fx + 14, fy_p + 7), fl, font=f_fl, fill=FK_BLUE)
             fx += fw + 12
 
-    # Authentic iOS Home Indicator pill at bottom of screen
     sd.rounded_rectangle((sw // 2 - 78, sh - 16, sw // 2 + 78, sh - 10), radius=3, fill=(32, 34, 38, 195))
-
-    # Mask screen into iPhone bezel
     phone.paste(screen, (pad_x + scr_m, scr_m), _rounded_mask(sw, sh, 46))
     canvas.alpha_composite(phone, (px, py))
+
+
+def _render_explore_cover(
+    bg_img: Image.Image,
+    script: dict,
+    day_number: int,
+    theme: dict,
+    fonts: dict,
+    logo_sm: Image.Image | None,
+) -> Image.Image:
+    """
+    Create a dedicated high-CTR 1080x1920 Reel Cover optimized for Instagram's
+    Explore page AND 1080x1350 / 1080x1080 profile grid center-crop (all key text
+    and branding live strictly inside y=490..1420!).
+    """
+    canvas = _crop_cover(bg_img, W, H, zoom=1.06, y_bias=0.35).convert("RGBA")
+    # Rich editorial gradient scrim so cover text pops instantaneously at thumbnail size
+    scrim = _make_vertical_scrim(
+        W, H, theme["scrim"],
+        [(0.0, 110), (0.24, 95), (0.44, 175), (0.62, 228), (0.80, 242), (1.0, 250)],
+    )
+    canvas.alpha_composite(scrim, (0, 0))
+    d = ImageDraw.Draw(canvas)
+    accent = theme["accent"]
+
+    # Center-aligned magazine layout inside 1080x1080 crop zone (y=460..1460)
+    sc0 = script["scenes"][0]
+    badge_txt = f"HEALTH TIPS  •  DAY {day_number:02d}"
+    f_badge = _load_font(fonts["sans_bold"], 30)
+    bb = d.textbbox((0, 0), badge_txt, font=f_badge)
+    bw = (bb[2] - bb[0]) + 48
+    bx = (W - bw) // 2
+    by = 535
+    d.rounded_rectangle((bx, by, bx + bw, by + 62), radius=31, fill=accent)
+    d.text((bx + 24, by + 14), badge_txt, font=f_badge, fill=theme["accent_text"])
+
+    # Big curiosity-gap cover hook (2 lines, huge & unmistakable even at 200px grid width!)
+    line1 = (script.get("cover_line1") or sc0.get("line1") or script.get("headline", "HEALTH FACT")).upper()
+    line2 = (script.get("cover_line2") or sc0.get("line2") or "KNOW THE TRUTH").upper()
+    f1 = _fit_font(fonts["sans_bold"], line1, 900, 96, 56)
+    f2 = _fit_font(fonts["sans_bold"], line2, 880, 90, 52)
+
+    b1 = d.textbbox((0, 0), line1, font=f1)
+    x1 = (W - (b1[2] - b1[0])) // 2
+    y1 = 760
+    # Crisp subtle shadow for thumbnail readability
+    d.text((x1 + 3, y1 + 4), line1, font=f1, fill=(0, 0, 0, 180))
+    d.text((x1, y1), line1, font=f1, fill=WARM_CREAM)
+
+    b2 = d.textbbox((0, 0), line2, font=f2)
+    w2 = (b2[2] - b2[0])
+    x2 = (W - w2) // 2
+    y2 = y1 + (b1[3] - b1[1]) + 34
+    d.rounded_rectangle((x2 - 26, y2 - 14, x2 + w2 + 26, y2 + (b2[3] - b2[1]) + 24), radius=18, fill=accent)
+    d.text((x2, y2), line2, font=f2, fill=theme["accent_text"])
+
+    # Short sub-hook line
+    sub = script.get("cover_sub") or sc0.get("save_cue") or "The swap most Indians miss"
+    f_cs = _fit_font(fonts["sans_semibold"], sub, 840, 36, 26)
+    sb = d.textbbox((0, 0), sub, font=f_cs)
+    sy = y2 + (b2[3] - b2[1]) + 56
+    d.text(((W - (sb[2] - sb[0])) // 2, sy), sub, font=f_cs, fill=WARM_CREAM)
+
+    # Subtle branded footer inside the 1080x1080 crop bottom edge
+    if logo_sm:
+        lx = (W - logo_sm.width) // 2 - 115
+        ly = 1280
+        d.ellipse((lx - 4, ly - 4, lx + logo_sm.width + 4, ly + logo_sm.height + 4), fill=WARM_CREAM + (245,))
+        canvas.alpha_composite(logo_sm, (lx, ly))
+        d.text((lx + logo_sm.width + 16, ly + 14), "@yummymithila", font=_load_font(fonts["sans_bold"], 28), fill=WARM_CREAM)
+    else:
+        ht = "@yummymithila"
+        hb = d.textbbox((0, 0), ht, font=_load_font(fonts["sans_bold"], 28))
+        d.text(((W - (hb[2] - hb[0])) // 2, 1290), ht, font=_load_font(fonts["sans_bold"], 28), fill=WARM_CREAM)
+
+    return canvas.convert("RGB")
 
 
 def render_kinetic_reel(
@@ -395,222 +524,261 @@ def render_kinetic_reel(
     output_dir: str,
     music_path: str | None = None,
     stock_images: dict | None = None,
+    stock_media: dict | None = None,
+    day_number: int = 1,
     fps: int = 30,
 ) -> dict:
-    """Render a full 5-scene Instagram-safe editorial Reel MP4 + static cover JPG."""
+    """Render a 5-scene high-retention Reel MP4 (with real B-roll videos!) + dedicated Explore Cover JPG."""
     os.makedirs(output_dir, exist_ok=True)
     fonts = ensure_fonts()
-    stock_images = stock_images or {}
+    theme = THEMES[(max(1, day_number) - 1) % len(THEMES)]
+    accent = theme["accent"]
 
     jar_img = ImageOps.exif_transpose(Image.open(jar_image_path)).convert("RGB")
     model_img = ImageOps.exif_transpose(Image.open(model_image_path)).convert("RGB")
 
-    def _load_stock(key: str, fallback: Image.Image) -> Image.Image:
-        p = stock_images.get(key)
-        if p and os.path.exists(p):
-            try:
-                return ImageOps.exif_transpose(Image.open(p)).convert("RGB")
-            except Exception:
-                pass
-        return fallback
-
-    s1_img = _load_stock("scene1", jar_img)
-    s2_img = _load_stock("scene2", jar_img)
-    s3_img = _load_stock("scene3", jar_img)
+    # Normalize stock_media dict (accepts either new {"type":..., "path":...} or legacy plain paths)
+    media_map = {}
+    raw_map = stock_media if stock_media else (stock_images or {})
+    for k, v in raw_map.items():
+        if isinstance(v, dict):
+            media_map[k] = v
+        elif isinstance(v, str) and v:
+            media_map[k] = {"type": "image", "path": v}
 
     logo_sm = _prepare_logo(56)
     fk_logo = _prepare_flipkart(220, 72)
 
-    # Pre-built smooth gradient scrims for authentic human-edited visual balance
-    scrim_full_dark = _make_vertical_scrim(W, H, (14, 15, 14), [(0.0, 145), (0.22, 60), (0.46, 85), (0.64, 215), (0.82, 242), (1.0, 250)])
-    scrim_split_forest = _make_vertical_scrim(W, H, DEEP_FOREST, [(0.0, 130), (0.20, 45), (0.36, 95), (0.48, 238), (0.58, 255), (1.0, 255)])
-    scrim_model = _make_vertical_scrim(W, H, (16, 18, 16), [(0.0, 135), (0.18, 30), (0.50, 35), (0.64, 215), (0.80, 245), (1.0, 255)])
+    scrim_full_dark = _make_vertical_scrim(
+        W, H, theme["scrim"],
+        [(0.0, 145), (0.22, 55), (0.46, 85), (0.64, 215), (0.82, 242), (1.0, 250)],
+    )
+    scrim_split_theme = _make_vertical_scrim(
+        W, H, theme["primary"],
+        [(0.0, 130), (0.20, 45), (0.36, 95), (0.48, 238), (0.58, 255), (1.0, 255)],
+    )
+    scrim_model = _make_vertical_scrim(
+        W, H, theme["scrim"],
+        [(0.0, 135), (0.18, 30), (0.50, 35), (0.64, 215), (0.80, 245), (1.0, 255)],
+    )
 
-    f_eyebrow = _load_font(fonts["sans_bold"], 26)
-    f_sub = _load_font(fonts["sans_medium"], 31)
-    f_mid = _load_font(fonts["sans_bold"], 40)
     f_item_t = _load_font(fonts["sans_bold"], 34)
     f_item_s = _load_font(fonts["sans_medium"], 26)
     f_small = _load_font(fonts["sans_semibold"], 24)
-
     scenes_data = script["scenes"]
 
-    def render_frame(t: float) -> Image.Image:
-        sc_idx = len(scene_windows) - 1
-        for i, win in enumerate(scene_windows):
-            if t < win["end"]:
-                sc_idx = i
-                break
-        win = scene_windows[sc_idx]
-        lt = max(0.0, t - win["start"])
-        sc_dur = max(0.1, win["duration"])
-        g_prog = t / max(0.1, total_duration)
-        sc = scenes_data[sc_idx]
-
-        # ── SCENE 1: RELATABLE HEALTH HOOK + SAVE/SHARE TRIGGER (Contextual Stock Photo, NO Product!) ──
-        if sc_idx == 0:
-            zoom = 1.02 + 0.08 * (lt / sc_dur)
-            bg = _crop_cover(s1_img, W, H, zoom=zoom, y_bias=0.35).convert("RGBA")
-            bg.alpha_composite(scrim_full_dark, (0, 0))
-            _draw_safe_top_bar(bg, sc.get("tag", "SAVE THIS • 5 PM HEALTH TIP"), 1, 5, g_prog, fonts)
-            d = ImageDraw.Draw(bg)
-
-            # Instant-pop 0.22s Scene 1 hook so viewers lock in before the 3-second swipe mark
-            p1 = _prog(lt, 0.0, 0.22)
-            hl1 = sc.get("line1", "SHAAM KI BHOOKH?").upper()
-            hl2 = sc.get("line2", "YE GALTI MAT KARO.").upper()
-            f1 = _fit_font(fonts["sans_bold"], hl1, SAFE_W, 74, 46)
-            f2 = _fit_font(fonts["sans_bold"], hl2, SAFE_W - 24, 70, 44)
-            y_hl = 900 + int(20 * (1 - p1))
-            d.text((SAFE_LEFT, y_hl), hl1, font=f1, fill=WARM_CREAM)
-
-            b2 = d.textbbox((0, 0), hl2, font=f2)
-            d.rounded_rectangle((SAFE_LEFT - 10, y_hl + 88, SAFE_LEFT + (b2[2] - b2[0]) + 18, y_hl + 172), radius=12, fill=SOFT_YELLOW)
-            d.text((SAFE_LEFT + 4, y_hl + 96), hl2, font=f2, fill=CHARCOAL)
-
-            p2 = _prog(lt, 0.20, 0.28)
-            if p2 > 0.05:
-                sub_txt = sc.get("save_cue", "Save & share with your 5 PM chai partner")
-                f_sc = _fit_font(fonts["sans_semibold"], sub_txt, SAFE_W, 30, 22)
-                d.text((SAFE_LEFT, y_hl + 206 + int(14 * (1 - p2))), f"SAVE  •  {sub_txt}", font=f_sc, fill=MUTED_LIGHT)
-
-            _draw_safe_karaoke(bg, t, word_timings, fonts, sc_idx)
-            return bg.convert("RGB")
-
-        # ── SCENE 2: THE PROBLEM (Real Fried Chips Photo + Seamless Scrim + Fast Red Strikethrough) ──
-        if sc_idx == 1:
-            zoom = 1.04 + 0.09 * (lt / sc_dur)
-            bg = _crop_cover(s2_img, W, H, zoom=zoom, y_bias=0.38).convert("RGBA")
-            bg.alpha_composite(scrim_full_dark, (0, 0))
-            _draw_safe_top_bar(bg, sc.get("tag", "THE 5 PM MISTAKE"), 2, 5, g_prog, fonts)
-            d = ImageDraw.Draw(bg)
-
-            eyebrow_s2 = str(sc.get("eyebrow", "THE HIDDEN FOOD FACT")).upper()
-            d.text((SAFE_LEFT, 825), eyebrow_s2, font=f_small, fill=SOFT_YELLOW)
-
-            bad_lbl = sc.get("bad_label", "FRIED CHIPS & NAMKEEN").upper()
-            f_bad = _fit_font(fonts["sans_bold"], bad_lbl, SAFE_W, 68, 42)
-            d.text((SAFE_LEFT, 870), bad_lbl, font=f_bad, fill=WARM_CREAM)
-            ob = d.textbbox((SAFE_LEFT, 870), bad_lbl, font=f_bad)
-            sy = (ob[1] + ob[3]) // 2
-            strike_p = _prog(lt, 0.20, 0.30)
-            if strike_p > 0.02:
-                sx2 = SAFE_LEFT - 6 + int(((ob[2] - ob[0]) + 18) * strike_p)
-                d.rectangle((SAFE_LEFT - 6, sy - 6, sx2, sy + 6), fill=CORAL_RED)
-
-            # Two clean translucent stat pills (appear quickly at 0.40s)
-            p_st = _prog(lt, 0.40, 0.30)
-            if p_st > 0.05:
-                facts = sc.get("problem_facts", [
-                    ("~530 kcal / 100g", "Deep-fried in refined palm oil"),
-                    ("Blood Sugar Spike", "Causes evening lethargy & cravings"),
-                ])
-                fy = 980 + int(18 * (1 - p_st))
-                for title, desc in facts[:2]:
-                    d.rounded_rectangle((SAFE_LEFT, fy, SAFE_RIGHT, fy + 114), radius=18, fill=(28, 22, 22, 205), outline=(232, 72, 58, 130), width=2)
-                    d.text((SAFE_LEFT + 24, fy + 18), f"✕  {title}", font=f_item_t, fill=CORAL_RED)
-                    d.text((SAFE_LEFT + 24, fy + 64), desc, font=f_item_s, fill=MUTED_LIGHT)
-                    fy += 132
-
-            _draw_safe_karaoke(bg, t, word_timings, fonts, sc_idx)
-            return bg.convert("RGB")
-
-        # ── SCENE 3: SEARCHABLE HEALTH TIP (Seamless Split-Bleed Roasted Makhana + 3 Save-Worthy Points) ──
-        if sc_idx == 2:
-            zoom = 1.02 + 0.09 * (lt / sc_dur)
-            bg = Image.new("RGBA", (W, H), DEEP_FOREST + (255,))
-            top_photo = _crop_cover(s3_img, W, 920, zoom=zoom, y_bias=0.72).convert("RGBA")
-            bg.paste(top_photo, (0, 0))
-            bg.alpha_composite(scrim_split_forest, (0, 0))
-            _draw_safe_top_bar(bg, sc.get("tag", "SMART 5 PM SWAP"), 3, 5, g_prog, fonts)
-            d = ImageDraw.Draw(bg)
-
-            hl = sc.get("headline", "WHY ROASTED MAKHANA WINS").upper()
-            f_h3 = _fit_font(fonts["sans_bold"], hl, SAFE_W, 52, 34)
-            d.text((SAFE_LEFT, 748), hl, font=f_h3, fill=SOFT_YELLOW)
-
-            tips = sc.get("tips", [
-                ("Low Glycemic Index", "Steady energy without sugar crashes"),
-                ("High Plant Protein & Fiber", "Keeps you full & light till dinner"),
-                ("~347 kcal vs 530 kcal", "Lighter on your stomach & waistline"),
-            ])
-            ty = 838
-            for idx_t, (t_head, t_desc) in enumerate(tips[:3]):
-                tp = _prog(lt, 0.12 + idx_t * 0.28, 0.30)
-                if tp > 0.04:
-                    oy = int(24 * (1 - tp))
-                    # Subtle left emerald accent bar instead of heavy frame
-                    d.rounded_rectangle((SAFE_LEFT, ty + oy, SAFE_RIGHT, ty + oy + 126), radius=18, fill=(24, 52, 40, 220))
-                    d.rounded_rectangle((SAFE_LEFT, ty + oy + 16, SAFE_LEFT + 8, ty + oy + 110), radius=4, fill=SOFT_YELLOW)
-                    d.text((SAFE_LEFT + 28, ty + oy + 18), f"✓  {t_head}", font=f_item_t, fill=WARM_CREAM)
-                    d.text((SAFE_LEFT + 28, ty + oy + 68), t_desc, font=f_item_s, fill=MUTED_LIGHT)
-                ty += 146
-
-            _draw_safe_karaoke(bg, t, word_timings, fonts, sc_idx)
-            return bg.convert("RGB")
-
-        # ── SCENE 4: NATURAL BRAND REVEAL (Full-Bleed Real Model Photo, Seamless Editorial Scrim) ──
-        if sc_idx == 3:
-            zoom = 1.0 + 0.06 * (lt / sc_dur)
-            bg = _crop_cover(model_img, W, H, zoom=zoom, y_bias=0.18).convert("RGBA")
-            bg.alpha_composite(scrim_model, (0, 0))
-            _draw_safe_top_bar(bg, sc.get("tag", "MITHILA KE RASOI SE"), 4, 5, g_prog, fonts, show_logo=logo_sm)
-            d = ImageDraw.Draw(bg)
-
-            p1 = _prog(lt, 0.15, 0.45)
-            by = 1040 + int(28 * (1 - p1))
-            brand_hl = sc.get("brand_headline", "Yummy Mithila Roasted Makhana")
-            f_bh = _fit_font(fonts["sans_bold"], brand_hl, SAFE_W, 50, 34)
-            d.text((SAFE_LEFT, by), brand_hl, font=f_bh, fill=WARM_CREAM)
-
-            # 3 crisp inline trust badges (balanced horizontal row)
-            badges = sc.get("badges", ["100% Homemade", "Olive Oil Roasted", "Zero Preservatives"])[:3]
-            bx = SAFE_LEFT
-            by_p = by + 76
-            f_b = _load_font(fonts["sans_semibold"], 24)
-            for btxt in badges:
-                bb = d.textbbox((0, 0), btxt, font=f_b)
-                bw = (bb[2] - bb[0]) + 34
-                if bx + bw > SAFE_RIGHT:
-                    bx = SAFE_LEFT
-                    by_p += 54
-                d.rounded_rectangle((bx, by_p, bx + bw, by_p + 44), radius=22, fill=(250, 247, 240, 235))
-                d.text((bx + 17, by_p + 9), btxt, font=f_b, fill=CHARCOAL)
-                bx += bw + 14
-
-            _draw_safe_karaoke(bg, t, word_timings, fonts, sc_idx)
-            return bg.convert("RGB")
-
-        # ── SCENE 5: INTERACTIVE FLIPKART MOBILE MOCKUP + COMMENT/SHARE ENGAGEMENT CTA ──
-        bg = Image.new("RGBA", (W, H), DEEP_FOREST + (255,))
-        # Subtle dark gradient from bottom
-        bg.alpha_composite(_make_vertical_scrim(W, H, (10, 14, 12), [(0.0, 30), (0.6, 120), (1.0, 235)]), (0, 0))
-        _draw_safe_top_bar(bg, "ORDER ON FLIPKART", 5, 5, g_prog, fonts, show_logo=logo_sm)
-
-        _draw_flipkart_phone_mockup(bg, lt, jar_img, fk_logo, fonts)
-
-        d = ImageDraw.Draw(bg)
-        q_txt = sc.get("comment_cta", "Comment your favourite flavour • Share with a friend")
-        f_q = _fit_font(fonts["sans_bold"], q_txt, SAFE_W, 30, 22)
-        qb = d.textbbox((0, 0), q_txt, font=f_q)
-        d.text((SAFE_LEFT + (SAFE_W - (qb[2] - qb[0])) // 2, 1248), q_txt, font=f_q, fill=SOFT_YELLOW)
-
-        f_sub_cta = "Follow @yummymithila for daily healthy snack tips"
-        f_sc = _fit_font(fonts["sans_medium"], f_sub_cta, SAFE_W, 25, 20)
-        sb = d.textbbox((0, 0), f_sub_cta, font=f_sc)
-        d.text((SAFE_LEFT + (SAFE_W - (sb[2] - sb[0])) // 2, 1296), f_sub_cta, font=f_sc, fill=MUTED_LIGHT)
-
-        _draw_safe_karaoke(bg, t, word_timings, fonts, sc_idx)
-        return bg.convert("RGB")
-
-    # Save crisp cover frame (Scene 1 fully revealed)
-    cover_path = os.path.join(output_dir, "latest_post.jpg")
-    render_frame(min(1.5, scene_windows[0]["end"] - 0.1)).save(cover_path, "JPEG", quality=93)
-
     mp4_path = os.path.join(output_dir, "latest_post.mp4")
+    cover_path = os.path.join(output_dir, "latest_post.jpg")
     total_frames = int(math.ceil(total_duration * fps))
 
     with tempfile.TemporaryDirectory() as tmpdir:
+        # Pre-load still images & extract B-roll video frames for Scenes 1–3
+        scene_broll: dict[int, list[str]] = {}
+        scene_stills: dict[int, Image.Image] = {}
+        for s_idx, key in enumerate(("scene1", "scene2", "scene3")):
+            info = media_map.get(key) or {}
+            mtype = info.get("type", "image")
+            mpath = info.get("path")
+            sc_dur = scene_windows[s_idx]["duration"] + 0.5
+            if mtype == "video" and mpath and os.path.exists(mpath):
+                try:
+                    vf_dir = os.path.join(tmpdir, f"broll_s{s_idx}")
+                    frames = _extract_video_frames(mpath, vf_dir, fps=fps, max_sec=sc_dur, tw=W, th=H)
+                    if frames:
+                        scene_broll[s_idx] = frames
+                        scene_stills[s_idx] = Image.open(frames[min(len(frames) - 1, fps)]).convert("RGB")
+                        continue
+                except Exception as e:
+                    print(f"[reel_engine] B-roll extract failed for {key} ({e}); falling back to still image.")
+            if mpath and os.path.exists(mpath):
+                try:
+                    scene_stills[s_idx] = ImageOps.exif_transpose(Image.open(mpath)).convert("RGB")
+                    continue
+                except Exception:
+                    pass
+            scene_stills[s_idx] = jar_img if s_idx == 2 else model_img
+
+        # Build dedicated Explore & Grid Cover JPG (alternate between fresh Scene 1 frame & branded model/jar for grid diversity!)
+        if day_number % 3 == 0:
+            cover_bg = model_img
+        elif day_number % 3 == 2:
+            cover_bg = jar_img
+        else:
+            cover_bg = scene_stills[0]
+        cover_img = _render_explore_cover(cover_bg, script, day_number, theme, fonts, logo_sm)
+        cover_img.save(cover_path, "JPEG", quality=93)
+
+        def _get_bg(s_idx: int, lt: float, sc_dur: float, tw: int = W, th: int = H, y_bias: float = 0.38) -> Image.Image:
+            frames = scene_broll.get(s_idx)
+            if frames:
+                fidx = min(len(frames) - 1, int(lt * fps) % len(frames))
+                im = Image.open(frames[fidx]).convert("RGB")
+                if tw != W or th != H:
+                    return _crop_cover(im, tw, th, zoom=1.0, y_bias=y_bias)
+                return im
+            zoom = 1.02 + 0.08 * (lt / max(0.1, sc_dur))
+            return _crop_cover(scene_stills[s_idx], tw, th, zoom=zoom, y_bias=y_bias)
+
+        def render_frame(t: float) -> Image.Image:
+            sc_idx = len(scene_windows) - 1
+            for i, win in enumerate(scene_windows):
+                if t < win["end"]:
+                    sc_idx = i
+                    break
+            win = scene_windows[sc_idx]
+            lt = max(0.0, t - win["start"])
+            sc_dur = max(0.1, win["duration"])
+            g_prog = t / max(0.1, total_duration)
+            sc = scenes_data[sc_idx]
+
+            # ── SCENE 1: CURIOSITY HOOK (Royalty-free B-roll clip or fresh photo) ──
+            if sc_idx == 0:
+                bg = _get_bg(0, lt, sc_dur, y_bias=0.35).convert("RGBA")
+                bg.alpha_composite(scrim_full_dark, (0, 0))
+                _draw_safe_top_bar(bg, sc.get("tag", "HEALTH TIPS"), day_number, g_prog, fonts, theme)
+                d = ImageDraw.Draw(bg)
+
+                p1 = _prog(lt, 0.0, 0.25)
+                hl1 = sc.get("line1", "DAILY FOOD FACT").upper()
+                hl2 = sc.get("line2", "KNOW THE TRUTH.").upper()
+                f1 = _fit_font(fonts["sans_bold"], hl1, SAFE_W, 74, 46)
+                f2 = _fit_font(fonts["sans_bold"], hl2, SAFE_W - 24, 70, 44)
+                y_hl = 900 + int(22 * (1 - p1))
+                d.text((SAFE_LEFT, y_hl), hl1, font=f1, fill=WARM_CREAM)
+
+                b2 = d.textbbox((0, 0), hl2, font=f2)
+                d.rounded_rectangle((SAFE_LEFT - 10, y_hl + 88, SAFE_LEFT + (b2[2] - b2[0]) + 18, y_hl + 172), radius=12, fill=accent)
+                d.text((SAFE_LEFT + 4, y_hl + 96), hl2, font=f2, fill=theme["accent_text"])
+
+                p2 = _prog(lt, 0.25, 0.30)
+                if p2 > 0.05:
+                    sub_txt = sc.get("save_cue", "The food fact most people overlook")
+                    f_sc = _fit_font(fonts["sans_semibold"], sub_txt, SAFE_W, 30, 22)
+                    d.text((SAFE_LEFT, y_hl + 206 + int(14 * (1 - p2))), sub_txt, font=f_sc, fill=MUTED_LIGHT)
+
+                _draw_safe_karaoke(bg, t, word_timings, fonts, theme, sc_idx)
+                return bg.convert("RGB")
+
+            # ── SCENE 2: THE PROBLEM FACT (B-roll or photo + crisp red strikethrough) ──
+            if sc_idx == 1:
+                bg = _get_bg(1, lt, sc_dur, y_bias=0.38).convert("RGBA")
+                bg.alpha_composite(scrim_full_dark, (0, 0))
+                _draw_safe_top_bar(bg, sc.get("tag", "THE FOOD FACT"), day_number, g_prog, fonts, theme)
+                d = ImageDraw.Draw(bg)
+
+                eyebrow_s2 = str(sc.get("eyebrow", "THE HIDDEN FACT")).upper()
+                d.text((SAFE_LEFT, 825), eyebrow_s2, font=f_small, fill=accent)
+
+                bad_lbl = sc.get("bad_label", "FRIED CHIPS & NAMKEEN").upper()
+                f_bad = _fit_font(fonts["sans_bold"], bad_lbl, SAFE_W, 68, 42)
+                d.text((SAFE_LEFT, 870), bad_lbl, font=f_bad, fill=WARM_CREAM)
+                ob = d.textbbox((SAFE_LEFT, 870), bad_lbl, font=f_bad)
+                sy = (ob[1] + ob[3]) // 2
+                strike_p = _prog(lt, 0.22, 0.30)
+                if strike_p > 0.02:
+                    sx2 = SAFE_LEFT - 6 + int(((ob[2] - ob[0]) + 18) * strike_p)
+                    d.rectangle((SAFE_LEFT - 6, sy - 6, sx2, sy + 6), fill=CORAL_RED)
+
+                p_st = _prog(lt, 0.42, 0.30)
+                if p_st > 0.05:
+                    facts = sc.get("problem_facts", [
+                        ("~530 kcal / 100g", "Deep-fried in refined palm oil"),
+                        ("Blood Sugar Spike", "Causes evening energy crashes"),
+                    ])
+                    fy = 980 + int(18 * (1 - p_st))
+                    for title, desc in facts[:2]:
+                        d.rounded_rectangle((SAFE_LEFT, fy, SAFE_RIGHT, fy + 114), radius=18, fill=(28, 22, 22, 210), outline=(232, 72, 58, 145), width=2)
+                        d.text((SAFE_LEFT + 24, fy + 18), f"✕  {title}", font=f_item_t, fill=CORAL_RED)
+                        d.text((SAFE_LEFT + 24, fy + 64), desc, font=f_item_s, fill=MUTED_LIGHT)
+                        fy += 132
+
+                _draw_safe_karaoke(bg, t, word_timings, fonts, theme, sc_idx)
+                return bg.convert("RGB")
+
+            # ── SCENE 3: MAKHANA NUTRITION FACTS (Split-bleed B-roll/photo + 3 value cards) ──
+            if sc_idx == 2:
+                bg = Image.new("RGBA", (W, H), theme["primary"] + (255,))
+                top_photo = _get_bg(2, lt, sc_dur, tw=W, th=920, y_bias=0.65).convert("RGBA")
+                bg.paste(top_photo, (0, 0))
+                bg.alpha_composite(scrim_split_theme, (0, 0))
+                _draw_safe_top_bar(bg, sc.get("tag", "MAKHANA NUTRITION"), day_number, g_prog, fonts, theme)
+                d = ImageDraw.Draw(bg)
+
+                hl = sc.get("headline", "WHY ROASTED MAKHANA WINS").upper()
+                f_h3 = _fit_font(fonts["sans_bold"], hl, SAFE_W, 52, 34)
+                d.text((SAFE_LEFT, 748), hl, font=f_h3, fill=accent)
+
+                tips = sc.get("tips", [
+                    ("Low Glycemic Index", "Steady energy without sugar crashes"),
+                    ("9.7g Plant Protein & Fiber", "Keeps you full & light till dinner"),
+                    ("~347 kcal vs 530 kcal", "Lighter on your stomach & waistline"),
+                ])
+                ty = 838
+                for idx_t, (t_head, t_desc) in enumerate(tips[:3]):
+                    tp = _prog(lt, 0.14 + idx_t * 0.28, 0.30)
+                    if tp > 0.04:
+                        oy = int(24 * (1 - tp))
+                        d.rounded_rectangle((SAFE_LEFT, ty + oy, SAFE_RIGHT, ty + oy + 126), radius=18, fill=theme["card_bg"])
+                        d.rounded_rectangle((SAFE_LEFT, ty + oy + 16, SAFE_LEFT + 8, ty + oy + 110), radius=4, fill=accent)
+                        d.text((SAFE_LEFT + 28, ty + oy + 18), f"✓  {t_head}", font=f_item_t, fill=WARM_CREAM)
+                        d.text((SAFE_LEFT + 28, ty + oy + 68), t_desc, font=f_item_s, fill=MUTED_LIGHT)
+                    ty += 146
+
+                _draw_safe_karaoke(bg, t, word_timings, fonts, theme, sc_idx)
+                return bg.convert("RGB")
+
+            # ── SCENE 4: BRAND INTEGRATION (Full-bleed real model photo) ──
+            if sc_idx == 3:
+                zoom = 1.0 + 0.06 * (lt / sc_dur)
+                bg = _crop_cover(model_img, W, H, zoom=zoom, y_bias=0.18).convert("RGBA")
+                bg.alpha_composite(scrim_model, (0, 0))
+                _draw_safe_top_bar(bg, sc.get("tag", "MITHILA KE RASOI SE"), day_number, g_prog, fonts, theme, show_logo=logo_sm)
+                d = ImageDraw.Draw(bg)
+
+                p1 = _prog(lt, 0.15, 0.45)
+                by = 1040 + int(28 * (1 - p1))
+                brand_hl = sc.get("brand_headline", "Yummy Mithila Roasted Makhana")
+                f_bh = _fit_font(fonts["sans_bold"], brand_hl, SAFE_W, 50, 34)
+                d.text((SAFE_LEFT, by), brand_hl, font=f_bh, fill=WARM_CREAM)
+
+                badges = sc.get("badges", ["100% Homemade", "Olive Oil Roasted", "Zero Preservatives"])[:3]
+                bx = SAFE_LEFT
+                by_p = by + 76
+                f_b = _load_font(fonts["sans_semibold"], 24)
+                for btxt in badges:
+                    bb = d.textbbox((0, 0), btxt, font=f_b)
+                    bw = (bb[2] - bb[0]) + 34
+                    if bx + bw > SAFE_RIGHT:
+                        bx = SAFE_LEFT
+                        by_p += 54
+                    d.rounded_rectangle((bx, by_p, bx + bw, by_p + 44), radius=22, fill=WARM_CREAM + (240,))
+                    d.text((bx + 17, by_p + 9), btxt, font=f_b, fill=CHARCOAL)
+                    bx += bw + 14
+
+                _draw_safe_karaoke(bg, t, word_timings, fonts, theme, sc_idx)
+                return bg.convert("RGB")
+
+            # ── SCENE 5: PHOTOREALISTIC iPHONE 16 PRO FLIPKART MOCKUP ──
+            bg = Image.new("RGBA", (W, H), theme["primary"] + (255,))
+            bg.alpha_composite(_make_vertical_scrim(W, H, (10, 12, 12), [(0.0, 28), (0.6, 120), (1.0, 235)]), (0, 0))
+            _draw_safe_top_bar(bg, "ORDER ON FLIPKART", day_number, g_prog, fonts, theme, show_logo=logo_sm)
+
+            _draw_flipkart_phone_mockup(bg, lt, jar_img, fk_logo, fonts)
+
+            d = ImageDraw.Draw(bg)
+            q_txt = sc.get("comment_cta", "Minty Salted or Fiery Peri?")
+            f_q = _fit_font(fonts["sans_bold"], q_txt, SAFE_W, 30, 22)
+            qb = d.textbbox((0, 0), q_txt, font=f_q)
+            d.text((SAFE_LEFT + (SAFE_W - (qb[2] - qb[0])) // 2, 1248), q_txt, font=f_q, fill=accent)
+
+            f_sub_cta = "Follow @yummymithila for daily health facts"
+            f_sc = _fit_font(fonts["sans_medium"], f_sub_cta, SAFE_W, 25, 20)
+            sb = d.textbbox((0, 0), f_sub_cta, font=f_sc)
+            d.text((SAFE_LEFT + (SAFE_W - (sb[2] - sb[0])) // 2, 1296), f_sub_cta, font=f_sc, fill=MUTED_LIGHT)
+
+            _draw_safe_karaoke(bg, t, word_timings, fonts, theme, sc_idx)
+            return bg.convert("RGB")
+
         for idx in range(total_frames):
             t = idx / fps
             render_frame(t).save(os.path.join(tmpdir, f"frame_{idx:04d}.jpg"), "JPEG", quality=88)
@@ -651,4 +819,9 @@ def render_kinetic_reel(
             ]
         subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
 
-    return {"jpg_path": cover_path, "mp4_path": mp4_path, "duration": total_duration}
+    return {
+        "jpg_path": cover_path,
+        "mp4_path": mp4_path,
+        "duration": total_duration,
+        "theme": theme["name"],
+    }
