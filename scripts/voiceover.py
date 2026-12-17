@@ -381,7 +381,7 @@ def generate_scene_voiceovers(
     # Tier 3: Studio-mastered neural fallback (guaranteed zero missed posts even if all Gemini models 429)
     if not scene_clips:
         is_male = "madhur" in voice.lower() or (gemini_voice or "").lower() in ("puck", "orus")
-        rate = "+4%" if is_male else "+2%"
+        rate = "+0%"
         pitch = "-2Hz" if is_male else "+0Hz"
         scene_clips = []
         for idx, spoken in enumerate(spoken_lines):

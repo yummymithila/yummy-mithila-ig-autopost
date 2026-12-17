@@ -271,9 +271,9 @@ def prepare(mode: str, dry_run: bool = False, skip_if_posted_today: bool = False
                     work_dir=vo_tmp,
                     voice=vo_cfg.get("voice", DEFAULT_VOICE),
                     gemini_voice=vo_cfg.get("gemini_reel_voice", "Aoede"),
-                    style_note="crisp, energetic, warm Indian female health creator tone, fast-paced Reels delivery",
-                    speed_factor=1.12,
-                    tail_sec=float(vo_cfg.get("tail_seconds", 0.65)),
+                    style_note="warm, clear, natural Indian female health creator tone, comfortable conversational pace",
+                    speed_factor=1.0,
+                    tail_sec=float(vo_cfg.get("tail_seconds", 0.75)),
                 )
                 render_res = render_kinetic_reel(
                     script=reel_script,
@@ -363,8 +363,8 @@ def prepare(mode: str, dry_run: bool = False, skip_if_posted_today: bool = False
                         work_dir=st_tmp,
                         voice=st_voice,
                         gemini_voice=vo_cfg.get("gemini_story_voice", "Puck"),
-                        style_note="warm, upbeat, friendly Indian male wellness host, crisp conversational pace",
-                        speed_factor=1.12,
+                        style_note="warm, clear, friendly Indian male wellness host, comfortable natural conversational pace",
+                        speed_factor=1.0,
                         tail_sec=float(vo_cfg.get("tail_seconds", 0.85)),
                     )
                     vo_path = vo_data["voiceover_path"]
