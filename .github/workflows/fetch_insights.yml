@@ -1,0 +1,46 @@
+name: Fetch Instagram Insights (@yummymithila)
+
+on:
+  schedule:
+    # Daily snapshot at 9:17 AM IST = 03:47 UTC (off-peak odd minute)
+    - cron: "47 3 * * *"
+  workflow_dispatch: {}
+
+concurrency:
+  group: yummy-mithila-fetch-insights
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  fetch-insights:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install requests
+        run: pip install requests
+
+      - name: Fetch Instagram profile & Reel insights
+        env:
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_ACCOUNT_ID: ${{ secrets.IG_ACCOUNT_ID }}
+        run: python scripts/fetch_insights.py
+
+      - name: Commit insights snapshot
+        run: |
+          git config user.name "Yummy Mithila Bot"
+          git config user.email "bot@yummymithila.com"
+          git add data/insights.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: update Instagram insights snapshot"
+            git pull --rebase origin main
+            git push
+          fi
