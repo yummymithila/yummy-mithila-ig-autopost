@@ -140,6 +140,10 @@ def main() -> None:
                         replied_comments.add(cid)
                         sent_comments += 1
                     else:
+                        # Meta rejects Private Replies on comments older than 7 days; mark as skipped so we never retry forever
+                        if "too old" in msg.lower():
+                            replied_comments.add(cid)
+                            continue
                         notes.append(f"comment DM error ({cid}): {msg}")
                         if "permission" in msg.lower() or "capability" in msg.lower() or "(#200)" in msg or "(#10)" in msg:
                             break
