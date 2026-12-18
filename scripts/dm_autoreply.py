@@ -140,12 +140,13 @@ def main() -> None:
                         replied_comments.add(cid)
                         sent_comments += 1
                     else:
-                        # Meta rejects Private Replies on comments older than 7 days; mark as skipped so we never retry forever
-                        if "too old" in msg.lower():
+                        # Meta rejects Private Replies on comments older than 7 days / outside allowed window; skip forever
+                        low_msg = msg.lower()
+                        if "too old" in low_msg or "outside of allowed window" in low_msg or "allowed window" in low_msg:
                             replied_comments.add(cid)
                             continue
                         notes.append(f"comment DM error ({cid}): {msg}")
-                        if "permission" in msg.lower() or "capability" in msg.lower() or "(#200)" in msg or "(#10)" in msg:
+                        if "permission" in low_msg or "capability" in low_msg or "(#200)" in low_msg:
                             break
     except Exception as e:
         notes.append(f"comments loop error: {e}")
@@ -185,8 +186,14 @@ def main() -> None:
                     replied_messages.add(msg_id)
                     sent_dms += 1
                 else:
+                    low_info = info.lower()
+                    # Meta returns (#10) "outside of allowed window" for conversations older than 24h;
+                    # skip that old thread and keep checking newer Story replies instead of aborting!
+                    if "outside of allowed window" in low_info or "allowed window" in low_info or "too old" in low_info:
+                        replied_messages.add(msg_id)
+                        continue
                     notes.append(f"DM reply error ({msg_id}): {info}")
-                    if "permission" in info.lower() or "capability" in info.lower() or "(#200)" in info or "(#10)" in info:
+                    if "permission" in low_info or "capability" in low_info or "(#200)" in low_info:
                         break
     except Exception as e:
         notes.append(f"conversations loop error: {e}")
