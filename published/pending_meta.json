@@ -1,20 +1,12 @@
 {
   "date": "2026-12-18",
-  "mode": "post",
-  "day_number": 6,
-  "image": "ym_jar_09.jpg",
-  "model_image": "ym_pack_01.png",
-  "music": "reels_beats/19 House 02.mp3",
+  "mode": "story",
+  "image": "ym_pack_24.jpg",
+  "music": "reels_beats/23 Feast From The East.mp3",
   "music_genre": "reels_beats",
-  "theme": "Deep Terracotta & Cream",
-  "headline": "Palm Oil Trap In Packaged Snacks",
-  "caption": "Food label fact: Most supermarket chips & bhujia use refined palm oil rich in saturated fats. Olive-oil roasted makhana gives you zero trans fat, antioxidants, and clean crunch.\n\nSearch 'Yummy Mithila' on Flipkart for 100% homemade olive-oil roasted makhana!\n\nComment your favourite flavour below and we'll DM you all 4 direct Flipkart links instantly!\n\n#YummyMithila #MakhanaBenefits #HealthySnacking #RoastedMakhana #FoxNuts #GuiltFreeSnacking #MithilaTaste #IndianSuperfood #HealthySnacksIndia #BuyOnFlipkart",
+  "theme": "Morning Botanical Story (20s)",
+  "headline": "Swap Oily Couch Snacks",
+  "caption": "",
   "is_video": true,
-  "media_rel_path": "published/latest_post.mp4",
-  "cover_rel_path": "published/latest_post.jpg",
-  "stock_ids": [
-    "unsplash-img:sbTwEky0uuc",
-    "unsplash-img:RpodKouwdCM",
-    "unsplash-img:TmoKOPmF8hE"
-  ]
+  "media_rel_path": "published/latest_story.mp4"
 }
