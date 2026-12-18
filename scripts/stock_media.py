@@ -30,6 +30,8 @@ BLOCKED_BRAND_TERMS = (
     "britannia", "oreo", "cadbury", "nestle", "maggi", "coca cola", "coca-cola",
     "pepsi", "sprite", "fanta", "mcdonald", "kfc", "burger king", "starbucks",
     "logo", "trademark", "packaging", "label", "supermarket shelf",
+    "packet", "pouch", "chlorofeel", "serampore", "foods and spices", "call:",
+    "whatsapp", "www.", "grocery", "barcode", "brand", "printed bag",
 )
 
 
@@ -353,6 +355,7 @@ def fetch_scene_media(
     photo_out: str,
     used_urls: set[str] | None = None,
     prefer_video: bool = True,
+    allow_wikimedia: bool = True,
     fallback_filename: str | None = None,
 ) -> dict:
     """
@@ -391,10 +394,11 @@ def fetch_scene_media(
         used.add(sid)
         return {"type": "image", "path": photo_out, "source_id": sid}
 
-    sid = _fetch_wikimedia_photo(query, photo_out, used)
-    if sid:
-        used.add(sid)
-        return {"type": "image", "path": photo_out, "source_id": sid}
+    if allow_wikimedia:
+        sid = _fetch_wikimedia_photo(query, photo_out, used)
+        if sid:
+            used.add(sid)
+            return {"type": "image", "path": photo_out, "source_id": sid}
 
     if fallback_filename:
         fb = os.path.join(STOCK_CACHE_DIR, fallback_filename)

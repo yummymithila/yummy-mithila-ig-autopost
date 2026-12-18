@@ -41,6 +41,8 @@ jobs:
       - name: Generate animated Story
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          COVERR_API_KEY: ${{ secrets.COVERR_API_KEY }}
+          UNSPLASH_ACCESS_KEY: ${{ secrets.UNSPLASH_ACCESS_KEY }}
           SKIP_IF_POSTED_TODAY: ${{ (github.event_name == 'schedule' || inputs.target_ist != '') && '1' || '0' }}
         run: python scripts/main.py --mode story --prepare-only
 

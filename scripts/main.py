@@ -361,11 +361,23 @@ def prepare(mode: str, dry_run: bool = False, skip_if_posted_today: bool = False
     if wants_video and not has_ffmpeg:
         print("[main] ffmpeg not installed locally; rendering static JPG preview only.")
 
+    story_stock_ids = []
     if mode == "story" and make_video:
-        from stock_media import fetch_stock_image
+        from stock_media import fetch_scene_media
         with tempfile.TemporaryDirectory() as st_tmp:
-            st_q = copy_data.get("stock_query", "Roasted Makhana Foxnut")
-            st_img = fetch_stock_image(st_q, os.path.join(st_tmp, "story_stock.jpg"), fallback_filename="scene3_roasted_makhana.jpg")
+            used_stock_urls = set(history.get("used_stock_urls", []))
+            st_q = copy_data.get("video_query") or copy_data.get("stock_query", "healthy snack bowl")
+            st_media = fetch_scene_media(
+                query=st_q,
+                video_out=os.path.join(st_tmp, "story_broll.mp4"),
+                photo_out=os.path.join(st_tmp, "story_stock.jpg"),
+                used_urls=used_stock_urls,
+                prefer_video=True,
+                allow_wikimedia=False,
+                fallback_filename="scene3_roasted_makhana.jpg",
+            )
+            if st_media.get("source_id"):
+                story_stock_ids.append(st_media["source_id"])
             default_vo_beats = [
                 "सुबह ग्यारह बजे की चाय के साथ आप क्या खाते हो? बिस्किट और नमकीन, या हल्का रोस्टेड मखाना?",
                 "आज की हेल्दी आदत, स्नैक पैकेट के पीछे ऑयल ज़रूर पढ़ें। पाम ऑयल छोड़ो, ऑलिव ऑयल रोस्टेड चुनें।",
@@ -393,14 +405,16 @@ def prepare(mode: str, dry_run: bool = False, skip_if_posted_today: bool = False
                     st_dur = max(18.0, vo_data["total_duration"])
                 except Exception as e:
                     print(f"[main] Story male voiceover fallback to music-only: {e}")
+            story_idx = len(history.get("stories", []))
             fk_links = rules.get("post", {}).get("flipkart_links", [])
             if fk_links:
-                story_idx = len(history.get("stories", []))
                 copy_data["featured_product"] = fk_links[story_idx % len(fk_links)]
             render_res = render_morning_story(
                 story_data=copy_data,
                 jar_image_path=image_path,
-                stock_image_path=st_img,
+                stock_image_path=st_media.get("path") if st_media.get("type") == "image" else None,
+                story_media=st_media,
+                story_index=story_idx,
                 output_dir=PUBLISHED_DIR,
                 music_path=music_path,
                 voiceover_path=vo_path,
@@ -433,6 +447,7 @@ def prepare(mode: str, dry_run: bool = False, skip_if_posted_today: bool = False
         "caption": copy_data.get("full_caption", ""),
         "is_video": make_video,
         "media_rel_path": media_rel.replace("\\", "/"),
+        "stock_ids": story_stock_ids,
     }
     if not dry_run:
         save_json(PENDING_META_PATH, meta)
