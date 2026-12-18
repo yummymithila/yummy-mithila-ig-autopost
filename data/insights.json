@@ -1,5 +1,5 @@
 {
-  "fetched_at_ist": "2026-12-17T16:16:20+05:30",
+  "fetched_at_ist": "2026-12-18T09:59:33+05:30",
   "profile": {
     "username": "yummymithila",
     "name": "Yummy Mithila",
@@ -7,41 +7,60 @@
     "website": "https://www.yummymithila.com",
     "followers_count": 446,
     "follows_count": 119,
-    "media_count": 148
+    "media_count": 149
   },
   "account_insights_30d": {
-    "reach": 1254,
-    "views": 3498,
-    "accounts_engaged": 42,
-    "total_interactions": 87,
-    "profile_views": 257,
+    "reach": 1294,
+    "views": 3700,
+    "accounts_engaged": 44,
+    "total_interactions": 97,
+    "profile_views": 262,
     "website_clicks": 8
   },
   "reels_summary": {
-    "reels_checked": 10,
-    "avg_views": 4244.6,
+    "reels_checked": 11,
+    "avg_views": 3870.0,
     "max_views": 12975,
     "avg_watch_time_sec": 4.5
   },
   "insights_permission_note": null,
   "recent_media": [
     {
+      "timestamp": "2026-12-17T12:45:18+0000",
+      "media_type": "VIDEO",
+      "media_product_type": "REELS",
+      "permalink": "https://www.instagram.com/reel/DhDNU-nM3CH/",
+      "caption_preview": "Fitness food fact: You don't need expensive imported bars for clean post-workout energy. Makhana del",
+      "like_count": 5,
+      "comments_count": 0,
+      "insights": {
+        "views": 74,
+        "reach": 53,
+        "saved": 0,
+        "shares": 0,
+        "likes": 5,
+        "comments": 0,
+        "ig_reels_avg_watch_time_sec": 4.72,
+        "ig_reels_video_view_total_time_sec": 245.64
+      }
+    },
+    {
       "timestamp": "2026-12-16T13:25:23+0000",
       "media_type": "VIDEO",
       "media_product_type": "REELS",
       "permalink": "https://www.instagram.com/reel/DhAtFjcx3T8/",
       "caption_preview": "Save this 5 PM healthy snacking guide! Fried chips (~530 kcal/100g) cause evening sluggishness, whil",
-      "like_count": 6,
+      "like_count": 7,
       "comments_count": 0,
       "insights": {
-        "views": 146,
-        "reach": 115,
+        "views": 162,
+        "reach": 132,
         "saved": 0,
         "shares": 2,
-        "likes": 6,
+        "likes": 7,
         "comments": 0,
-        "ig_reels_avg_watch_time_sec": 4.2,
-        "ig_reels_video_view_total_time_sec": 529.72
+        "ig_reels_avg_watch_time_sec": 3.9,
+        "ig_reels_video_view_total_time_sec": 573.62
       }
     },
     {
@@ -53,14 +72,14 @@
       "like_count": 19,
       "comments_count": 0,
       "insights": {
-        "views": 308,
-        "reach": 232,
+        "views": 325,
+        "reach": 246,
         "saved": 0,
         "shares": 0,
         "likes": 19,
         "comments": 0,
-        "ig_reels_avg_watch_time_sec": 2.84,
-        "ig_reels_video_view_total_time_sec": 677.1
+        "ig_reels_avg_watch_time_sec": 2.9,
+        "ig_reels_video_view_total_time_sec": 730.3
       }
     },
     {
@@ -69,17 +88,17 @@
       "media_product_type": "REELS",
       "permalink": "https://www.instagram.com/reel/Dg9JitmN27W/",
       "caption_preview": "Craving something crunchy at 5 PM without the post-snack guilt? Roasted Makhana from Mithila is natu",
-      "like_count": 12,
+      "like_count": 13,
       "comments_count": 0,
       "insights": {
-        "views": 197,
-        "reach": 154,
+        "views": 207,
+        "reach": 162,
         "saved": 0,
         "shares": 0,
-        "likes": 12,
+        "likes": 13,
         "comments": 0,
         "ig_reels_avg_watch_time_sec": 2.86,
-        "ig_reels_video_view_total_time_sec": 454.81
+        "ig_reels_video_view_total_time_sec": 475.19
       }
     },
     {
@@ -91,14 +110,14 @@
       "like_count": 27,
       "comments_count": 5,
       "insights": {
-        "views": 3460,
+        "views": 3464,
         "reach": 2027,
         "saved": 0,
         "shares": 6,
         "likes": 27,
         "comments": 5,
         "ig_reels_avg_watch_time_sec": 2.72,
-        "ig_reels_video_view_total_time_sec": 7487.7
+        "ig_reels_video_view_total_time_sec": 7491.59
       }
     },
     {
@@ -110,14 +129,14 @@
       "like_count": 159,
       "comments_count": 32,
       "insights": {
-        "views": 8339,
+        "views": 8340,
         "reach": 5938,
         "saved": 4,
         "shares": 5,
         "likes": 159,
         "comments": 32,
         "ig_reels_avg_watch_time_sec": 6.78,
-        "ig_reels_video_view_total_time_sec": 46095.9
+        "ig_reels_video_view_total_time_sec": 46097.58
       }
     },
     {
@@ -146,14 +165,14 @@
       "like_count": 47,
       "comments_count": 16,
       "insights": {
-        "views": 3765,
+        "views": 3766,
         "reach": 2234,
         "saved": 3,
         "shares": 31,
         "likes": 47,
         "comments": 16,
         "ig_reels_avg_watch_time_sec": 5.58,
-        "ig_reels_video_view_total_time_sec": 17893.35
+        "ig_reels_video_view_total_time_sec": 17894.31
       }
     },
     {
@@ -165,14 +184,14 @@
       "like_count": 52,
       "comments_count": 3,
       "insights": {
-        "views": 4129,
+        "views": 4130,
         "reach": 2460,
         "saved": 1,
         "shares": 9,
         "likes": 52,
         "comments": 3,
         "ig_reels_avg_watch_time_sec": 4.39,
-        "ig_reels_video_view_total_time_sec": 15816.16
+        "ig_reels_video_view_total_time_sec": 15817.93
       }
     },
     {
@@ -366,23 +385,6 @@
         "comments": 2,
         "ig_reels_avg_watch_time_sec": 4.47,
         "ig_reels_video_view_total_time_sec": 47943.97
-      }
-    },
-    {
-      "timestamp": "2026-03-23T05:59:21+0000",
-      "media_type": "IMAGE",
-      "media_product_type": "FEED",
-      "permalink": "https://www.instagram.com/p/DWN0f_SERNX/",
-      "caption_preview": "Don’t settle for “bachcha” snacks. Upgrade to the Dhurandhar of Makhanas. Handpicked, roasted, and l",
-      "like_count": 44,
-      "comments_count": 2,
-      "insights": {
-        "views": 1119,
-        "reach": 706,
-        "saved": 2,
-        "shares": 2,
-        "likes": 44,
-        "comments": 2
       }
     }
   ]
