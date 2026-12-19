@@ -1,12 +1,15 @@
 {
-  "date": "2026-12-18",
+  "date": "2026-12-19",
   "mode": "story",
-  "image": "ym_pack_24.jpg",
-  "music": "reels_beats/23 Feast From The East.mp3",
+  "image": "ym_pack_01.png",
+  "music": "reels_beats/20 House Vibez.mp3",
   "music_genre": "reels_beats",
-  "theme": "Morning Botanical Story (20s)",
-  "headline": "Swap Oily Couch Snacks",
+  "theme": "Botanical Journal",
+  "headline": "Add Plant Protein Early",
   "caption": "",
   "is_video": true,
-  "media_rel_path": "published/latest_story.mp4"
+  "media_rel_path": "published/latest_story.mp4",
+  "stock_ids": [
+    "unsplash-img:CqW2MZeflAI"
+  ]
 }
