@@ -47,11 +47,12 @@ STORY_LAYOUTS = [
         "muted": (104, 98, 90),
         "card_bg": (255, 255, 255),
         "pill_text": (255, 255, 255),
-        "beat1_badge": "QUICK CHECK",
-        "beat2_badge": "BETTER HABIT",
+        "beat1_badge": "DAILY THOUGHT",
+        "beat2_badge": "WHY MAKHANA",
         "beat3_badge": "REAL INGREDIENTS",
         "beat4_badge": "SHOP FLIPKART",
         "pills": ["100% Homemade", "Olive Oil Roasted", "Zero Preservatives"],
+        "benefit_chips": ["Light & Airy", "Plant Protein", "Zero Palm Oil"],
     },
     {
         "id": "cinema",
@@ -66,10 +67,11 @@ STORY_LAYOUTS = [
         "card_bg": (34, 29, 24),
         "pill_text": (22, 18, 14),
         "beat1_badge": "HONEST QUESTION",
-        "beat2_badge": "SMART SWAP",
+        "beat2_badge": "THE BETTER SWAP",
         "beat3_badge": "MITHILA CRUNCH",
         "beat4_badge": "ORDER DIRECT",
         "pills": ["Zero Palm Oil", "Small-Batch Roasted", "Bold Indian Spices"],
+        "benefit_chips": ["Roasted Not Fried", "Low Calorie", "Easy Digestion"],
     },
     {
         "id": "split",
@@ -83,11 +85,12 @@ STORY_LAYOUTS = [
         "muted": (110, 96, 88),
         "card_bg": (255, 255, 255),
         "pill_text": (255, 255, 255),
-        "beat1_badge": "THIS OR THAT",
-        "beat2_badge": "DAILY UPGRADE",
+        "beat1_badge": "SNACK CHECK",
+        "beat2_badge": "WHY IT WINS",
         "beat3_badge": "STRAIGHT FROM HOME",
         "beat4_badge": "GET THE LINK",
         "pills": ["Light & Crispy", "Roasted, Never Fried", "Fresh Packed Jars"],
+        "benefit_chips": ["High Fiber", "Gluten Free", "No Sugar Crash"],
     },
     {
         "id": "indigo",
@@ -101,11 +104,12 @@ STORY_LAYOUTS = [
         "muted": (196, 206, 228),
         "card_bg": (34, 46, 82),
         "pill_text": (20, 24, 38),
-        "beat1_badge": "PICK YOUR SIDE",
-        "beat2_badge": "THE CRUNCH TEST",
+        "beat1_badge": "REAL TALK",
+        "beat2_badge": "SMART NUTRITION",
         "beat3_badge": "ZERO COMPROMISE",
         "beat4_badge": "DM FOR LINKS",
         "pills": ["High-Fiber Fox Nuts", "Clean Spice Blend", "Family Approved"],
+        "benefit_chips": ["Low GI Energy", "Rich In Calcium", "Zero Junk"],
     },
 ]
 
@@ -498,83 +502,79 @@ def render_morning_story(
 
             d = ImageDraw.Draw(canvas)
 
-            # ── BEAT 1: ENGAGING HOOK (NO fake pre-filled percentage bars!) ──
+            # ── BEAT 1: PURE CURIOSITY HOOK (NO fake A/B polls, NO pre-selected B, NO hard sell!) ──
             if beat == 0:
                 _draw_header(canvas, layout, story_data.get("eyebrow", layout["beat1_badge"]), 0, fonts, logo_sm)
-                p1 = _prog(lt, 0.05, 0.40)
-                q_head = story_data.get("poll_question", "What do you reach for when cravings hit?")
-                opt_a = story_data.get("poll_option_a", "Oily Fried Namkeen")
-                opt_b = story_data.get("poll_option_b", "Light Roasted Makhana")
-                subnote = story_data.get("poll_subnote", "Reply A or B below — be honest!")
+                p1 = _prog(lt, 0.05, 0.42)
+                p2 = _prog(lt, 0.38, 0.42)
+                p3 = _prog(lt, 0.85, 0.40)
+                q_head = story_data.get("poll_question", "What's really inside your everyday snack?")
+                subnote = story_data.get("hook_subnote") or story_data.get("poll_subnote", "Most homes still grab something deep-fried.")
+                cue_txt = story_data.get("hook_cue", "Why roasted fox nuts change everything  >>").replace("→", ">>")
 
                 if lid == "split":
-                    # Question & choices sit crisp on the cream lower sheet
-                    f_q = f_serif_lg
-                    y = 945 + int(24 * (1 - p1))
-                    for ln in _wrap_text(q_head, f_q, SAFE_W - 20, d)[:2]:
+                    f_q = _fit_font(fonts["serif_bold"], q_head, SAFE_W - 24, 62, 42)
+                    y = 970 + int(24 * (1 - p1))
+                    for ln in _wrap_text(q_head, f_q, SAFE_W - 24, d)[:3]:
                         lb = d.textbbox((0, 0), ln, font=f_q)
                         d.text(((W - (lb[2] - lb[0])) // 2, y), ln, font=f_q, fill=layout["ink"])
-                        y += 66
-                    p2 = _prog(lt, 0.40, 0.40)
+                        y += 72
+                    d.rounded_rectangle((W // 2 - 64, y + 18, W // 2 + 64, y + 25), radius=4, fill=layout["accent"])
                     if p2 > 0.05:
-                        oy = y + 26 + int(20 * (1 - p2))
-                        for idx_o, (lbl, is_hl) in enumerate([(f"A.  {opt_a}", False), (f"B.  {opt_b}", True)]):
-                            fc = layout["accent"] if is_hl else WHITE
-                            tc = WHITE if is_hl else layout["ink"]
-                            d.rounded_rectangle((SAFE_LEFT + 12, oy, SAFE_RIGHT - 12, oy + 92), radius=24, fill=fc, outline=layout["accent"], width=2)
-                            fo = _fit_font(fonts["sans_bold"], lbl, SAFE_W - 100, 32, 22)
-                            d.text((SAFE_LEFT + 46, oy + 26), lbl, font=fo, fill=tc)
-                            oy += 114
-                        nb = d.textbbox((0, 0), subnote, font=f_sans_med)
-                        d.text(((W - (nb[2] - nb[0])) // 2, oy + 12), subnote, font=f_sans_med, fill=layout["muted"])
+                        y_s = y + 54 + int(16 * (1 - p2))
+                        f_s = _fit_font(fonts["sans_medium"], subnote, SAFE_W - 50, 32, 24)
+                        for ln in _wrap_text(subnote, f_s, SAFE_W - 50, d)[:2]:
+                            sb = d.textbbox((0, 0), ln, font=f_s)
+                            d.text(((W - (sb[2] - sb[0])) // 2, y_s), ln, font=f_s, fill=layout["muted"])
+                            y_s += 44
+                    if p3 > 0.05:
+                        f_c = _fit_font(fonts["sans_bold"], cue_txt, SAFE_W - 40, 26, 20)
+                        cb = d.textbbox((0, 0), cue_txt, font=f_c)
+                        d.text(((W - (cb[2] - cb[0])) // 2, 1410), cue_txt, font=f_c, fill=layout["accent"])
+                elif lid == "cinema":
+                    f_q = _fit_font(fonts["serif_bold"], q_head, SAFE_W - 36, 78, 48)
+                    y = 650 + int(28 * (1 - p1))
+                    for ln in _wrap_text(q_head, f_q, SAFE_W - 36, d)[:3]:
+                        d.text((SAFE_LEFT + 10, y), ln, font=f_q, fill=layout["ink"])
+                        y += 92
+                    d.rounded_rectangle((SAFE_LEFT + 10, y + 18, SAFE_LEFT + 150, y + 26), radius=4, fill=layout["accent"])
+                    if p2 > 0.05:
+                        y_s = y + 58 + int(16 * (1 - p2))
+                        f_s = _fit_font(fonts["sans_medium"], subnote, SAFE_W - 40, 34, 24)
+                        for ln in _wrap_text(subnote, f_s, SAFE_W - 40, d)[:2]:
+                            d.text((SAFE_LEFT + 10, y_s), ln, font=f_s, fill=layout["muted"])
+                            y_s += 46
+                    if p3 > 0.05:
+                        f_c = _fit_font(fonts["sans_bold"], cue_txt, SAFE_W - 40, 27, 20)
+                        d.text((SAFE_LEFT + 10, 1415), cue_txt, font=f_c, fill=layout["accent"])
                 else:
-                    # Centered high-impact editorial card (Botanical / Cinema / Indigo)
-                    f_q = f_sans_xl if lid == "indigo" else f_serif_xl
-                    q_lines = _wrap_text(q_head, f_q, SAFE_W - 24, d)
-                    y = (485 if lid == "cinema" else 415) + int(26 * (1 - p1))
-                    for ln in q_lines[:3]:
-                        lb = d.textbbox((0, 0), ln, font=f_q)
-                        d.text(((W - (lb[2] - lb[0])) // 2, y), ln, font=f_q, fill=layout["ink"])
-                        y += 76
-
-                    p2 = _prog(lt, 0.40, 0.42)
+                    f_q = _fit_font(fonts["serif_bold"] if lid == "botanical" else fonts["sans_bold"], q_head, SAFE_W - 40, 74, 46)
+                    q_lines = _wrap_text(q_head, f_q, SAFE_W - 40, d)[:3]
+                    total_qh = len(q_lines) * 88
+                    y = 540 + (160 - total_qh) // 2 + int(28 * (1 - p1))
+                    d.rounded_rectangle((SAFE_LEFT + 16, y - 54, SAFE_LEFT + 92, y - 46), radius=4, fill=layout["accent"])
+                    for ln in q_lines:
+                        d.text((SAFE_LEFT + 16, y), ln, font=f_q, fill=layout["ink"])
+                        y += 88
                     if p2 > 0.05:
-                        cw, ch = SAFE_W - 36, 376
-                        cx = (W - cw) // 2
-                        cy = max(y + 48, 760 if lid == "cinema" else 730) + int(30 * (1 - p2))
-                        d.rounded_rectangle((cx + 6, cy + 10, cx + cw + 6, cy + ch + 10), radius=34, fill=(0, 0, 0, 50 if is_dark else 26))
-                        d.rounded_rectangle((cx, cy, cx + cw, cy + ch), radius=34, fill=layout["card_bg"], outline=layout["accent"], width=2)
-
-                        hdr_txt = str(story_data.get("poll_header", layout["beat1_badge"])).upper()
-                        hb = d.textbbox((0, 0), hdr_txt, font=f_sans_semi)
-                        d.rounded_rectangle((cx, cy, cx + cw, cy + 78), radius=34, fill=layout["accent"])
-                        d.rectangle((cx, cy + 44, cx + cw, cy + 78), fill=layout["accent"])
-                        d.text(((W - (hb[2] - hb[0])) // 2, cy + 23), hdr_txt, font=f_sans_semi, fill=layout["pill_text"])
-
-                        pulse_b = _prog(lt, 1.4, 0.50)
-                        for idx_o, (lbl, is_hl) in enumerate([(f"A.   {opt_a}", False), (f"B.   {opt_b}", True)]):
-                            oy = cy + 112 + idx_o * 122
-                            if is_hl:
-                                bg_c = layout["soft"] if not is_dark else layout["warm"]
-                                bd_w = 3 if pulse_b > 0.5 else 2
-                                d.rounded_rectangle((cx + 34, oy, cx + cw - 34, oy + 96), radius=22, fill=bg_c, outline=layout["accent"], width=bd_w)
-                                fo = _fit_font(fonts["sans_bold"], lbl, cw - 120, 32, 22)
-                                d.text((cx + 64, oy + 28), lbl, font=fo, fill=layout["accent"] if is_dark else layout["accent"])
-                            else:
-                                bg_c = (244, 241, 235) if not is_dark else layout["soft"]
-                                d.rounded_rectangle((cx + 34, oy, cx + cw - 34, oy + 96), radius=22, fill=bg_c, outline=(190, 184, 174) if not is_dark else ((86, 78, 66) if lid == "cinema" else (78, 94, 138)), width=2)
-                                fo = _fit_font(fonts["sans_bold"], lbl, cw - 120, 32, 22)
-                                d.text((cx + 64, oy + 28), lbl, font=fo, fill=layout["muted"])
-
-                        p3 = _prog(lt, 1.25, 0.45)
-                        if p3 > 0.05:
-                            f_nt = _fit_font(fonts["sans_semibold"], subnote, SAFE_W - 20, 27, 20)
-                            nb = d.textbbox((0, 0), subnote, font=f_nt)
-                            d.text(((W - (nb[2] - nb[0])) // 2, cy + ch + 46), subnote, font=f_nt, fill=layout["muted"])
+                        cy = max(y + 48, 860) + int(20 * (1 - p2))
+                        ch = 210
+                        d.rounded_rectangle((SAFE_LEFT + 12, cy, SAFE_RIGHT - 12, cy + ch), radius=28, fill=layout["card_bg"], outline=layout["accent"], width=2)
+                        d.rounded_rectangle((SAFE_LEFT + 12, cy, SAFE_LEFT + 28, cy + ch), radius=8, fill=layout["accent"])
+                        f_s = _fit_font(fonts["sans_semibold"], subnote, SAFE_W - 110, 32, 24)
+                        slines = _wrap_text(subnote, f_s, SAFE_W - 110, d)[:2]
+                        sy = cy + (ch - len(slines) * 44) // 2
+                        for ln in slines:
+                            d.text((SAFE_LEFT + 56, sy), ln, font=f_s, fill=layout["ink"])
+                            sy += 44
+                    if p3 > 0.05:
+                        f_c = _fit_font(fonts["sans_bold"], cue_txt, SAFE_W - 40, 27, 20)
+                        cb = d.textbbox((0, 0), cue_txt, font=f_c)
+                        d.text(((W - (cb[2] - cb[0])) // 2, 1360), cue_txt, font=f_c, fill=layout["accent"])
 
                 return canvas.convert("RGB")
 
-            # ── BEAT 2: HABIT / FOOD FACT (Live Coverr Video or Crisp Unsplash Photo!) ──
+            # ── BEAT 2: POSITION MAKHANA & BENEFITS (Live Coverr Video or Crisp Unsplash Photo!) ──
             if beat == 1:
                 _draw_header(canvas, layout, layout["beat2_badge"], 1, fonts, logo_sm)
                 hl = story_data.get("headline", "Upgrade Your Daily Crunch")
@@ -586,35 +586,47 @@ def render_morning_story(
                 p1 = _prog(lt, 0.05, 0.45)
                 p2 = _prog(lt, 0.40, 0.45)
 
+                b_chips = story_data.get("benefit_chips") or layout.get("benefit_chips", ["Roasted Not Fried", "High Fiber", "Zero Palm Oil"])
+                f_chip = _load_font(fonts["sans_bold"], 22)
+
+                def _draw_benefit_row(y_row: int, left_aligned: bool = False):
+                    pad_x, gap_c, ch_h = 24, 14, 52
+                    widths = [d.textbbox((0, 0), c, font=f_chip)[2] + pad_x * 2 for c in b_chips[:3]]
+                    total_w = sum(widths) + gap_c * (len(widths) - 1)
+                    sx = (SAFE_LEFT + 44) if left_aligned else (W - total_w) // 2
+                    for i_c, (c_txt, cw_i) in enumerate(zip(b_chips[:3], widths)):
+                        bg_chip = layout["accent"] if i_c == 0 else layout["soft"]
+                        fg_chip = layout["pill_text"] if i_c == 0 else (layout["accent"] if not is_dark else layout["ink"])
+                        d.rounded_rectangle((sx, y_row, sx + cw_i, y_row + ch_h), radius=26, fill=bg_chip, outline=layout["accent"], width=1)
+                        d.text((sx + pad_x, y_row + 13), c_txt, font=f_chip, fill=fg_chip)
+                        sx += cw_i + gap_c
+
                 if lid == "cinema":
-                    # Full-bleed live video is already behind! Place crisp glass card in lower-middle safe zone
-                    ty = 875 + int(28 * (1 - p2))
-                    d.rounded_rectangle((SAFE_LEFT, ty, SAFE_RIGHT, ty + 430), radius=34, fill=layout["card_bg"], outline=layout["accent"], width=2)
-                    d.text((SAFE_LEFT + 44, ty + 42), cap_txt.upper(), font=_load_font(fonts["sans_bold"], 22), fill=layout["accent"])
+                    ty = 835 + int(28 * (1 - p2))
+                    d.rounded_rectangle((SAFE_LEFT, ty, SAFE_RIGHT, ty + 485), radius=34, fill=layout["card_bg"], outline=layout["accent"], width=2)
+                    d.text((SAFE_LEFT + 44, ty + 40), cap_txt.upper(), font=_load_font(fonts["sans_bold"], 22), fill=layout["accent"])
                     f_h = _fit_font(fonts["serif_bold"], hl, SAFE_W - 88, 56, 36)
-                    y_l = ty + 88
+                    y_l = ty + 84
                     for ln in _wrap_text(hl, f_h, SAFE_W - 88, d)[:2]:
                         d.text((SAFE_LEFT + 44, y_l), ln, font=f_h, fill=layout["ink"])
                         y_l += 68
-                    y_l += 18
+                    y_l += 14
                     for ln in _wrap_text(tip, f_sans_med, SAFE_W - 88, d)[:3]:
                         d.text((SAFE_LEFT + 44, y_l), ln, font=f_sans_med, fill=layout["muted"])
                         y_l += 40
-                    d.rounded_rectangle((SAFE_LEFT + 44, ty + 382, SAFE_LEFT + 184, ty + 390), radius=4, fill=layout["accent"])
+                    _draw_benefit_row(ty + 390, left_aligned=True)
                 elif lid == "split":
-                    # Top half is live video; crisp headline + tip live on bottom cream sheet
-                    ty = 965 + int(24 * (1 - p2))
+                    ty = 955 + int(24 * (1 - p2))
                     f_h = _fit_font(fonts["serif_bold"], hl, SAFE_W - 24, 58, 36)
                     hb = d.textbbox((0, 0), hl, font=f_h)
                     d.text(((W - (hb[2] - hb[0])) // 2, ty), hl, font=f_h, fill=layout["accent"])
-                    yy = ty + 86
+                    yy = ty + 84
                     for ln in _wrap_text(tip, f_sans_med, SAFE_W - 44, d)[:3]:
                         lb = d.textbbox((0, 0), ln, font=f_sans_med)
                         d.text(((W - (lb[2] - lb[0])) // 2, yy), ln, font=f_sans_med, fill=layout["ink"])
                         yy += 42
-                    d.rounded_rectangle((W // 2 - 70, yy + 28, W // 2 + 70, yy + 35), radius=4, fill=layout["secondary"])
+                    _draw_benefit_row(yy + 36, left_aligned=False)
                 else:
-                    # Botanical Polaroid or Indigo Offset Poster Frame (plays live Coverr video inside frame!)
                     frame_im = _get_media_frame(t, 680, 500, zoom=1.02 + 0.06 * (lt / cur_beat_dur), y_bias=0.50)
                     card = _make_framed_media(
                         frame_im, 680, 500, cap_txt, f_cap,
@@ -622,18 +634,18 @@ def render_morning_story(
                         angle=-2.2 if lid == "botanical" else 0.0,
                         accent=layout["accent"],
                     )
-                    canvas.alpha_composite(card, ((W - card.width) // 2, 365 + int(32 * (1 - p1))))
+                    canvas.alpha_composite(card, ((W - card.width) // 2, 355 + int(32 * (1 - p1))))
                     if p2 > 0.04:
-                        ty = 1055 + int(26 * (1 - p2))
+                        ty = 1040 + int(26 * (1 - p2))
                         f_h = _fit_font(fonts["serif_bold"] if lid == "botanical" else fonts["sans_bold"], hl, SAFE_W, 56, 36)
                         hb = d.textbbox((0, 0), hl, font=f_h)
                         d.text(((W - (hb[2] - hb[0])) // 2, ty), hl, font=f_h, fill=layout["accent"])
-                        yy = ty + 82
+                        yy = ty + 80
                         for ln in _wrap_text(tip, f_sans_med, SAFE_W - 50, d)[:3]:
                             lb = d.textbbox((0, 0), ln, font=f_sans_med)
                             d.text(((W - (lb[2] - lb[0])) // 2, yy), ln, font=f_sans_med, fill=layout["ink"])
                             yy += 42
-                        d.rounded_rectangle((W // 2 - 70, yy + 22, W // 2 + 70, yy + 28), radius=3, fill=layout["secondary"])
+                        _draw_benefit_row(yy + 34, left_aligned=False)
 
                 return canvas.convert("RGB")
 

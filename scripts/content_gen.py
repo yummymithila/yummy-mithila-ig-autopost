@@ -799,11 +799,16 @@ Return ONLY valid JSON:
         )
         prompt = f"""You are a senior social media copywriter for "{rules['brand']['name']}" ({rules['brand']['handle']}), an authentic Indian brand selling healthy, homemade, olive-oil roasted makhana on Flipkart.
 
-Create a COMPLETELY FRESH, unique Instagram Story for today's {slot_label} slot (focus: {slot_vibe}).
+Create a COMPLETELY FRESH, high-converting Instagram Story for today's {slot_label} slot (focus: {slot_vibe}).
+Marketing Arc (NO fake polls, NO A/B boxes, NO hard-selling in Beat 1!):
+- Beat 1 (Pure Curiosity Hook): Ask ONE sharp, relatable everyday snacking question WITHOUT naming "makhana" or your brand yet. Spark curiosity with `hook_subnote` (e.g. a surprising everyday habit gap).
+- Beat 2 (Position Makhana & Benefits): Show why roasted makhana beats deep-fried/sugary alternatives (`headline`, `habit_tip`, and 3 crisp `benefit_chips`).
+- Beat 3 (Yummy Mithila Proof): Introduce Yummy Mithila naturally — 100% homemade, olive-oil roasted, zero preservatives.
+- Beat 4 (Warm Soft CTA): Clean Flipkart invitation + effortless DM reply prompt.
+
 Rules:
 - Pick a fresh daily healthy food habit or nutrition check suited to {slot_label} that is DIFFERENT from all recent headlines: {recent_str}.
-- Every field (poll_question, poll_option_a, poll_option_b, headline, habit_tip, photo_caption, stock_query, beat_voiceovers_hi) MUST be freshly written for this exact topic—never reuse generic chai/biscuit lines if another topic fits better.
-- Connect naturally to Yummy Mithila olive-oil roasted makhana and end with a clear Flipkart CTA.
+- Every field MUST be freshly written for this exact topic—never reuse generic lines.
 - In `beat_voiceovers_hi`, ALWAYS write "यमी मिथिला" (never "यम्मी मिथिला") so it is pronounced smoothly.
 - Never make medical cure claims and never mention AI.
 - Pick the best background music genre from:
@@ -811,24 +816,22 @@ Rules:
 
 Return ONLY valid JSON:
 {{
-  "eyebrow": "2-3 UPPERCASE WORDS (e.g. HYDRATION HABIT or EVENING CHECK)",
-  "poll_header": "2-3 UPPERCASE WORDS (e.g. QUICK MORNING POLL or EVENING HABIT POLL)",
-  "poll_question": "Short fresh relatable question (max 42 chars)",
-  "poll_option_a": "Common unhealthy habit/snack (max 26 chars)",
-  "poll_option_b": "Healthy roasted makhana swap (max 26 chars)",
-  "poll_pct": "A realistic percentage between 79% and 91% (e.g. 86%)",
-  "poll_subnote": "Short 1-line insight below poll (max 48 chars)",
-  "headline": "3-5 punchy words (max 28 chars)",
-  "habit_tip": "1 crisp, motivating tip (max 105 chars) linking the healthy habit to roasted makhana",
-  "photo_caption": "2-4 word lowercase polaroid caption",
-  "stock_query": "2-4 word real Wikimedia Commons photo query matching this exact habit",
+  "eyebrow": "2-3 UPPERCASE WORDS (e.g. HONEST QUESTION or SNACK CHECK)",
+  "poll_question": "Short relatable hook question WITHOUT naming makhana (max 42 chars)",
+  "hook_subnote": "Sharp 1-line curiosity insight (max 68 chars, no hard sell)",
+  "hook_cue": "Short teaser arrow line (max 46 chars)",
+  "headline": "Why makhana wins — 3-5 punchy words (max 28 chars)",
+  "habit_tip": "1 crisp sentence positioning roasted makhana benefits over fried snacks (max 110 chars)",
+  "benefit_chips": ["2-word benefit", "2-word benefit", "2-word benefit"],
+  "photo_caption": "2-4 word lowercase photo caption",
+  "stock_query": "2-4 word clean Unsplash/Coverr photo query (tea, desk, healthy bowl, herbs — NOT 'makhana')",
   "cta_headline_1": "2-3 words (e.g. Upgrade Your)",
   "cta_headline_2": "2-3 words (e.g. Daily Snack Shelf)",
   "beat_voiceovers_hi": [
-    "11-14 words Devanagari Hindi poll question for natural Indian male voice",
-    "11-14 words Devanagari Hindi daily healthy food habit tip",
-    "11-14 words Devanagari Hindi introducing यमी मिथिला roasted makhana (always write यमी मिथिला)",
-    "11-14 words Devanagari Hindi Flipkart CTA + reply MAKHANA for direct link"
+    "10-13 words Devanagari Hindi relatable curiosity question (do NOT mention Yummy Mithila yet)",
+    "11-14 words Devanagari Hindi positioning roasted makhana & its benefits over fried snacks",
+    "11-14 words Devanagari Hindi introducing यमी मिथिला homemade olive-oil roasted makhana",
+    "11-14 words Devanagari Hindi warm Flipkart CTA + reply anything below for direct links"
   ],
   "cta_text": "Buy Healthy Makhana on Flipkart",
   "music_genre": "one exact genre key"
