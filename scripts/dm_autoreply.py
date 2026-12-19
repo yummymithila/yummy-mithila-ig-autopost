@@ -66,7 +66,7 @@ def _send_comment_private_reply(ig_id: str, token: str, comment_id: str, text: s
         if r.status_code == 200 and ("message_id" in data or "recipient_id" in data):
             return True, "sent"
         err = data.get("error", {})
-        return False, f"HTTP {r.status_code}: {err.get('message', data)}"
+        return False, f"HTTP {r.status_code} (code={err.get('code')}, subcode={err.get('error_subcode')}): {err.get('message', data)}"
     except Exception as e:
         return False, str(e)
 
@@ -86,7 +86,7 @@ def _send_dm_reply(ig_id: str, token: str, recipient_id: str, text: str) -> tupl
         if r.status_code == 200 and ("message_id" in data or "recipient_id" in data):
             return True, "sent"
         err = data.get("error", {})
-        return False, f"HTTP {r.status_code}: {err.get('message', data)}"
+        return False, f"HTTP {r.status_code} (code={err.get('code')}, subcode={err.get('error_subcode')}): {err.get('message', data)}"
     except Exception as e:
         return False, str(e)
 
@@ -143,6 +143,7 @@ def main() -> None:
                         # Meta rejects Private Replies on comments older than 7 days / outside allowed window; skip forever
                         low_msg = msg.lower()
                         if "too old" in low_msg or "outside of allowed window" in low_msg or "allowed window" in low_msg:
+                            print(f"[dm_autoreply] SKIP comment @{uname} ({cm.get('timestamp')}): {msg}")
                             replied_comments.add(cid)
                             continue
                         notes.append(f"comment DM error ({cid}): {msg}")
@@ -183,6 +184,7 @@ def main() -> None:
                     continue
                 ok, info = _send_dm_reply(ig_id, token, sender_id, dm_text)
                 if ok:
+                    print(f"[dm_autoreply] SENT DM to @{sender_uname} ({latest.get('created_time')})")
                     replied_messages.add(msg_id)
                     sent_dms += 1
                 else:
@@ -190,6 +192,7 @@ def main() -> None:
                     # Meta returns (#10) "outside of allowed window" for conversations older than 24h;
                     # skip that old thread and keep checking newer Story replies instead of aborting!
                     if "outside of allowed window" in low_info or "allowed window" in low_info or "too old" in low_info:
+                        print(f"[dm_autoreply] SKIP DM @{sender_uname} ({latest.get('created_time')}): {info}")
                         replied_messages.add(msg_id)
                         continue
                     notes.append(f"DM reply error ({msg_id}): {info}")
