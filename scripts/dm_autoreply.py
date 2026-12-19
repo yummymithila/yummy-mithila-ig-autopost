@@ -72,23 +72,31 @@ def _send_comment_private_reply(ig_id: str, token: str, comment_id: str, text: s
 
 
 def _send_dm_reply(ig_id: str, token: str, recipient_id: str, text: str) -> tuple[bool, str]:
-    try:
-        r = requests.post(
-            f"{GRAPH_BASE}/{ig_id}/messages",
-            json={
-                "recipient": {"id": recipient_id},
-                "message": {"text": text},
-            },
-            params={"access_token": token},
-            timeout=20,
-        )
-        data = r.json()
-        if r.status_code == 200 and ("message_id" in data or "recipient_id" in data):
-            return True, "sent"
-        err = data.get("error", {})
-        return False, f"HTTP {r.status_code} (code={err.get('code')}, subcode={err.get('error_subcode')}): {err.get('message', data)}"
-    except Exception as e:
-        return False, str(e)
+    payload = {
+        "recipient": {"id": recipient_id},
+        "messaging_type": "RESPONSE",
+        "message": {"text": text},
+    }
+    errors = []
+    for endpoint in (f"{GRAPH_BASE}/{ig_id}/messages", f"{GRAPH_BASE}/me/messages"):
+        try:
+            r = requests.post(
+                endpoint,
+                json=payload,
+                params={"access_token": token},
+                timeout=20,
+            )
+            data = r.json()
+            if r.status_code == 200 and ("message_id" in data or "recipient_id" in data):
+                return True, f"sent via {endpoint.split('/')[-2]}/messages"
+            err = data.get("error", {})
+            ep_name = endpoint.split("/")[-2]
+            errors.append(
+                f"{ep_name}/messages HTTP {r.status_code} (code={err.get('code')}, subcode={err.get('error_subcode')}): {err.get('message', data)}"
+            )
+        except Exception as e:
+            errors.append(f"{endpoint}: {e}")
+    return False, " | ".join(errors)
 
 
 def main() -> None:
