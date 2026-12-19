@@ -131,11 +131,23 @@
       "theme": "Morning Botanical Story (20s)",
       "headline": "Swap Oily Couch Snacks",
       "ig_media_id": "17903348190395099"
+    },
+    {
+      "date": "2026-12-19",
+      "day_number": null,
+      "image": "ym_pack_01.png",
+      "model_image": null,
+      "music": "reels_beats/20 House Vibez.mp3",
+      "music_genre": "reels_beats",
+      "theme": "Botanical Journal",
+      "headline": "Add Plant Protein Early",
+      "ig_media_id": "18123575012600399"
     }
   ],
   "used_stock_urls": [
     "unsplash-img:sbTwEky0uuc",
     "unsplash-img:RpodKouwdCM",
-    "unsplash-img:TmoKOPmF8hE"
+    "unsplash-img:TmoKOPmF8hE",
+    "unsplash-img:CqW2MZeflAI"
   ]
 }
