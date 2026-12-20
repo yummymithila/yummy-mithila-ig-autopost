@@ -1,5 +1,9 @@
 """Orchestrator for Yummy Mithila LinkedIn Company Page Automation.
-- --mode post  (1:15 PM IST): Locked v5 4:5 distributor card + caption, alternating EN / HI every day.
+- --mode post  (1:15 PM IST): Locked minimal B2B concept, rotating daily across:
+    * language (EN / HI alternate days)
+    * visual layout & color palette (4 distinct layouts)
+    * distributor pain point headline
+    * real uncropped Yummy Mithila jar photo
 - --mode video (10:00 AM IST): 9:16 vertical brand video (reuses latest rendered Reel MP4) + alternating EN / HI caption.
 Safe-guarded: if LINKEDIN_ACCESS_TOKEN or LINKEDIN_ORG_ID is not yet configured, renders cleanly
 and skips API publishing until LinkedIn approves the Community Management API app.
@@ -10,7 +14,7 @@ import json
 import os
 import random
 
-from linkedin_card import render_linkedin_card
+from linkedin_card import LAYOUT_ORDER, render_linkedin_card
 from linkedin_content import generate_distributor_caption, generate_video_caption, pick_card_data
 from publish_linkedin import publish_post, upload_image, upload_video
 
@@ -45,10 +49,19 @@ def _pick_language(history: dict, bucket: str) -> str:
     """Strictly alternate English ('en') and Hindi ('hi') every day."""
     entries = history.get(bucket, [])
     if entries:
-        last_lang = entries[-1].get("lang", "hi")
-        return "hi" if last_lang == "en" else "en"
-    # Day 1 defaults to English
+        return "hi" if entries[-1].get("lang", "hi") == "en" else "en"
     return "en"
+
+
+def _pick_layout(history: dict) -> str:
+    """Rotate strictly through all 4 layouts so consecutive days always look fresh."""
+    posts = history.get("posts", [])
+    if not posts:
+        return LAYOUT_ORDER[0]
+    last_layout = posts[-1].get("layout", "")
+    if last_layout in LAYOUT_ORDER:
+        return LAYOUT_ORDER[(LAYOUT_ORDER.index(last_layout) + 1) % len(LAYOUT_ORDER)]
+    return LAYOUT_ORDER[len(posts) % len(LAYOUT_ORDER)]
 
 
 def _pick_jar(rules: dict, history: dict) -> str:
@@ -78,13 +91,17 @@ def run(mode: str, dry_run: bool = False) -> None:
     if mode == "post":
         recent_card_ids = [e.get("card_id", "") for e in history.get("posts", [])[-4:]]
         card_data = pick_card_data(lang=lang, recent_card_ids=recent_card_ids)
+        layout = _pick_layout(history)
         jar_name = _pick_jar(rules, history)
         jar_path = os.path.join(PACKAGING_DIR, jar_name)
         out_png = os.path.join(PUBLISHED_DIR, "latest_linkedin_post.png")
 
-        render_linkedin_card(card_data=card_data, jar_image_path=jar_path, out_path=out_png, lang=lang)
+        render_linkedin_card(card_data=card_data, jar_image_path=jar_path, out_path=out_png, lang=lang, layout=layout)
         caption = generate_distributor_caption(lang=lang, card_data=card_data)
-        print(f"[linkedin_main] Rendered 4:5 card ({lang.upper()}) | Card: {card_data['id']} | Jar: {jar_name}")
+        print(
+            f"[linkedin_main] Rendered 4:5 card ({lang.upper()}) | Layout: {layout} | "
+            f"Card: {card_data['id']} | Jar: {jar_name}"
+        )
 
         if dry_run or not token or not org_id:
             print("[linkedin_main] Dry-run or LINKEDIN_ACCESS_TOKEN/LINKEDIN_ORG_ID not set yet; skipped API publish.")
@@ -95,6 +112,7 @@ def run(mode: str, dry_run: bool = False) -> None:
         history.setdefault("posts", []).append({
             "date": today,
             "lang": lang,
+            "layout": layout,
             "card_id": card_data["id"],
             "image": jar_name,
             "post_id": post_id,
