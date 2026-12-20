@@ -1,0 +1,47 @@
+name: Daily LinkedIn Video (10:00 AM IST)
+
+on:
+  schedule:
+    # 10:00 AM IST = 04:30 UTC
+    - cron: "30 4 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: yummy-mithila-linkedin-video
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  publish-linkedin-video:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Publish 9:16 brand video to LinkedIn (EN/HI alternate days)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          LINKEDIN_ACCESS_TOKEN: ${{ secrets.LINKEDIN_ACCESS_TOKEN }}
+          LINKEDIN_ORG_ID: ${{ secrets.LINKEDIN_ORG_ID }}
+        run: python scripts/linkedin_main.py --mode video
+
+      - name: Save LinkedIn video history
+        run: |
+          git config user.name "Yummy Mithila Bot"
+          git config user.email "bot@yummymithila.com"
+          git add data/linkedin_history.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: update LinkedIn video history"
+            git pull --rebase origin main
+            git push
+          fi
