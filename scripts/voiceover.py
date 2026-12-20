@@ -301,12 +301,10 @@ def _studio_master_vocal(in_path: str, out_wav: str, is_male: bool = False, spee
     present, and natural (closer to Puck / Aoede) rather than thin or robotic.
     """
     eq = (
-        "highpass=f=80,"
-        + ("equalizer=f=180:width_type=o:width=1.2:g=2.5," if is_male else "equalizer=f=240:width_type=o:width=1.2:g=2.0,")
-        + "equalizer=f=2800:width_type=o:width=1.4:g=2.2,"
-        + "lowpass=f=10500,"
-        + "acompressor=threshold=-18dB:ratio=2.5:attack=12:release=140:makeup=2,"
-        + "loudnorm=I=-16:TP=-1.5:LRA=9"
+        "highpass=f=60,"
+        + ("equalizer=f=180:width_type=o:width=1.5:g=1.0," if is_male else "equalizer=f=240:width_type=o:width=1.5:g=0.8,")
+        + "acompressor=threshold=-20dB:ratio=1.8:attack=15:release=160:makeup=1,"
+        + "loudnorm=I=-16:TP=-1.5:LRA=11"
     )
     if abs(speed_factor - 1.0) > 0.02:
         eq = f"atempo={speed_factor:.2f}," + eq
@@ -382,7 +380,7 @@ def generate_scene_voiceovers(
     if not scene_clips:
         is_male = "madhur" in voice.lower() or (gemini_voice or "").lower() in ("puck", "orus")
         rate = "+0%"
-        pitch = "-2Hz" if is_male else "+0Hz"
+        pitch = "+0Hz"
         scene_clips = []
         for idx, spoken in enumerate(spoken_lines):
             raw_mp3 = os.path.join(work_dir, f"vo_fb_{idx:02d}.mp3")

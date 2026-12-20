@@ -851,13 +851,11 @@ Return ONLY valid JSON:
                 data["music_genre"] = infer_music_genre(data, rules)
                 return data
 
-    # Rich curated fallback (every single Story has unique poll, photo query & Hindi voiceover!)
+    # Rich curated fallback (strictly matched to morning/evening slot so evening copy never posts at 11 AM)
     if mode == "story":
-        slot_pool = [s for s in FALLBACK_STORIES if s.get("slot") == slot_key]
+        slot_pool = [s for s in FALLBACK_STORIES if s.get("slot") == slot_key] or FALLBACK_STORIES
         unused = [s for s in slot_pool if s["headline"] not in recent_headlines]
-        if not unused:
-            unused = [s for s in FALLBACK_STORIES if s["headline"] not in recent_headlines]
-        chosen = json.loads(json.dumps(random.choice(unused or FALLBACK_STORIES)))
+        chosen = json.loads(json.dumps(random.choice(unused or slot_pool)))
         chosen["music_genre"] = infer_music_genre(chosen, rules)
         return chosen
 

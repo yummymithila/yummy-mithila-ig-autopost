@@ -321,6 +321,7 @@ def prepare(mode: str, dry_run: bool = False, skip_if_posted_today: bool = False
                 "media_rel_path": media_rel.replace("\\", "/"),
                 "cover_rel_path": cover_rel.replace("\\", "/"),
                 "stock_ids": new_stock_ids,
+                "vo_provider": vo_data.get("provider"),
             }
             if not dry_run:
                 save_json(PENDING_META_PATH, meta)
@@ -362,6 +363,7 @@ def prepare(mode: str, dry_run: bool = False, skip_if_posted_today: bool = False
         print("[main] ffmpeg not installed locally; rendering static JPG preview only.")
 
     story_stock_ids = []
+    story_vo_provider = None
     if mode == "story" and make_video:
         from stock_media import fetch_scene_media
         with tempfile.TemporaryDirectory() as st_tmp:
@@ -388,6 +390,7 @@ def prepare(mode: str, dry_run: bool = False, skip_if_posted_today: bool = False
             if len(vo_lines) != 4:
                 vo_lines = default_vo_beats
             vo_path, beat_wins, st_dur = None, None, float(rules["rules"].get("story_duration_seconds", 20.0))
+            story_vo_provider = "music-only"
             if vo_cfg.get("enabled", True):
                 try:
                     st_voice = vo_cfg.get("story_voice", "hi-IN-MadhurNeural")
@@ -403,6 +406,7 @@ def prepare(mode: str, dry_run: bool = False, skip_if_posted_today: bool = False
                     vo_path = vo_data["voiceover_path"]
                     beat_wins = vo_data["scenes"]
                     st_dur = max(18.0, vo_data["total_duration"])
+                    story_vo_provider = vo_data.get("provider")
                 except Exception as e:
                     print(f"[main] Story male voiceover fallback to music-only: {e}")
             story_idx = len(history.get("stories", []))
@@ -448,13 +452,15 @@ def prepare(mode: str, dry_run: bool = False, skip_if_posted_today: bool = False
         "is_video": make_video,
         "media_rel_path": media_rel.replace("\\", "/"),
         "stock_ids": story_stock_ids,
+        "vo_provider": story_vo_provider,
     }
     if not dry_run:
         save_json(PENDING_META_PATH, meta)
 
     print(
         f"[main] Prepared {mode.upper()} | Image: {chosen_image} | "
-        f"Music: {chosen_music} ({actual_genre}) | Theme: {render_res['theme']}"
+        f"Music: {chosen_music} ({actual_genre}) | Theme: {render_res['theme']} | "
+        f"VO: {story_vo_provider}"
     )
     return meta
 
