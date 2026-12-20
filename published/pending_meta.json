@@ -1,21 +1,16 @@
 {
   "date": "2026-12-20",
-  "mode": "post",
-  "day_number": 8,
-  "image": "ym_pack_12.jpg",
-  "model_image": "ym_model_02.jpg",
-  "music": "indian_and_world/04 Sun and His Daughter.mp3",
-  "music_genre": "indian_and_world",
-  "theme": "Espresso Bronze & Mint",
-  "headline": "Natural Calcium Source Beyond Milk",
-  "caption": "Nutrition fact: Fox nuts (makhana) are an ancient Mithila superfood rich in plant calcium, phosphorus, and antioxidants—great for kids, women, and elders alike.\n\nSearch 'Yummy Mithila' on Flipkart for authentic Darbhanga makhana!\n\nComment your favourite flavour below and we'll DM you all 4 direct Flipkart links instantly!\n\n#YummyMithila #MakhanaBenefits #HealthySnacking #RoastedMakhana #FoxNuts #GuiltFreeSnacking #MithilaTaste #IndianSuperfood #HealthySnacksIndia #BuyOnFlipkart",
+  "mode": "story",
+  "image": "ym_pack_07.jpg",
+  "music": "lofi_and_chill/15 Serene View.mp3",
+  "music_genre": "lofi_and_chill",
+  "theme": "Royal Indigo Pop",
+  "headline": "Keep Night Snacks Light",
+  "caption": "",
   "is_video": true,
-  "media_rel_path": "published/latest_post.mp4",
-  "cover_rel_path": "published/latest_post.jpg",
+  "media_rel_path": "published/latest_story.mp4",
   "stock_ids": [
-    "unsplash-img:ZN-TT10kf4o",
-    "unsplash-img:lW_QTDpNR3w",
-    "unsplash-img:Tp1yIvG7aBw"
+    "unsplash-img:eXw6CPGWwcg"
   ],
-  "vo_provider": "gemini-2.5-flash-preview-tts:Aoede (single-shot)"
+  "vo_provider": "gemini-2.5-flash-preview-tts:Puck (single-shot)"
 }
