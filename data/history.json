@@ -186,6 +186,17 @@
       "theme": "Terracotta Split",
       "headline": "Choose Better Cooking Oils",
       "ig_media_id": "18208693684378623"
+    },
+    {
+      "date": "2026-12-20",
+      "day_number": null,
+      "image": "ym_pack_07.jpg",
+      "model_image": null,
+      "music": "lofi_and_chill/15 Serene View.mp3",
+      "music_genre": "lofi_and_chill",
+      "theme": "Royal Indigo Pop",
+      "headline": "Keep Night Snacks Light",
+      "ig_media_id": "18089475824722173"
     }
   ],
   "used_stock_urls": [
@@ -200,6 +211,7 @@
     "unsplash-img:iCgfwfqgdzo",
     "unsplash-img:ZN-TT10kf4o",
     "unsplash-img:lW_QTDpNR3w",
-    "unsplash-img:Tp1yIvG7aBw"
+    "unsplash-img:Tp1yIvG7aBw",
+    "unsplash-img:eXw6CPGWwcg"
   ]
 }
