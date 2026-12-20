@@ -70,16 +70,39 @@ def _fonts(is_hi: bool) -> dict:
 
 
 def _fit_full_jar(jar_path: str, frame_w: int, frame_h: int, pad_y_top: float = 0.08, pad_y_bot: float = 0.96) -> Image.Image:
-    """Keep the entire jar (lid to base) nicely framed inside any target box."""
+    """Keep the entire jar (lid to base) proportionally framed with zero stretching or squishing."""
     jar = ImageOps.exif_transpose(Image.open(jar_path)).convert("RGB")
     jw, jh = jar.size
     crop_y0 = int(jh * pad_y_top)
     crop_y1 = int(jh * pad_y_bot)
     target_h = max(1, crop_y1 - crop_y0)
-    crop_w = min(jw, int(target_h * (frame_w / frame_h)))
-    jar_cx = int(jw * 0.44)
-    crop_x0 = max(0, min(jw - crop_w, jar_cx - crop_w // 2))
-    return jar.crop((crop_x0, crop_y0, crop_x0 + crop_w, crop_y1)).resize((frame_w, frame_h), Image.LANCZOS)
+    frame_ratio = frame_w / float(frame_h)
+    ideal_crop_w = int(round(target_h * frame_ratio))
+
+    if ideal_crop_w <= jw:
+        # Exact aspect-ratio crop centered around jar — zero distortion
+        jar_cx = int(jw * 0.44)
+        crop_x0 = max(0, min(jw - ideal_crop_w, jar_cx - ideal_crop_w // 2))
+        return jar.crop((crop_x0, crop_y0, crop_x0 + ideal_crop_w, crop_y1)).resize((frame_w, frame_h), Image.LANCZOS)
+
+    # Container is wider than the photo (e.g. 1:1 circle holding a 3:4 vertical jar).
+    # Keep the jar 100% proportional by feathering it over a soft blurred fill of the same photo.
+    bg = ImageOps.fit(jar, (frame_w, frame_h), method=Image.LANCZOS, centering=(0.45, 0.50))
+    bg = bg.filter(ImageFilter.GaussianBlur(26)).convert("RGBA")
+    jar_slice = jar.crop((0, crop_y0, jw, crop_y1))
+    jar_scaled = ImageOps.contain(jar_slice, (frame_w, frame_h), method=Image.LANCZOS)
+    mask = Image.new("L", jar_scaled.size, 255)
+    md = ImageDraw.Draw(mask)
+    edge = max(24, int(jar_scaled.width * 0.14))
+    for i in range(edge):
+        t = i / float(edge)
+        a = int(255 * (t * t * (3.0 - 2.0 * t)))
+        md.line([(i, 0), (i, jar_scaled.height)], fill=a)
+        md.line([(jar_scaled.width - 1 - i, 0), (jar_scaled.width - 1 - i, jar_scaled.height)], fill=a)
+    px = (frame_w - jar_scaled.width) // 2
+    py = (frame_h - jar_scaled.height) // 2
+    bg.paste(jar_scaled, (px, py), mask)
+    return bg.convert("RGB")
 
 
 def _fit_wide_jar(jar_path: str, frame_w: int, frame_h: int) -> Image.Image:
