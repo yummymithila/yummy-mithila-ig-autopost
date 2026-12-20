@@ -1,15 +1,15 @@
 {
-  "date": "2026-12-19",
+  "date": "2026-12-20",
   "mode": "story",
-  "image": "ym_pack_21.jpg",
-  "music": "indian_and_world/02 Indian Meditations.mp3",
+  "image": "ym_model_02.jpg",
+  "music": "indian_and_world/03 Love is Eternal.mp3",
   "music_genre": "indian_and_world",
-  "theme": "Cinema Gold",
-  "headline": "One Clean Snack For All",
+  "theme": "Terracotta Split",
+  "headline": "Choose Better Cooking Oils",
   "caption": "",
   "is_video": true,
   "media_rel_path": "published/latest_story.mp4",
   "stock_ids": [
-    "unsplash-img:KvNGJE3DrDQ"
+    "unsplash-img:iCgfwfqgdzo"
   ]
 }
