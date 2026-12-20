@@ -104,7 +104,7 @@ def render_linkedin_card(card_data: dict, jar_image_path: str, out_path: str, la
         img.alpha_composite(logo_sm, (64, 58))
     draw.text((148, 74), "Yummy Mithila", font=f_brand, fill=INK)
 
-    kicker = card_data.get("kicker") or ("डिस्ट्रीब्यूटर्स चाहिए" if is_hi else "DISTRIBUTORS WANTED")
+    kicker = card_data.get("kicker") or ("मखाना डिस्ट्रीब्यूटर्स" if is_hi else "MAKHANA DISTRIBUTORS")
     kb = draw.textbbox((0, 0), kicker, font=f_kicker)
     draw.text((W - 64 - (kb[2] - kb[0]), 80 if is_hi else 82), kicker, font=f_kicker, fill=RED)
 
@@ -146,7 +146,7 @@ def render_linkedin_card(card_data: dict, jar_image_path: str, out_path: str, la
         ty += 62
         draw.text((64, ty), card_data.get("h2_line2", "लगातार रिपीट डिमांड."), font=f_h2_hi, fill=GREEN)
         ty += 86
-        for h3_line in card_data.get("h3_lines", ["ऑलिव ऑयल रोस्टेड", "ज़ीरो प्रिजर्वेटिव्स"])[:2]:
+        for h3_line in card_data.get("h3_lines", ["रोस्टेड मखाना", "ज़ीरो प्रिजर्वेटिव्स"])[:2]:
             draw.text((64, ty), h3_line, font=f_h3, fill=SUB_INK)
             ty += 48
         # Clean drawn dot separator (zero missing glyph boxes)
@@ -161,7 +161,7 @@ def render_linkedin_card(card_data: dict, jar_image_path: str, out_path: str, la
             draw.text((64, ty), h2_line, font=f_h2, fill=GREEN)
             ty += 60
         ty += 28
-        for h3_line in card_data.get("h3_lines", ["Olive-Oil Roasted", "Zero Preservatives"])[:2]:
+        for h3_line in card_data.get("h3_lines", ["Roasted Makhana", "Zero Preservatives"])[:2]:
             draw.text((64, ty), h3_line, font=f_h3, fill=SUB_INK)
             ty += 44
         p1 = card_data.get("note_left", "Direct from Mithila")
