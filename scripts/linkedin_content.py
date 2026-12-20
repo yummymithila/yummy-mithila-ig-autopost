@@ -1,7 +1,9 @@
 """Alternating English / Hindi LinkedIn B2B Content Generator for Yummy Mithila.
-- Every 1:15 PM post opens directly with a distributor callout ('Looking for FMCG distributors...').
-- No exact margin percentages or exact MOQ numbers (mentions low MOQ & attractive margins).
-- Includes exact WhatsApp (+91 77399 21122), emails & website.
+- Every 1:15 PM post highlights a distributor pain point, pitches Yummy Mithila Roasted Makhana,
+  and invites partners to connect and become distributors.
+- Uses Gemini to generate fresh non-repeating card copy every day (with 10 EN + 10 HI fallback pool).
+- Opens captions directly with 'Looking for FMCG distributors...' / 'FMCG डिस्ट्रीब्यूटर्स की तलाश है...'.
+- NEVER quotes exact margin percentages or exact MOQ numbers.
 """
 import json
 import os
@@ -40,7 +42,7 @@ HASHTAGS_HI = (
     "#HealthySnacking #MakeInIndia #Darbhanga #BiharBusiness #B2BIndia"
 )
 
-# Locked v5 card copy pools — rotate pain points without repeating
+# Expanded fallback pools — 10 EN + 10 HI distinct distributor pain points
 CARD_POOL_EN = [
     {
         "id": "dead_stock",
@@ -87,6 +89,51 @@ CARD_POOL_EN = [
         "note_left": "Direct from Mithila",
         "note_right": "Pan-India Bulk Supply",
     },
+    {
+        "id": "late_dispatch",
+        "kicker": "MAKHANA DISTRIBUTORS",
+        "h1_lines": [("Tired of", False), ("Late", True), ("Supply?", True)],
+        "h2_lines": ["Fresh Batches.", "On-Time Dispatch."],
+        "h3_lines": ["Roasted Makhana", "Zero Preservatives"],
+        "note_left": "Direct from Mithila",
+        "note_right": "Pan-India Bulk Supply",
+    },
+    {
+        "id": "weak_repeat",
+        "kicker": "MAKHANA DISTRIBUTORS",
+        "h1_lines": [("No Repeat", False), ("Orders", True), ("Coming?", True)],
+        "h2_lines": ["4 Bold Flavours.", "Family Favourite."],
+        "h3_lines": ["Roasted Makhana", "Zero Preservatives"],
+        "note_left": "Direct from Mithila",
+        "note_right": "Pan-India Bulk Supply",
+    },
+    {
+        "id": "damaged_packs",
+        "kicker": "MAKHANA DISTRIBUTORS",
+        "h1_lines": [("Losing Cash", False), ("on Broken", True), ("Packs?", True)],
+        "h2_lines": ["Sturdy Jars.", "Shelf-Ready Look."],
+        "h3_lines": ["Roasted Makhana", "Zero Preservatives"],
+        "note_left": "Direct from Mithila",
+        "note_right": "Pan-India Bulk Supply",
+    },
+    {
+        "id": "palm_oil_pushback",
+        "kicker": "MAKHANA DISTRIBUTORS",
+        "h1_lines": [("Buyers", False), ("Skipping", True), ("Palm Oil?", True)],
+        "h2_lines": ["Olive-Oil Roasted.", "Clean Taste."],
+        "h3_lines": ["Roasted Makhana", "Zero Preservatives"],
+        "note_left": "Direct from Mithila",
+        "note_right": "Pan-India Bulk Supply",
+    },
+    {
+        "id": "zero_support",
+        "kicker": "MAKHANA DISTRIBUTORS",
+        "h1_lines": [("Left Alone", False), ("After", True), ("Billing?", True)],
+        "h2_lines": ["Direct Brand.", "Fast Support."],
+        "h3_lines": ["Roasted Makhana", "Zero Preservatives"],
+        "note_left": "Direct from Mithila",
+        "note_right": "Pan-India Bulk Supply",
+    },
 ]
 
 CARD_POOL_HI = [
@@ -126,6 +173,66 @@ CARD_POOL_HI = [
         "h1_lines": [("शेल्फ पर", False), ("स्नैक्स धीमे", True), ("बिक रहे हैं?", False)],
         "h2_line1_parts": [("रिपीट ", False), ("Demand.", True)],
         "h2_line2": "साफ-सुथरा क्लीन लेबल.",
+        "h3_lines": ["रोस्टेड मखाना", "ज़ीरो प्रिजर्वेटिव्स"],
+        "note_left": "सीधे मिथिला से",
+        "note_right": "पूरे भारत में बल्क सप्लाई",
+    },
+    {
+        "id": "hi_late_supply",
+        "kicker": "मखाना डिस्ट्रीब्यूटर्स",
+        "h1_lines": [("लेट सप्लाई", True), ("से ऑर्डर", False), ("छूट रहे हैं?", False)],
+        "h2_line1_parts": [("ताज़ा ", False), ("Batch.", True)],
+        "h2_line2": "समय पर डिलीवरी.",
+        "h3_lines": ["रोस्टेड मखाना", "ज़ीरो प्रिजर्वेटिव्स"],
+        "note_left": "सीधे मिथिला से",
+        "note_right": "पूरे भारत में बल्क सप्लाई",
+    },
+    {
+        "id": "hi_weak_repeat",
+        "kicker": "मखाना डिस्ट्रीब्यूटर्स",
+        "h1_lines": [("रिपीट ऑर्डर", True), ("क्यों नहीं", False), ("आ रहे हैं?", False)],
+        "h2_line1_parts": [("4 ", True), ("Flavours.", True)],
+        "h2_line2": "हर परिवार की पसंद.",
+        "h3_lines": ["रोस्टेड मखाना", "ज़ीरो प्रिजर्वेटिव्स"],
+        "note_left": "सीधे मिथिला से",
+        "note_right": "पूरे भारत में बल्क सप्लाई",
+    },
+    {
+        "id": "hi_same_brands",
+        "kicker": "मखाना डिस्ट्रीब्यूटर्स",
+        "h1_lines": [("एक जैसे", False), ("स्नैक्स से", True), ("तंग आए?", False)],
+        "h2_line1_parts": [("अलग ", False), ("Brand.", True)],
+        "h2_line2": "ज़्यादा कमाने का मौका.",
+        "h3_lines": ["रोस्टेड मखाना", "ज़ीरो प्रिजर्वेटिव्स"],
+        "note_left": "सीधे मिथिला से",
+        "note_right": "पूरे भारत में बल्क सप्लाई",
+    },
+    {
+        "id": "hi_broken_packs",
+        "kicker": "मखाना डिस्ट्रीब्यूटर्स",
+        "h1_lines": [("टूटे पैक से", True), ("नुकसान हो", False), ("रहा है?", False)],
+        "h2_line1_parts": [("मज़बूत ", False), ("Jars.", True)],
+        "h2_line2": "प्रीमियम शेल्फ लुक.",
+        "h3_lines": ["रोस्टेड मखाना", "ज़ीरो प्रिजर्वेटिव्स"],
+        "note_left": "सीधे मिथिला से",
+        "note_right": "पूरे भारत में बल्क सप्लाई",
+    },
+    {
+        "id": "hi_palm_oil",
+        "kicker": "मखाना डिस्ट्रीब्यूटर्स",
+        "h1_lines": [("पाम ऑयल से", True), ("ग्राहक दूर", False), ("जा रहे हैं?", False)],
+        "h2_line1_parts": [("ऑलिव ", False), ("Oil.", True)],
+        "h2_line2": "रोस्टेड, हल्का और शुद्ध.",
+        "h3_lines": ["रोस्टेड मखाना", "ज़ीरो प्रिजर्वेटिव्स"],
+        "note_left": "सीधे मिथिला से",
+        "note_right": "पूरे भारत में बल्क सप्लाई",
+    },
+    {
+        "id": "hi_no_support",
+        "kicker": "मखाना डिस्ट्रीब्यूटर्स",
+        "h1_lines": [("बिलिंग के बाद", True), ("ब्रांड सपोर्ट", False), ("नहीं मिलता?", False)],
+        "h2_line1_parts": [("सीधा ", False), ("Support.", True)],
+        "h2_line2": "आसान डिस्ट्रीब्यूटर साझेदारी.",
         "h3_lines": ["रोस्टेड मखाना", "ज़ीरो प्रिजर्वेटिव्स"],
         "note_left": "सीधे मिथिला से",
         "note_right": "पूरे भारत में बल्क सप्लाई",
@@ -187,7 +294,7 @@ def _call_gemini_text(prompt: str, timeout: int = 35) -> str | None:
         return None
     payload = {
         "contents": [{"parts": [{"text": prompt}]}],
-        "generationConfig": {"temperature": 0.85},
+        "generationConfig": {"temperature": 0.9},
     }
     for model_name in GEMINI_TEXT_MODELS:
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={api_key}"
@@ -207,7 +314,68 @@ def _call_gemini_text(prompt: str, timeout: int = 35) -> str | None:
     return None
 
 
-def pick_card_data(lang: str, recent_card_ids: list[str]) -> dict:
+def _generate_fresh_card_via_gemini(lang: str, recent_headlines: list[str]) -> dict | None:
+    """Generate a brand-new distributor pain-point headline card that never repeats recent posts."""
+    is_hi = lang == "hi"
+    avoid = ", ".join(recent_headlines[-12:]) if recent_headlines else "none"
+    if is_hi:
+        prompt = f"""Create a VERY short B2B LinkedIn card headline in natural Hindi (Devanagari only for Hindi words) for Yummy Mithila Roasted Makhana inviting FMCG distributors.
+Do NOT repeat or closely paraphrase any of these recent headlines: {avoid}
+Rules:
+- Return ONLY valid JSON with key "h1_lines": an array of exactly 3 short items, each [text, is_accent_bool].
+- Total 4 to 6 words across all 3 lines combined. Each line max 14 characters.
+- Highlight ONE real distributor pain point (e.g. dead stock, thin margins, late dispatch, slow rotation, broken packs, palm-oil pushback, no brand support, weak repeat orders).
+- NO margin %, NO exact MOQ numbers.
+Example: {{"h1_lines": [["लेट सप्लाई", true], ["से ऑर्डर", false], ["छूट रहे हैं?", false]]}}"""
+    else:
+        prompt = f"""Create a VERY short B2B LinkedIn card headline in crisp English for Yummy Mithila Roasted Makhana inviting FMCG distributors.
+Do NOT repeat or closely paraphrase any of these recent headlines: {avoid}
+Rules:
+- Return ONLY valid JSON with key "h1_lines": an array of exactly 3 short items, each [text, is_accent_bool].
+- Total 4 to 6 words across all 3 lines combined. Each line max 13 characters.
+- Highlight ONE real distributor pain point (e.g. dead stock, thin margins, high MOQ, slow rotation, late supply, broken packs, weak repeat demand, palm-oil pushback, zero brand support).
+- NO margin %, NO exact MOQ numbers.
+Example: {{"h1_lines": [["Tired of", false], ["Late", true], ["Supply?", true]]}}"""
+
+    raw = _call_gemini_text(prompt, timeout=25)
+    if not raw:
+        return None
+    try:
+        data = json.loads(raw)
+        lines = data.get("h1_lines", [])
+        if not isinstance(lines, list) or len(lines) != 3:
+            return None
+        cleaned = []
+        for item in lines:
+            if not (isinstance(item, list) and len(item) == 2):
+                return None
+            txt = str(item[0]).strip()
+            if not txt or len(txt) > 16 or "%" in txt or re.search(r"\b\d{2,}\b", txt):
+                return None
+            cleaned.append((txt, bool(item[1])))
+        headline_str = " ".join(t for t, _ in cleaned)
+        if headline_str.lower() in {h.lower() for h in recent_headlines}:
+            return None
+        slug = re.sub(r"[^a-z0-9]+", "_", headline_str.lower()).strip("_")[:24] or f"gen_{int(time.time())}"
+        return {
+            "id": f"gen_{lang}_{slug}",
+            "kicker": "मखाना डिस्ट्रीब्यूटर्स" if is_hi else "MAKHANA DISTRIBUTORS",
+            "h1_lines": cleaned,
+            "h2_lines": ["रोस्टेड मखाना", "कम MOQ"] if is_hi else ["Roasted Makhana", "Low MOQ"],
+            "h3_lines": ["रोस्टेड मखाना", "ज़ीरो प्रिजर्वेटिव्स"] if is_hi else ["Roasted Makhana", "Zero Preservatives"],
+            "note_left": "सीधे मिथिला से" if is_hi else "Direct from Mithila",
+            "note_right": "पूरे भारत में बल्क सप्लाई" if is_hi else "Pan-India Bulk Supply",
+        }
+    except Exception:
+        return None
+
+
+def pick_card_data(lang: str, recent_card_ids: list[str], recent_headlines: list[str] | None = None, use_ai: bool = True) -> dict:
+    """For Day 5+ (or when use_ai=True), try Gemini for fresh copy first; fall back to 10 EN / 10 HI pool."""
+    if use_ai:
+        ai_card = _generate_fresh_card_via_gemini(lang, recent_headlines or [])
+        if ai_card:
+            return ai_card
     pool = CARD_POOL_HI if lang == "hi" else CARD_POOL_EN
     unused = [c for c in pool if c["id"] not in recent_card_ids]
     return json.loads(json.dumps(random.choice(unused or pool)))
@@ -224,8 +392,9 @@ def generate_distributor_caption(lang: str, card_data: dict) -> str:
 Rules:
 - MUST start the very first line with: "FMCG डिस्ट्रीब्यूटर्स की तलाश है"
 - Address this pain point briefly: {pain_hint}
-- Highlight brand value (homemade, olive-oil roasted, zero preservatives, 4 flavours, FSSAI/GST/Udyam, live on Flipkart/Amazon).
+- Pitch Yummy Mithila Roasted Makhana (homemade, olive-oil roasted, zero preservatives, 4 flavours, FSSAI/GST/Udyam, live on Flipkart/Amazon).
 - Mention LOW MOQ and attractive margins — NEVER state exact margin % or exact MOQ numbers!
+- End by inviting them to connect and become a distributor.
 - Keep it clean, 90-130 words, NO hashtags and NO contact block (those are added automatically)."""
     else:
         prompt = f"""You are writing a concise, trustworthy B2B LinkedIn Company Page post in crisp business English for Yummy Mithila (Darbhanga, Bihar) — homemade, olive-oil roasted, zero-preservative makhana.
@@ -233,8 +402,9 @@ Rules:
 Rules:
 - MUST start the very first line with: "Looking for FMCG distributors"
 - Address this pain point briefly: {pain_hint}
-- Highlight brand value (homemade, olive-oil roasted, zero preservatives, 4 flavours: Minty Salted, Cream & Onion, Tomato Twist, Fiery Peri; FSSAI/GST/Udyam registered; live on Flipkart & Amazon).
+- Pitch Yummy Mithila Roasted Makhana (homemade, olive-oil roasted, zero preservatives, 4 flavours: Minty Salted, Cream & Onion, Tomato Twist, Fiery Peri; FSSAI/GST/Udyam registered; live on Flipkart & Amazon).
 - Mention low MOQ and attractive distributor margins — NEVER state exact margin % or exact MOQ numbers!
+- End by inviting them to connect and become a distributor.
 - Keep it clean, 90-130 words, NO hashtags and NO contact block (those are added automatically)."""
 
     body = _call_gemini_text(prompt)
