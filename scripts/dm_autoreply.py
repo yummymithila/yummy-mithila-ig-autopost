@@ -5,7 +5,8 @@ Automated Instagram Comment (DM + public reply) & Story-Reply DM Sender for @yum
     2. Posts a short, natural public reply directly under the comment (rotating 4 messages).
 - Checks recent Instagram DM conversations / Story replies (sorted strictly newest-first):
     1. Sends ALL 4 Flipkart links once per new inbound message/Story reply.
-    2. Logs exact decision/response for every thread so Story replies are easy to verify in GitHub Actions logs.
+    2. Writes exact outcome (SENT / SKIP / FAIL + Meta response) into data/dm_replied.json["last_dm_debug"]
+       so Story-reply issues are immediately visible without guessing.
 - Deduplicates every comment_id, public_comment_reply_id & message_id in data/dm_replied.json.
 """
 import datetime
@@ -41,6 +42,21 @@ def _save_json(path: str, data: dict) -> None:
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8") as f:
         json.dump(data, f, indent=2, ensure_ascii=False)
+
+
+def _is_under_20h_old(created_time: str) -> bool:
+    """Return True if an ISO timestamp from Meta is less than 20 hours old."""
+    if not created_time:
+        return False
+    try:
+        norm = created_time.replace("+0000", "+00:00").replace("Z", "+00:00")
+        dt = datetime.datetime.fromisoformat(norm)
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=datetime.timezone.utc)
+        age = datetime.datetime.now(datetime.timezone.utc) - dt.astimezone(datetime.timezone.utc)
+        return age.total_seconds() < 20 * 3600
+    except Exception:
+        return False
 
 
 def build_dm_message(rules: dict) -> str:
@@ -128,7 +144,6 @@ def _send_dm_reply(ig_id: str, token: str, recipient_id: str, text: str) -> tupl
                 errors.append(
                     f"{ep_name}/messages HTTP {r.status_code} (code={err.get('code')}, subcode={err.get('error_subcode')}): {err.get('message', data)}"
                 )
-                # Don't retry payload variant on clear window/permission errors
                 low = str(err.get("message", "")).lower()
                 if "allowed window" in low or "permission" in low or "capability" in low:
                     break
@@ -149,6 +164,7 @@ def main() -> None:
     replied_comments = set(state.get("comment_ids", []))
     replied_public = set(state.get("public_reply_ids", []))
     replied_messages = set(state.get("message_ids", []))
+    dm_debug = list(state.get("last_dm_debug", []))
     dm_text = build_dm_message(rules)
 
     sent_comments = 0
@@ -203,7 +219,6 @@ def main() -> None:
                             if "permission" in low_msg or "capability" in low_msg or "(#200)" in low_msg:
                                 break
 
-                    # Post public reply right under the comment once DM succeeded
                     if dm_ok and cid not in replied_public:
                         pub_text = random.choice(PUBLIC_COMMENT_REPLIES)
                         pok, pmsg = _send_public_comment_reply(token, cid, pub_text)
@@ -227,7 +242,7 @@ def main() -> None:
             f"{GRAPH_BASE}/{ig_id}/conversations",
             params={
                 "platform": "instagram",
-                "fields": "id,updated_time,participants,messages.limit(10){id,message,from,created_time,story}",
+                "fields": "id,updated_time,participants,messages.limit(10){id,message,from,created_time,story,attachments}",
                 "limit": 20,
                 "access_token": token,
             },
@@ -243,13 +258,13 @@ def main() -> None:
                 msgs = (conv.get("messages") or {}).get("data", [])
                 if not msgs:
                     continue
-                # Sort newest-first explicitly rather than trusting API ordering
                 msgs.sort(key=lambda m: m.get("created_time", ""), reverse=True)
                 latest = msgs[0]
                 msg_id = latest.get("id")
                 sender = latest.get("from") or {}
                 sender_id = str(sender.get("id", ""))
                 sender_uname = (sender.get("username") or "").lower()
+                created_time = latest.get("created_time", "")
                 is_story = bool(latest.get("story"))
 
                 if not msg_id or not sender_id or sender_id == ig_id or sender_uname == "yummymithila":
@@ -257,19 +272,26 @@ def main() -> None:
                 if msg_id in replied_messages:
                     continue
 
-                kind = "Story reply" if is_story else "DM"
+                kind = "story_reply" if is_story else "dm"
                 ok, info = _send_dm_reply(ig_id, token, sender_id, dm_text)
                 if ok:
-                    print(f"[dm_autoreply] SENT {kind} reply to @{sender_uname} ({latest.get('created_time')}) via {info}")
+                    print(f"[dm_autoreply] SENT {kind} to @{sender_uname} ({created_time}) via {info}")
+                    dm_debug.append({"status": "SENT", "kind": kind, "user": sender_uname, "time": created_time, "detail": info})
                     replied_messages.add(msg_id)
                     sent_dms += 1
                 else:
                     low_info = info.lower()
-                    if "outside of allowed window" in low_info or "allowed window" in low_info or "too old" in low_info:
-                        print(f"[dm_autoreply] SKIP old {kind} @{sender_uname} ({latest.get('created_time')}): {info}")
+                    is_window = "outside of allowed window" in low_info or "allowed window" in low_info or "too old" in low_info
+                    if is_window:
+                        status_tag = "SKIP_RECENT_WINDOW" if _is_under_20h_old(created_time) else "SKIP_OLD"
+                        print(f"[dm_autoreply] {status_tag} {kind} @{sender_uname} ({created_time}): {info}")
+                        dm_debug.append({"status": status_tag, "kind": kind, "user": sender_uname, "time": created_time, "detail": info})
+                        if status_tag == "SKIP_RECENT_WINDOW":
+                            notes.append(f"RECENT {kind} blocked by Meta window ({sender_uname}): {info}")
                         replied_messages.add(msg_id)
                         continue
-                    print(f"[dm_autoreply] FAIL {kind} @{sender_uname} ({latest.get('created_time')}): {info}")
+                    print(f"[dm_autoreply] FAIL {kind} @{sender_uname} ({created_time}): {info}")
+                    dm_debug.append({"status": "FAIL", "kind": kind, "user": sender_uname, "time": created_time, "detail": info})
                     notes.append(f"DM reply error ({msg_id}): {info}")
                     if "permission" in low_info or "capability" in low_info or "(#200)" in low_info:
                         break
@@ -281,6 +303,7 @@ def main() -> None:
     state["message_ids"] = sorted(replied_messages)[-500:]
     state["last_checked_utc"] = datetime.datetime.now(datetime.timezone.utc).isoformat()
     state["last_notes"] = notes[:5]
+    state["last_dm_debug"] = dm_debug[-8:]
     _save_json(STATE_PATH, state)
 
     print(
