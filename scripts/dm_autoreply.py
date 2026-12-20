@@ -1,20 +1,30 @@
 """
-Automated Instagram Comment & Story-Reply DM Sender for @yummymithila.
-- Checks recent Reels/Posts comments and sends a warm Private Reply DM with ALL 4 Flipkart links.
-- Checks recent Instagram DM conversations / Story replies and replies once per new message with ALL 4 links.
-- Deduplicates every comment_id & message_id in data/dm_replied.json so nobody is messaged twice.
-- Gracefully reports exact missing Meta permissions if IG_ACCESS_TOKEN lacks
-  instagram_manage_comments or instagram_manage_messages.
+Automated Instagram Comment (DM + public reply) & Story-Reply DM Sender for @yummymithila.
+- Checks recent Reels/Posts comments:
+    1. Sends a warm Private Reply DM with ALL 4 Flipkart links.
+    2. Posts a short, natural public reply directly under the comment (rotating 4 messages).
+- Checks recent Instagram DM conversations / Story replies (sorted strictly newest-first):
+    1. Sends ALL 4 Flipkart links once per new inbound message/Story reply.
+    2. Logs exact decision/response for every thread so Story replies are easy to verify in GitHub Actions logs.
+- Deduplicates every comment_id, public_comment_reply_id & message_id in data/dm_replied.json.
 """
 import datetime
 import json
 import os
+import random
 import requests
 
 GRAPH_BASE = "https://graph.facebook.com/v21.0"
 ROOT = os.path.dirname(os.path.dirname(__file__))
 RULES_PATH = os.path.join(ROOT, "config", "rules.json")
 STATE_PATH = os.path.join(ROOT, "data", "dm_replied.json")
+
+PUBLIC_COMMENT_REPLIES = [
+    "Just sent you the Flipkart links in DM! Please check your inbox.",
+    "Check your DM — we've sent you all 4 direct links!",
+    "Sent the links straight to your inbox! Happy crunching.",
+    "We've shared the direct order links in your DM. Check message requests if not visible!",
+]
 
 
 def _load_json(path: str, default: dict) -> dict:
@@ -71,32 +81,60 @@ def _send_comment_private_reply(ig_id: str, token: str, comment_id: str, text: s
         return False, str(e)
 
 
+def _send_public_comment_reply(token: str, comment_id: str, text: str) -> tuple[bool, str]:
+    """Post a visible public reply right under the user's Reel/Post comment."""
+    try:
+        r = requests.post(
+            f"{GRAPH_BASE}/{comment_id}/replies",
+            data={"message": text, "access_token": token},
+            timeout=20,
+        )
+        data = r.json()
+        if r.status_code == 200 and "id" in data:
+            return True, f"reply_id={data['id']}"
+        err = data.get("error", {})
+        return False, f"HTTP {r.status_code} (code={err.get('code')}, subcode={err.get('error_subcode')}): {err.get('message', data)}"
+    except Exception as e:
+        return False, str(e)
+
+
 def _send_dm_reply(ig_id: str, token: str, recipient_id: str, text: str) -> tuple[bool, str]:
-    payload = {
-        "recipient": {"id": recipient_id},
-        "messaging_type": "RESPONSE",
-        "message": {"text": text},
-    }
+    payloads = [
+        {
+            "recipient": {"id": recipient_id},
+            "messaging_type": "RESPONSE",
+            "message": {"text": text},
+        },
+        {
+            "recipient": {"id": recipient_id},
+            "message": {"text": text},
+        },
+    ]
     errors = []
     for endpoint in (f"{GRAPH_BASE}/{ig_id}/messages", f"{GRAPH_BASE}/me/messages"):
-        try:
-            r = requests.post(
-                endpoint,
-                json=payload,
-                params={"access_token": token},
-                timeout=20,
-            )
-            data = r.json()
-            if r.status_code == 200 and ("message_id" in data or "recipient_id" in data):
-                return True, f"sent via {endpoint.split('/')[-2]}/messages"
-            err = data.get("error", {})
-            ep_name = endpoint.split("/")[-2]
-            errors.append(
-                f"{ep_name}/messages HTTP {r.status_code} (code={err.get('code')}, subcode={err.get('error_subcode')}): {err.get('message', data)}"
-            )
-        except Exception as e:
-            errors.append(f"{endpoint}: {e}")
-    return False, " | ".join(errors)
+        ep_name = endpoint.split("/")[-2]
+        for payload in payloads:
+            try:
+                r = requests.post(
+                    endpoint,
+                    json=payload,
+                    params={"access_token": token},
+                    timeout=20,
+                )
+                data = r.json()
+                if r.status_code == 200 and ("message_id" in data or "recipient_id" in data):
+                    return True, f"sent via {ep_name}/messages"
+                err = data.get("error", {})
+                errors.append(
+                    f"{ep_name}/messages HTTP {r.status_code} (code={err.get('code')}, subcode={err.get('error_subcode')}): {err.get('message', data)}"
+                )
+                # Don't retry payload variant on clear window/permission errors
+                low = str(err.get("message", "")).lower()
+                if "allowed window" in low or "permission" in low or "capability" in low:
+                    break
+            except Exception as e:
+                errors.append(f"{ep_name}/messages: {e}")
+    return False, " | ".join(errors[:3])
 
 
 def main() -> None:
@@ -107,16 +145,18 @@ def main() -> None:
         return
 
     rules = _load_json(RULES_PATH, {})
-    state = _load_json(STATE_PATH, {"comment_ids": [], "message_ids": []})
+    state = _load_json(STATE_PATH, {"comment_ids": [], "public_reply_ids": [], "message_ids": []})
     replied_comments = set(state.get("comment_ids", []))
+    replied_public = set(state.get("public_reply_ids", []))
     replied_messages = set(state.get("message_ids", []))
     dm_text = build_dm_message(rules)
 
     sent_comments = 0
+    sent_public = 0
     sent_dms = 0
     notes = []
 
-    # 1. Check recent Reels/Posts comments
+    # 1. Check recent Reels/Posts comments -> send Private Reply DM + public comment reply
     try:
         mr = requests.get(
             f"{GRAPH_BASE}/{ig_id}/media",
@@ -141,33 +181,54 @@ def main() -> None:
                 for cm in cdata.get("data", []):
                     cid = cm.get("id")
                     uname = (cm.get("username") or "").lower()
-                    if not cid or cid in replied_comments or uname == "yummymithila":
+                    if not cid or uname == "yummymithila":
                         continue
-                    ok, msg = _send_comment_private_reply(ig_id, token, cid, dm_text)
-                    if ok:
-                        replied_comments.add(cid)
-                        sent_comments += 1
-                    else:
-                        # Meta rejects Private Replies on comments older than 7 days / outside allowed window; skip forever
-                        low_msg = msg.lower()
-                        if "too old" in low_msg or "outside of allowed window" in low_msg or "allowed window" in low_msg:
-                            print(f"[dm_autoreply] SKIP comment @{uname} ({cm.get('timestamp')}): {msg}")
+
+                    dm_ok = cid in replied_comments
+                    if not dm_ok:
+                        ok, msg = _send_comment_private_reply(ig_id, token, cid, dm_text)
+                        if ok:
+                            print(f"[dm_autoreply] SENT comment DM to @{uname} ({cm.get('timestamp')})")
                             replied_comments.add(cid)
-                            continue
-                        notes.append(f"comment DM error ({cid}): {msg}")
-                        if "permission" in low_msg or "capability" in low_msg or "(#200)" in low_msg:
-                            break
+                            sent_comments += 1
+                            dm_ok = True
+                        else:
+                            low_msg = msg.lower()
+                            if "too old" in low_msg or "outside of allowed window" in low_msg or "allowed window" in low_msg:
+                                print(f"[dm_autoreply] SKIP old comment @{uname} ({cm.get('timestamp')}): {msg}")
+                                replied_comments.add(cid)
+                                replied_public.add(cid)
+                                continue
+                            notes.append(f"comment DM error ({cid}): {msg}")
+                            if "permission" in low_msg or "capability" in low_msg or "(#200)" in low_msg:
+                                break
+
+                    # Post public reply right under the comment once DM succeeded
+                    if dm_ok and cid not in replied_public:
+                        pub_text = random.choice(PUBLIC_COMMENT_REPLIES)
+                        pok, pmsg = _send_public_comment_reply(token, cid, pub_text)
+                        if pok:
+                            print(f"[dm_autoreply] SENT public reply to @{uname} ({cid}): {pmsg}")
+                            replied_public.add(cid)
+                            sent_public += 1
+                        else:
+                            low_p = pmsg.lower()
+                            if "too old" in low_p or "not found" in low_p or "deleted" in low_p:
+                                replied_public.add(cid)
+                            else:
+                                print(f"[dm_autoreply] WARN public reply failed ({cid}): {pmsg}")
+                                notes.append(f"public reply error ({cid}): {pmsg}")
     except Exception as e:
         notes.append(f"comments loop error: {e}")
 
-    # 2. Check recent incoming DMs / Story replies
+    # 2. Check recent incoming DMs / Story replies (sorted strictly newest-first)
     try:
         conv_r = requests.get(
             f"{GRAPH_BASE}/{ig_id}/conversations",
             params={
                 "platform": "instagram",
-                "fields": "id,participants,messages.limit(5){id,message,from,created_time}",
-                "limit": 15,
+                "fields": "id,updated_time,participants,messages.limit(10){id,message,from,created_time,story}",
+                "limit": 20,
                 "access_token": token,
             },
             timeout=20,
@@ -176,33 +237,39 @@ def main() -> None:
         if conv_r.status_code != 200:
             notes.append(f"conversations permission/error: {conv_data.get('error', {}).get('message', conv_r.status_code)}")
         else:
-            for conv in conv_data.get("data", []):
+            convs = conv_data.get("data", [])
+            print(f"[dm_autoreply] Checked {len(convs)} IG conversation thread(s)")
+            for conv in convs:
                 msgs = (conv.get("messages") or {}).get("data", [])
                 if not msgs:
                     continue
+                # Sort newest-first explicitly rather than trusting API ordering
+                msgs.sort(key=lambda m: m.get("created_time", ""), reverse=True)
                 latest = msgs[0]
                 msg_id = latest.get("id")
                 sender = latest.get("from") or {}
                 sender_id = str(sender.get("id", ""))
                 sender_uname = (sender.get("username") or "").lower()
-                # Skip our own outbound replies & already-handled message IDs
+                is_story = bool(latest.get("story"))
+
                 if not msg_id or not sender_id or sender_id == ig_id or sender_uname == "yummymithila":
                     continue
                 if msg_id in replied_messages:
                     continue
+
+                kind = "Story reply" if is_story else "DM"
                 ok, info = _send_dm_reply(ig_id, token, sender_id, dm_text)
                 if ok:
-                    print(f"[dm_autoreply] SENT DM to @{sender_uname} ({latest.get('created_time')})")
+                    print(f"[dm_autoreply] SENT {kind} reply to @{sender_uname} ({latest.get('created_time')}) via {info}")
                     replied_messages.add(msg_id)
                     sent_dms += 1
                 else:
                     low_info = info.lower()
-                    # Meta returns (#10) "outside of allowed window" for conversations older than 24h;
-                    # skip that old thread and keep checking newer Story replies instead of aborting!
                     if "outside of allowed window" in low_info or "allowed window" in low_info or "too old" in low_info:
-                        print(f"[dm_autoreply] SKIP DM @{sender_uname} ({latest.get('created_time')}): {info}")
+                        print(f"[dm_autoreply] SKIP old {kind} @{sender_uname} ({latest.get('created_time')}): {info}")
                         replied_messages.add(msg_id)
                         continue
+                    print(f"[dm_autoreply] FAIL {kind} @{sender_uname} ({latest.get('created_time')}): {info}")
                     notes.append(f"DM reply error ({msg_id}): {info}")
                     if "permission" in low_info or "capability" in low_info or "(#200)" in low_info:
                         break
@@ -210,13 +277,14 @@ def main() -> None:
         notes.append(f"conversations loop error: {e}")
 
     state["comment_ids"] = sorted(replied_comments)[-500:]
+    state["public_reply_ids"] = sorted(replied_public)[-500:]
     state["message_ids"] = sorted(replied_messages)[-500:]
     state["last_checked_utc"] = datetime.datetime.now(datetime.timezone.utc).isoformat()
     state["last_notes"] = notes[:5]
     _save_json(STATE_PATH, state)
 
     print(
-        f"[dm_autoreply] Done | Comment DMs sent: {sent_comments} | "
+        f"[dm_autoreply] Done | Comment DMs sent: {sent_comments} | Public comment replies: {sent_public} | "
         f"Story/Inbox DMs sent: {sent_dms} | Notes: {notes[:3] if notes else 'None'}"
     )
 
