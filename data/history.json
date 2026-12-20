@@ -164,6 +164,17 @@
       "theme": "Cinema Gold",
       "headline": "One Clean Snack For All",
       "ig_media_id": "18128240756058732"
+    },
+    {
+      "date": "2026-12-20",
+      "day_number": null,
+      "image": "ym_model_02.jpg",
+      "model_image": null,
+      "music": "indian_and_world/03 Love is Eternal.mp3",
+      "music_genre": "indian_and_world",
+      "theme": "Terracotta Split",
+      "headline": "Choose Better Cooking Oils",
+      "ig_media_id": "18208693684378623"
     }
   ],
   "used_stock_urls": [
@@ -174,6 +185,7 @@
     "unsplash-img:mP8HvwFA_dw",
     "unsplash-img:-j2i9iMmznc",
     "unsplash-img:HjN1JRXOXZk",
-    "unsplash-img:KvNGJE3DrDQ"
+    "unsplash-img:KvNGJE3DrDQ",
+    "unsplash-img:iCgfwfqgdzo"
   ]
 }
