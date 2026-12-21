@@ -219,6 +219,17 @@
       "theme": "Botanical Journal",
       "headline": "Read The Back Of The Pack",
       "ig_media_id": "18659894110037315"
+    },
+    {
+      "date": "2026-12-21",
+      "day_number": null,
+      "image": "ym_pack_12.jpg",
+      "model_image": null,
+      "music": "lofi_and_chill/17 Lo-Fi 04.mp3",
+      "music_genre": "lofi_and_chill",
+      "theme": "Cinema Gold",
+      "headline": "Be Kind To Your Gut",
+      "ig_media_id": "17921982765265826"
     }
   ],
   "used_stock_urls": [
@@ -237,6 +248,7 @@
     "unsplash-img:eXw6CPGWwcg",
     "unsplash-img:DPBWHb2X81w",
     "unsplash-img:hFc5UY2pxag",
-    "unsplash-img:UbTUTDRqj-o"
+    "unsplash-img:UbTUTDRqj-o",
+    "unsplash-img:43seK8CwOGM"
   ]
 }
