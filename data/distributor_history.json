@@ -1,4 +1,25 @@
 {
-  "reels": [],
-  "used_stock_ids": []
+  "reels": [
+    {
+      "date": "2026-12-21",
+      "script_id": "hi_high_moq",
+      "lang": "hi",
+      "palette": "forest_gold",
+      "image": "ym_jar_08.jpg",
+      "vo_provider": "gemini-2.5-flash-preview-tts:Aoede (single-shot)",
+      "used_stock_ids": [
+        "unsplash-img:DevJkLB3hWE",
+        "unsplash-img:741iShluYhk",
+        "coverr-vid:NFQrGm767m",
+        "unsplash-img:Y5bvRlcCx8k"
+      ],
+      "ig_media_id": "18099655766694210"
+    }
+  ],
+  "used_stock_ids": [
+    "unsplash-img:DevJkLB3hWE",
+    "unsplash-img:741iShluYhk",
+    "coverr-vid:NFQrGm767m",
+    "unsplash-img:Y5bvRlcCx8k"
+  ]
 }
