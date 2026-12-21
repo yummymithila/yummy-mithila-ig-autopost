@@ -713,34 +713,73 @@ def render_kinetic_reel(
                 _draw_safe_karaoke(bg, t, word_timings, fonts, theme, sc_idx)
                 return bg.convert("RGB")
 
-            # ── SCENE 3: MAKHANA NUTRITION FACTS (Split-bleed B-roll/photo + 3 value cards) ──
+            # ── SCENE 3: SAVEABLE SIDE-BY-SIDE COMPARISON CARD (built for saves & shares!) ──
             if sc_idx == 2:
                 bg = Image.new("RGBA", (W, H), theme["primary"] + (255,))
-                top_photo = _get_bg(2, lt, sc_dur, tw=W, th=920, y_bias=0.65).convert("RGBA")
+                top_photo = _get_bg(2, lt, sc_dur, tw=W, th=780, y_bias=0.60).convert("RGBA")
                 bg.paste(top_photo, (0, 0))
                 bg.alpha_composite(scrim_split_theme, (0, 0))
-                _draw_safe_top_bar(bg, sc.get("tag", "MAKHANA NUTRITION"), day_number, g_prog, fonts, theme)
+                _draw_safe_top_bar(bg, sc.get("tag", "SIDE-BY-SIDE SWAP"), day_number, g_prog, fonts, theme)
                 d = ImageDraw.Draw(bg)
 
-                hl = sc.get("headline", "WHY ROASTED MAKHANA WINS").upper()
-                f_h3 = _fit_font(fonts["sans_bold"], hl, SAFE_W, 52, 34)
-                d.text((SAFE_LEFT, 748), hl, font=f_h3, fill=accent)
+                hl = sc.get("headline", "CHIPS VS ROASTED MAKHANA").upper()
+                f_h3 = _fit_font(fonts["sans_bold"], hl, SAFE_W, 50, 32)
+                d.text((SAFE_LEFT, 706), hl, font=f_h3, fill=accent)
 
-                tips = sc.get("tips", [
-                    ("Low Glycemic Index", "Steady energy without sugar crashes"),
-                    ("9.7g Plant Protein & Fiber", "Keeps you full & light till dinner"),
-                    ("~347 kcal vs 530 kcal", "Lighter on your stomach & waistline"),
-                ])
-                ty = 838
-                for idx_t, (t_head, t_desc) in enumerate(tips[:3]):
-                    tp = _prog(lt, 0.14 + idx_t * 0.28, 0.30)
-                    if tp > 0.04:
-                        oy = int(24 * (1 - tp))
-                        d.rounded_rectangle((SAFE_LEFT, ty + oy, SAFE_RIGHT, ty + oy + 126), radius=18, fill=theme["card_bg"])
-                        d.rounded_rectangle((SAFE_LEFT, ty + oy + 16, SAFE_LEFT + 8, ty + oy + 110), radius=4, fill=accent)
-                        d.text((SAFE_LEFT + 28, ty + oy + 18), f"✓  {t_head}", font=f_item_t, fill=WARM_CREAM)
-                        d.text((SAFE_LEFT + 28, ty + oy + 68), t_desc, font=f_item_s, fill=MUTED_LIGHT)
-                    ty += 146
+                # Column geometry inside IG safe zone
+                col_lbl_w = 215
+                col_gap = 14
+                col_w = (SAFE_W - col_lbl_w - col_gap * 2) // 2
+                x_bad = SAFE_LEFT + col_lbl_w + col_gap
+                x_good = x_bad + col_w + col_gap
+
+                # Header row
+                hy = 788
+                f_hdr = _load_font(fonts["sans_bold"], 21)
+                bad_hdr = str(sc.get("compare_bad_header", "CHIPS / NAMKEEN")).upper()
+                d.rounded_rectangle((x_bad, hy, x_bad + col_w, hy + 56), radius=14, fill=(78, 28, 26, 235))
+                bh = _fit_font(fonts["sans_bold"], bad_hdr, col_w - 16, 21, 15)
+                bb = d.textbbox((0, 0), bad_hdr, font=bh)
+                d.text((x_bad + (col_w - (bb[2] - bb[0])) // 2, hy + 16), bad_hdr, font=bh, fill=(255, 195, 188))
+
+                d.rounded_rectangle((x_good, hy, x_good + col_w, hy + 56), radius=14, fill=accent)
+                gh_txt = "MAKHANA"
+                gb = d.textbbox((0, 0), gh_txt, font=f_hdr)
+                d.text((x_good + (col_w - (gb[2] - gb[0])) // 2, hy + 16), gh_txt, font=f_hdr, fill=theme["accent_text"])
+
+                rows = sc.get("compare_rows") or [
+                    ["Calories", "~530 kcal", "~347 kcal"],
+                    ["Oil", "Palm Oil", "Olive Oil"],
+                    ["Protein", "Low (~6g)", "~9.7g Plant"],
+                ]
+                ry = hy + 72
+                f_met = _load_font(fonts["sans_bold"], 28)
+                for idx_r, row in enumerate(rows[:3]):
+                    rp = _prog(lt, 0.14 + idx_r * 0.24, 0.28)
+                    if rp > 0.04:
+                        oy = int(20 * (1 - rp))
+                        d.rounded_rectangle((SAFE_LEFT, ry + oy, SAFE_RIGHT, ry + oy + 124), radius=18, fill=theme["card_bg"])
+                        d.text((SAFE_LEFT + 22, ry + oy + 44), str(row[0]), font=f_met, fill=MUTED_LIGHT)
+
+                        # Bad column
+                        d.rounded_rectangle((x_bad, ry + oy + 12, x_bad + col_w, ry + oy + 112), radius=14, fill=(58, 26, 26, 210))
+                        bv = str(row[1])
+                        fbv = _fit_font(fonts["sans_semibold"], bv, col_w - 20, 26, 18)
+                        bvb = d.textbbox((0, 0), bv, font=fbv)
+                        d.text((x_bad + (col_w - (bvb[2] - bvb[0])) // 2, ry + oy + 46), bv, font=fbv, fill=(255, 175, 165))
+
+                        # Good column (highlighted)
+                        d.rounded_rectangle((x_good, ry + oy + 12, x_good + col_w, ry + oy + 112), radius=14, fill=(28, 76, 52, 235), outline=accent, width=2)
+                        gv = str(row[2])
+                        fgv = _fit_font(fonts["sans_bold"], gv, col_w - 20, 27, 18)
+                        gvb = d.textbbox((0, 0), gv, font=fgv)
+                        d.text((x_good + (col_w - (gvb[2] - gvb[0])) // 2, ry + oy + 46), gv, font=fgv, fill=WARM_CREAM)
+                    ry += 140
+
+                sp_txt = sc.get("save_prompt", "Save & share with your chai partner")
+                f_sp = _fit_font(fonts["sans_semibold"], sp_txt, SAFE_W, 26, 20)
+                spb = d.textbbox((0, 0), sp_txt, font=f_sp)
+                d.text((SAFE_LEFT + (SAFE_W - (spb[2] - spb[0])) // 2, ry + 8), sp_txt, font=f_sp, fill=accent)
 
                 _draw_safe_karaoke(bg, t, word_timings, fonts, theme, sc_idx)
                 return bg.convert("RGB")
@@ -776,23 +815,55 @@ def render_kinetic_reel(
                 _draw_safe_karaoke(bg, t, word_timings, fonts, theme, sc_idx)
                 return bg.convert("RGB")
 
-            # ── SCENE 5: PHOTOREALISTIC iPHONE 16 PRO FLIPKART MOCKUP ──
+            # ── SCENE 5: COMMENT-FIRST AUTO-DM CTA (alternates with Flipkart mockup to boost comments & completion!) ──
             bg = Image.new("RGBA", (W, H), theme["primary"] + (255,))
             bg.alpha_composite(_make_vertical_scrim(W, H, (10, 12, 12), [(0.0, 28), (0.6, 120), (1.0, 235)]), (0, 0))
-            _draw_safe_top_bar(bg, "ORDER ON FLIPKART", day_number, g_prog, fonts, theme, show_logo=logo_sm)
+            if day_number % 2 == 0:
+                _draw_safe_top_bar(bg, "GET DIRECT LINK", day_number, g_prog, fonts, theme, show_logo=logo_sm)
+                d = ImageDraw.Draw(bg)
+                jw_c, jh_c = 440, 560
+                j_crop = _crop_cover(jar_img, jw_c, jh_c, zoom=1.02, y_bias=0.42).convert("RGBA")
+                jx = SAFE_LEFT + (SAFE_W - jw_c) // 2
+                jy = 370
+                bg.paste(j_crop, (jx, jy), _rounded_mask(jw_c, jh_c, 34))
+                d = ImageDraw.Draw(bg)
 
-            _draw_flipkart_phone_mockup(bg, lt, jar_img, fk_logo, fonts)
+                c_lbl = 'COMMENT "MAKHANA"'
+                f_cl = _fit_font(fonts["sans_bold"], c_lbl, SAFE_W - 40, 58, 36)
+                cb = d.textbbox((0, 0), c_lbl, font=f_cl)
+                cw = (cb[2] - cb[0]) + 64
+                cx = SAFE_LEFT + (SAFE_W - cw) // 2
+                cy_btn = 980
+                d.rounded_rectangle((cx, cy_btn, cx + cw, cy_btn + 96), radius=48, fill=accent)
+                d.text((cx + 32, cy_btn + 18), c_lbl, font=f_cl, fill=theme["accent_text"])
 
-            d = ImageDraw.Draw(bg)
-            q_txt = sc.get("comment_cta", "Minty Salted or Fiery Peri?")
-            f_q = _fit_font(fonts["sans_bold"], q_txt, SAFE_W, 30, 22)
-            qb = d.textbbox((0, 0), q_txt, font=f_q)
-            d.text((SAFE_LEFT + (SAFE_W - (qb[2] - qb[0])) // 2, 1248), q_txt, font=f_q, fill=accent)
+                sub_dm = "We'll DM you all 4 direct Flipkart links instantly!"
+                f_sdm = _fit_font(fonts["sans_semibold"], sub_dm, SAFE_W, 30, 22)
+                sdb = d.textbbox((0, 0), sub_dm, font=f_sdm)
+                d.text((SAFE_LEFT + (SAFE_W - (sdb[2] - sdb[0])) // 2, 1106), sub_dm, font=f_sdm, fill=WARM_CREAM)
 
-            f_sub_cta = "Follow @yummymithila for daily health facts"
-            f_sc = _fit_font(fonts["sans_medium"], f_sub_cta, SAFE_W, 25, 20)
-            sb = d.textbbox((0, 0), f_sub_cta, font=f_sc)
-            d.text((SAFE_LEFT + (SAFE_W - (sb[2] - sb[0])) // 2, 1296), f_sub_cta, font=f_sc, fill=MUTED_LIGHT)
+                q_txt = sc.get("comment_cta", "Minty Salted or Fiery Peri?")
+                f_q = _fit_font(fonts["sans_bold"], q_txt, SAFE_W, 30, 22)
+                qb = d.textbbox((0, 0), q_txt, font=f_q)
+                d.text((SAFE_LEFT + (SAFE_W - (qb[2] - qb[0])) // 2, 1172), q_txt, font=f_q, fill=accent)
+
+                f_sub_cta = "Send this to your 5 PM chai partner"
+                f_sc = _fit_font(fonts["sans_medium"], f_sub_cta, SAFE_W, 25, 20)
+                sb = d.textbbox((0, 0), f_sub_cta, font=f_sc)
+                d.text((SAFE_LEFT + (SAFE_W - (sb[2] - sb[0])) // 2, 1236), f_sub_cta, font=f_sc, fill=MUTED_LIGHT)
+            else:
+                _draw_safe_top_bar(bg, "ORDER ON FLIPKART", day_number, g_prog, fonts, theme, show_logo=logo_sm)
+                _draw_flipkart_phone_mockup(bg, lt, jar_img, fk_logo, fonts)
+                d = ImageDraw.Draw(bg)
+                q_txt = 'Comment "MAKHANA" for direct link in DM!'
+                f_q = _fit_font(fonts["sans_bold"], q_txt, SAFE_W, 30, 22)
+                qb = d.textbbox((0, 0), q_txt, font=f_q)
+                d.text((SAFE_LEFT + (SAFE_W - (qb[2] - qb[0])) // 2, 1248), q_txt, font=f_q, fill=accent)
+
+                f_sub_cta = "Share this with someone who needs this swap"
+                f_sc = _fit_font(fonts["sans_medium"], f_sub_cta, SAFE_W, 25, 20)
+                sb = d.textbbox((0, 0), f_sub_cta, font=f_sc)
+                d.text((SAFE_LEFT + (SAFE_W - (sb[2] - sb[0])) // 2, 1296), f_sub_cta, font=f_sc, fill=MUTED_LIGHT)
 
             _draw_safe_karaoke(bg, t, word_timings, fonts, theme, sc_idx)
             return bg.convert("RGB")

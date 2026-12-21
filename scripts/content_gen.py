@@ -309,19 +309,19 @@ FALLBACK_REELS = [
         "headline": "5 PM Craving Weight-Loss Swap",
         "music_genre": "funk_and_groove",
         "caption": (
-            "Save this 5 PM healthy snacking guide! Fried chips (~530 kcal/100g) cause evening sluggishness, "
+            "Stop eating this at 5 PM! Fried chips (~530 kcal/100g) cause evening sluggishness, "
             "while olive-oil roasted makhana (~347 kcal/100g) gives steady low-GI energy, plant protein, and fiber.\n\n"
             "Search 'Yummy Mithila' on Flipkart to order 100% homemade roasted makhana—and comment your favourite flavour below!"
         ),
         "scenes": [
             {
                 "tag": "HEALTH FACT",
-                "line1": "SHAAM KI BHOOKH?",
-                "line2": "YE GALTI MAT KARO.",
+                "line1": "STOP EATING THIS",
+                "line2": "AT 5 PM SHARP.",
                 "save_cue": "Why 5 PM snacks silently derail fitness",
                 "stock_query": "Masala chai Indian tea snack",
-                "voiceover_hi": "शाम की भूख में गलत स्नैक आपकी पूरी डाइट खराब कर सकता है।",
-                "subtitle_en": "Shaam ki bhookh mein galat snack aapki poori diet kharab kar sakta hai.",
+                "voiceover_hi": "शाम पाँच बजे ये खाना अभी बंद करो — वरना पूरी डाइट खराब होगी।",
+                "subtitle_en": "Shaam 5 baje ye khana abhi band karo — warna poori diet kharab hogi.",
             },
             {
                 "tag": "THE 5 PM MISTAKE",
@@ -365,15 +365,15 @@ FALLBACK_REELS = [
         "headline": "Beat 4 PM Office Slump Naturally",
         "music_genre": "lofi_and_chill",
         "caption": (
-            "Bookmark this for your workday! Refined-flour biscuits spike blood sugar and trigger afternoon sleepiness. "
+            "Stop blaming work for 4 PM sleepiness! Refined-flour biscuits spike blood sugar and trigger the crash. "
             "Switch to low-glycemic roasted makhana for clean focus till 7 PM.\n\n"
             "Search 'Yummy Mithila' on Flipkart and tag your office desk buddy!"
         ),
         "scenes": [
             {
                 "tag": "WORKDAY FACT",
-                "line1": "OFFICE MEIN NEEND?",
-                "line2": "CHECK YOUR SNACK.",
+                "line1": "STOP EATING THESE",
+                "line2": "AT YOUR DESK.",
                 "save_cue": "The hidden cause of 4 PM office fatigue",
                 "stock_query": "Office desk coffee laptop",
                 "voiceover_hi": "ऑफिस में दोपहर चार बजे नींद आने का असली कारण आपका स्नैक है।",
@@ -421,15 +421,15 @@ FALLBACK_REELS = [
         "headline": "Palm Oil Trap In Packaged Snacks",
         "music_genre": "reels_beats",
         "caption": (
-            "Food label fact: Most supermarket chips & bhujia use refined palm oil rich in saturated fats. "
+            "Stop buying snacks before flipping the pack! Most supermarket chips & bhujia use refined palm oil. "
             "Olive-oil roasted makhana gives you zero trans fat, antioxidants, and clean crunch.\n\n"
             "Search 'Yummy Mithila' on Flipkart for 100% homemade olive-oil roasted makhana!"
         ),
         "scenes": [
             {
                 "tag": "FOOD LABEL FACT",
-                "line1": "READ THIS BEFORE",
-                "line2": "BUYING ANY SNACK.",
+                "line1": "DON'T BUY THIS",
+                "line2": "WITHOUT FLIPPING IT.",
                 "save_cue": "The oil hidden in most evening snacks",
                 "stock_query": "Grocery store snack aisle",
                 "voiceover_hi": "अगली बार कोई भी स्नैक खरीदने से पहले उसके पीछे का ऑयल ज़रूर पढ़ना।",
@@ -477,15 +477,15 @@ FALLBACK_REELS = [
         "headline": "Late-Night Craving Gut Health Fact",
         "music_genre": "lofi_and_chill",
         "caption": (
-            "Health fact: Eating heavy fried food after 9 PM delays gastric emptying and disturbs deep sleep. "
+            "Stop eating fried food after 9 PM! Heavy oil delays digestion and ruins deep sleep. "
             "Roasted makhana is naturally gluten-free, light on the stomach, and rich in calming magnesium.\n\n"
             "Search 'Yummy Mithila' on Flipkart for your guilt-free night jar!"
         ),
         "scenes": [
             {
                 "tag": "GUT HEALTH FACT",
-                "line1": "RAAT KO BHOOKH?",
-                "line2": "YE FACT JAAN LO.",
+                "line1": "STOP EATING THIS",
+                "line2": "AFTER 9 PM.",
                 "save_cue": "Why fried snacks disturb deep sleep",
                 "stock_query": "Night kitchen tea mug",
                 "voiceover_hi": "रात नौ बजे के बाद भारी स्नैक खाने से नींद और पाचन दोनों बिगड़ते हैं।",
@@ -533,7 +533,7 @@ FALLBACK_REELS = [
         "headline": "Natural Calcium Source Beyond Milk",
         "music_genre": "indian_and_world",
         "caption": (
-            "Nutrition fact: Fox nuts (makhana) are an ancient Mithila superfood rich in plant calcium, "
+            "Think only milk has calcium? Fox nuts (makhana) are an ancient Mithila superfood rich in plant calcium, "
             "phosphorus, and antioxidants—great for kids, women, and elders alike.\n\n"
             "Search 'Yummy Mithila' on Flipkart for authentic Darbhanga makhana!"
         ),
@@ -589,15 +589,15 @@ FALLBACK_REELS = [
         "headline": "Post-Workout Smart Indian Crunch",
         "music_genre": "reels_beats",
         "caption": (
-            "Fitness food fact: You don't need expensive imported bars for clean post-workout energy. "
+            "Stop wasting money on sugary protein bars! Roasted makhana gives clean post-workout energy. "
             "Makhana delivers ~9.7g plant protein, complex carbs, and potassium per 100g.\n\n"
             "Search 'Yummy Mithila' on Flipkart for clean fitness snacking!"
         ),
         "scenes": [
             {
                 "tag": "FITNESS FACT",
-                "line1": "WORKOUT KE BAAD",
-                "line2": "YE DESI SUPERFOOD.",
+                "line1": "SKIP THAT BAR",
+                "line2": "AFTER YOUR WORKOUT.",
                 "save_cue": "9.7g plant protein • Zero added sugar",
                 "stock_query": "Fitness workout dumbbell water",
                 "voiceover_hi": "वर्कआउट के बाद महंगे प्रोटीन बार से पहले इस देसी सुपरफूड को देखो।",
@@ -645,15 +645,15 @@ FALLBACK_REELS = [
         "headline": "Clean Kids Tiffin Snack Upgrade",
         "music_genre": "happy_and_upbeat",
         "caption": (
-            "Parenting food fact: Artificial colours and excess salt in market chips dull kids' appetite for real meals. "
+            "Stop packing oily chips in kids' tiffin! Excess salt and palm oil dull kids' appetite for real meals. "
             "Homemade olive-oil roasted makhana gives fun crunch with real nutrition.\n\n"
             "Search 'Yummy Mithila' on Flipkart—Minty Salted, Cream & Onion, Tomato Twist & Fiery Peri!"
         ),
         "scenes": [
             {
                 "tag": "PARENTING TIP",
-                "line1": "KIDS TIFFIN MEIN",
-                "line2": "YE SWAP KARO.",
+                "line1": "STOP PACKING THIS",
+                "line2": "IN KIDS' TIFFIN.",
                 "save_cue": "Why oily chips dull kids' real appetite",
                 "stock_query": "Healthy lunch box tiffin",
                 "voiceover_hi": "बच्चों के टिफिन में पैकेट चिप्स रखने से पहले ये छोटा सा फूड फैक्ट जानो।",
@@ -863,12 +863,20 @@ Return ONLY valid JSON:
     chosen = dict(random.choice(unused or FALLBACK_POSTS))
     chosen["music_genre"] = infer_music_genre(chosen, rules)
     chosen["full_caption"] = _build_full_post_caption(chosen["caption"], rules)
+    sc2 = chosen["scenes"][2]
+    sc2.setdefault("compare_bad_header", "CHIPS / NAMKEEN")
+    sc2.setdefault("compare_rows", [
+        ["Calories", "~530 kcal", "~347 kcal"],
+        ["Oil", "Palm Oil", "Olive Oil"],
+        ["Protein", "Low (~6g)", "~9.7g Plant"],
+    ])
+    sc2.setdefault("save_prompt", "Save & share with your chai partner")
     return chosen
 
 
 def _build_full_post_caption(base_caption: str, rules: dict) -> str:
     """Assemble clean Reel/Post caption with comment-for-DM-link CTA + hashtags (no raw URLs)."""
-    cta_line = "Comment your favourite flavour below and we'll DM you all 4 direct Flipkart links instantly!"
+    cta_line = "Comment MAKHANA (or your favourite flavour) and we'll DM you all 4 direct Flipkart links!"
     hashtags = " ".join(rules["post"]["hashtags"])
     parts = [p for p in (base_caption.strip(), cta_line, hashtags) if p]
     return "\n\n".join(parts)
@@ -889,11 +897,11 @@ Your goal is TWO things: **genuine audience engagement (earned saves & shares)**
 Create a tight, high-retention 5-scene Reel script (~20-24 seconds at a natural 1.0x speaking pace) for today's 6 PM Reel.
 
 Required Story Arc:
-- Scene 1 (Curiosity Hook — 7-9 words MAX): Open with a surprising, relatable daily health/food fact or contrast (e.g., palm oil trap, hidden sugar in biscuits, 530 kcal vs 347 kcal, late-night digestion & magnesium, plant calcium beyond milk, kids tiffin preservatives, post-workout recovery). NEVER beg ("Save this" / "Share this" / "Follow for more") in Scene 1 — earn the save through sheer usefulness! NEVER mention the brand in Scene 1.
+- Scene 1 (SURPRISING CALLOUT HOOK — 6-8 words MAX): Stop the scroll IMMEDIATELY in the first 2 seconds with a bold, surprising callout or binary debate — e.g. "STOP eating this at 5 PM!" / "शाम 5 बजे ये खाना बंद करो!", "Never pack this in kids' tiffin!", "Stop blaming dinner for bloating!", "Flip this packet before buying!". NEVER open with textbook phrases like "Nutrition fact:", "Food label fact:", "Parenting tip:", or "Did you know?". NEVER mention the brand in Scene 1.
 - Scene 2 (The Problem Fact — 8-10 words MAX): Expose the unhealthy everyday snack mistake with 2 concrete, eye-opening nutrition facts.
-- Scene 3 (Makhana Nutritional Facts — 10-12 words MAX): Give genuinely useful makhana nutritional proof (~347 kcal, ~9.7g plant protein, low GI, calcium, magnesium, gluten-free, olive-oil roasted) that makes viewers want to share with family.
-- Scene 4 (Brand Integration — 7-9 words MAX): Introduce Yummy Mithila naturally as the clean, homemade, olive-oil roasted solution (zero preservatives).
-- Scene 5 (Flipkart iPhone CTA — 8-10 words MAX): Direct viewers to search "Yummy Mithila" on Flipkart (shown on a real iPhone mockup) + close with one natural either/or flavour question.
+- Scene 3 (Saveable Side-by-Side Comparison — 10-12 words MAX): Give a crisp 3-row visual comparison (`compare_rows`: Metric, Bad Snack, Roasted Makhana) — e.g. Calories, Oil, Protein — that viewers want to screenshot, save, and share with family/friends.
+- Scene 4 (Brand Integration — 7-9 words MAX): Introduce Yummy Mithila naturally as the clean, small-batch, olive-oil roasted solution (zero preservatives).
+- Scene 5 (Comment-First CTA — 7-9 words MAX): Ask viewers to comment "MAKHANA" (or their favourite flavour) to get all 4 direct Flipkart links in DM immediately, plus a punchy share prompt.
 
 Strict Script & Media Rules:
 - `voiceover_hi`: **DEVANAGARI HINDI ONLY** for natural pronunciation in Gemini TTS (Aoede). ALWAYS write the brand name as "यमी मिथिला" (never "यम्मी मिथिला").
@@ -912,7 +920,7 @@ Return ONLY valid JSON:
   "cover_line2": "MAX 16 CHARS HOOK",
   "cover_sub": "Short curiosity subline (max 38 chars)",
   "music_genre": "one exact genre key",
-  "caption": "Value-packed 2-paragraph Hinglish/English caption (55-80 words) leading with the surprising food fact, highlighting Yummy Mithila roasted makhana, ending with a clear Flipkart CTA and natural flavour question (no hashtags).",
+  "caption": "Punchy 2-paragraph Hinglish/English caption (50-75 words) opening with a bold callout (like 'Stop eating this at 5 PM!' — NEVER 'Nutrition fact:' or 'Food label fact:'), adding a shareable line (e.g. 'Send this to your 5 PM chai partner'), and ending with 'Comment MAKHANA for the Flipkart links' (no hashtags).",
   "scenes": [
     {{
       "tag": "HEALTH FACT",
@@ -938,8 +946,15 @@ Return ONLY valid JSON:
       "subtitle_en": "Exact 1-to-1 Romanised Hinglish transliteration"
     }},
     {{
-      "tag": "MAKHANA NUTRITION",
+      "tag": "SIDE-BY-SIDE SWAP",
       "headline": "MAX 24 CHARS",
+      "compare_bad_header": "CHIPS / NAMKEEN",
+      "compare_rows": [
+        ["Calories", "~530 kcal", "~347 kcal"],
+        ["Oil", "Palm Oil", "Olive Oil"],
+        ["Protein", "Low (~6g)", "~9.7g Plant"]
+      ],
+      "save_prompt": "Save & share with your chai partner",
       "tips": [
         ["Nutrition Fact 1", "Concrete makhana benefit (max 38 chars)"],
         ["Nutrition Fact 2", "Concrete makhana benefit (max 38 chars)"],
@@ -974,6 +989,14 @@ Return ONLY valid JSON:
     ):
         data["music_genre"] = infer_music_genre(data, rules)
         data["full_caption"] = _build_full_post_caption(data.get("caption", ""), rules)
+        sc2 = data["scenes"][2]
+        sc2.setdefault("compare_bad_header", "CHIPS / NAMKEEN")
+        sc2.setdefault("compare_rows", [
+            ["Calories", "~530 kcal", "~347 kcal"],
+            ["Oil", "Palm Oil", "Olive Oil"],
+            ["Protein", "Low (~6g)", "~9.7g Plant"],
+        ])
+        sc2.setdefault("save_prompt", "Save & share with your chai partner")
         return data
 
     unused = [item for item in FALLBACK_REELS if item["headline"] not in recent_headlines]
