@@ -1,16 +1,20 @@
 {
   "date": "2026-12-21",
-  "mode": "story",
-  "image": "ym_jar_09.jpg",
-  "music": "happy_and_upbeat/11 Summer's Here.mp3",
-  "music_genre": "happy_and_upbeat",
-  "theme": "Botanical Journal",
-  "headline": "Read The Back Of The Pack",
-  "caption": "",
+  "mode": "post",
+  "day_number": 9,
+  "image": "ym_pack_15.jpg",
+  "model_image": "ym_pack_01.png",
+  "music": "lofi_and_chill/16 Lo-Fi 02.mp3",
+  "music_genre": "lofi_and_chill",
+  "theme": "Midnight Forest & Gold",
+  "headline": "Late-Night Craving Gut Health Fact",
+  "caption": "Health fact: Eating heavy fried food after 9 PM delays gastric emptying and disturbs deep sleep. Roasted makhana is naturally gluten-free, light on the stomach, and rich in calming magnesium.\n\nSearch 'Yummy Mithila' on Flipkart for your guilt-free night jar!\n\nComment your favourite flavour below and we'll DM you all 4 direct Flipkart links instantly!\n\n#YummyMithila #MakhanaBenefits #HealthySnacking #RoastedMakhana #FoxNuts #GuiltFreeSnacking #MithilaTaste #IndianSuperfood #HealthySnacksIndia #BuyOnFlipkart",
   "is_video": true,
-  "media_rel_path": "published/latest_story.mp4",
+  "media_rel_path": "published/latest_post.mp4",
+  "cover_rel_path": "published/latest_post.jpg",
   "stock_ids": [
-    "unsplash-img:DPBWHb2X81w"
+    "unsplash-img:hFc5UY2pxag",
+    "unsplash-img:UbTUTDRqj-o"
   ],
-  "vo_provider": "music-only"
+  "vo_provider": "gemini-2.5-flash-preview-tts:Aoede (single-shot)"
 }
