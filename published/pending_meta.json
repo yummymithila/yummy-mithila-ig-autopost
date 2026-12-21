@@ -1,16 +1,16 @@
 {
-  "date": "2026-12-20",
+  "date": "2026-12-21",
   "mode": "story",
-  "image": "ym_pack_07.jpg",
-  "music": "lofi_and_chill/15 Serene View.mp3",
-  "music_genre": "lofi_and_chill",
-  "theme": "Royal Indigo Pop",
-  "headline": "Keep Night Snacks Light",
+  "image": "ym_jar_09.jpg",
+  "music": "happy_and_upbeat/11 Summer's Here.mp3",
+  "music_genre": "happy_and_upbeat",
+  "theme": "Botanical Journal",
+  "headline": "Read The Back Of The Pack",
   "caption": "",
   "is_video": true,
   "media_rel_path": "published/latest_story.mp4",
   "stock_ids": [
-    "unsplash-img:eXw6CPGWwcg"
+    "unsplash-img:DPBWHb2X81w"
   ],
-  "vo_provider": "gemini-2.5-flash-preview-tts:Puck (single-shot)"
+  "vo_provider": "music-only"
 }
