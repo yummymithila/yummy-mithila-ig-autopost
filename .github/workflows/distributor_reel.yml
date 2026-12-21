@@ -1,0 +1,74 @@
+name: B2B Distributor Reels (Tue 1:00 PM HI & Thu 12:30 PM EN IST)
+
+on:
+  schedule:
+    # Tuesday 1:00 PM IST (07:30 UTC) — Hindi/Hinglish Distributor Reel
+    - cron: "30 7 * * 2"
+    # Thursday 12:30 PM IST (07:00 UTC) — English Distributor Reel
+    - cron: "0 7 * * 4"
+  workflow_dispatch:
+    inputs:
+      lang:
+        description: "Language override (auto / hi / en)"
+        required: false
+        default: "hi"
+
+concurrency:
+  group: yummy-mithila-distributor-reel
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  publish-distributor-reel:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg libraqm-dev
+          pip install -r requirements.txt
+          pip install --upgrade edge-tts
+
+      - name: Generate B2B Distributor Reel
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          COVERR_API_KEY: ${{ secrets.COVERR_API_KEY }}
+          UNSPLASH_ACCESS_KEY: ${{ secrets.UNSPLASH_ACCESS_KEY }}
+        run: |
+          LANG_ARG="${{ inputs.lang || 'auto' }}"
+          python scripts/distributor_reel.py --prepare-only --lang "$LANG_ARG"
+
+      - name: Host generated Reel on GitHub (zero Cloudinary)
+        run: |
+          git config user.name "Yummy Mithila Bot"
+          git config user.email "bot@yummymithila.com"
+          git add published/latest_distributor_reel.mp4 published/latest_distributor_reel_cover.jpg published/pending_distributor_meta.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: render B2B distributor reel"
+            git pull --rebase origin main
+            git push
+          fi
+
+      - name: Publish Distributor Reel to Instagram (@yummymithila)
+        env:
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_ACCOUNT_ID: ${{ secrets.IG_ACCOUNT_ID }}
+        run: python scripts/distributor_reel.py --publish-only
+
+      - name: Save distributor Reel history
+        run: |
+          git add data/distributor_history.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: update distributor reel history"
+            git pull --rebase origin main
+            git push
+          fi
