@@ -19,6 +19,7 @@ GRAPH_BASE = "https://graph.facebook.com/v21.0"
 ROOT = os.path.dirname(os.path.dirname(__file__))
 RULES_PATH = os.path.join(ROOT, "config", "rules.json")
 STATE_PATH = os.path.join(ROOT, "data", "dm_replied.json")
+DISTRIBUTOR_HISTORY_PATH = os.path.join(ROOT, "data", "distributor_history.json")
 
 PUBLIC_COMMENT_REPLIES = [
     "Just sent you the Flipkart links in DM! Please check your inbox.",
@@ -26,6 +27,23 @@ PUBLIC_COMMENT_REPLIES = [
     "Sent the links straight to your inbox! Happy crunching.",
     "We've shared the direct order links in your DM. Check message requests if not visible!",
 ]
+
+B2B_PUBLIC_COMMENT_REPLIES = [
+    "Please check your DM — we've sent you the distributor details!",
+    "Just sent you a DM with our distributor contact details! Please check your inbox.",
+    "Check your DM! We've shared how to connect with our distributor team (check message requests if not visible).",
+]
+
+B2B_CAPTION_MARKERS = (
+    "fmcg distributors",
+    "fmcg डिस्ट्रीब्यूटर्स",
+    "ritik@yummymithila.com",
+    "डिस्ट्रीब्यूटर बनने",
+    "makhana distributors",
+    "#yummymithiladistributors",
+    "#fmcgdistributors",
+    "become a distributor",
+)
 
 
 def _load_json(path: str, default: dict) -> dict:
@@ -75,6 +93,30 @@ def build_dm_message(rules: dict) -> str:
         "Feel free to reply here anytime for bulk/combo queries — happy crunching! 💛",
     ])
     return "\n".join(lines)
+
+
+def build_b2b_dm_message() -> str:
+    return "\n".join([
+        "Hi! Interested in becoming a distributor for Yummy Mithila?",
+        "",
+        "Please contact us directly or share your email and phone number right here — our team will reach out with distributor details!",
+        "",
+        "WhatsApp / Call: +91 77399 21122",
+        "Email: ritik@yummymithila.com",
+        "Website: www.yummymithila.com",
+    ])
+
+
+def _load_b2b_media_ids() -> set[str]:
+    hist = _load_json(DISTRIBUTOR_HISTORY_PATH, {"reels": []})
+    return {str(r.get("ig_media_id", "")).strip() for r in hist.get("reels", []) if r.get("ig_media_id")}
+
+
+def _is_b2b_reel(media_id: str, caption: str, b2b_ids: set[str]) -> bool:
+    if str(media_id).strip() in b2b_ids:
+        return True
+    low = (caption or "").lower()
+    return any(marker in low for marker in B2B_CAPTION_MARKERS)
 
 
 def _send_comment_private_reply(ig_id: str, token: str, comment_id: str, text: str) -> tuple[bool, str]:
@@ -166,6 +208,8 @@ def main() -> None:
     replied_messages = set(state.get("message_ids", []))
     dm_debug = list(state.get("last_dm_debug", []))
     dm_text = build_dm_message(rules)
+    b2b_dm_text = build_b2b_dm_message()
+    b2b_media_ids = _load_b2b_media_ids()
 
     sent_comments = 0
     sent_public = 0
@@ -176,7 +220,7 @@ def main() -> None:
     try:
         mr = requests.get(
             f"{GRAPH_BASE}/{ig_id}/media",
-            params={"fields": "id,caption,media_type", "limit": 8, "access_token": token},
+            params={"fields": "id,caption,media_type", "limit": 15, "access_token": token},
             timeout=20,
         )
         media_data = mr.json()
@@ -185,6 +229,10 @@ def main() -> None:
         else:
             for item in media_data.get("data", []):
                 mid = item.get("id")
+                is_b2b = _is_b2b_reel(mid, item.get("caption", ""), b2b_media_ids)
+                reply_dm = b2b_dm_text if is_b2b else dm_text
+                pub_pool = B2B_PUBLIC_COMMENT_REPLIES if is_b2b else PUBLIC_COMMENT_REPLIES
+                reel_tag = "B2B" if is_b2b else "D2C"
                 cr = requests.get(
                     f"{GRAPH_BASE}/{mid}/comments",
                     params={"fields": "id,text,username,timestamp", "limit": 25, "access_token": token},
@@ -202,9 +250,9 @@ def main() -> None:
 
                     dm_ok = cid in replied_comments
                     if not dm_ok:
-                        ok, msg = _send_comment_private_reply(ig_id, token, cid, dm_text)
+                        ok, msg = _send_comment_private_reply(ig_id, token, cid, reply_dm)
                         if ok:
-                            print(f"[dm_autoreply] SENT comment DM to @{uname} ({cm.get('timestamp')})")
+                            print(f"[dm_autoreply] SENT {reel_tag} comment DM to @{uname} ({cm.get('timestamp')})")
                             replied_comments.add(cid)
                             sent_comments += 1
                             dm_ok = True
@@ -220,10 +268,10 @@ def main() -> None:
                                 break
 
                     if dm_ok and cid not in replied_public:
-                        pub_text = random.choice(PUBLIC_COMMENT_REPLIES)
+                        pub_text = random.choice(pub_pool)
                         pok, pmsg = _send_public_comment_reply(token, cid, pub_text)
                         if pok:
-                            print(f"[dm_autoreply] SENT public reply to @{uname} ({cid}): {pmsg}")
+                            print(f"[dm_autoreply] SENT {reel_tag} public reply to @{uname} ({cid}): {pmsg}")
                             replied_public.add(cid)
                             sent_public += 1
                         else:
