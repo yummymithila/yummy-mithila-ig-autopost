@@ -197,6 +197,17 @@
       "theme": "Royal Indigo Pop",
       "headline": "Keep Night Snacks Light",
       "ig_media_id": "18089475824722173"
+    },
+    {
+      "date": "2026-12-21",
+      "day_number": null,
+      "image": "ym_jar_09.jpg",
+      "model_image": null,
+      "music": "happy_and_upbeat/11 Summer's Here.mp3",
+      "music_genre": "happy_and_upbeat",
+      "theme": "Botanical Journal",
+      "headline": "Read The Back Of The Pack",
+      "ig_media_id": "18659894110037315"
     }
   ],
   "used_stock_urls": [
@@ -212,6 +223,7 @@
     "unsplash-img:ZN-TT10kf4o",
     "unsplash-img:lW_QTDpNR3w",
     "unsplash-img:Tp1yIvG7aBw",
-    "unsplash-img:eXw6CPGWwcg"
+    "unsplash-img:eXw6CPGWwcg",
+    "unsplash-img:DPBWHb2X81w"
   ]
 }
