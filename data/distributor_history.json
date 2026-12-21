@@ -14,12 +14,31 @@
         "unsplash-img:Y5bvRlcCx8k"
       ],
       "ig_media_id": "18099655766694210"
+    },
+    {
+      "date": "2026-12-21",
+      "script_id": "hi_dead_stock",
+      "lang": "hi",
+      "palette": "terracotta_cream",
+      "image": "ym_pack_18.jpg",
+      "vo_provider": "gemini-2.5-flash-preview-tts:Aoede (single-shot)",
+      "used_stock_ids": [
+        "unsplash-img:GK8x_XCcDZg",
+        "unsplash-img:bXgiCqLqZaA",
+        "coverr-vid:LqthgMLujB",
+        "unsplash-img:eqfCNKbA4Z4"
+      ],
+      "ig_media_id": "18121847464811659"
     }
   ],
   "used_stock_ids": [
     "unsplash-img:DevJkLB3hWE",
     "unsplash-img:741iShluYhk",
     "coverr-vid:NFQrGm767m",
-    "unsplash-img:Y5bvRlcCx8k"
+    "unsplash-img:Y5bvRlcCx8k",
+    "unsplash-img:GK8x_XCcDZg",
+    "unsplash-img:bXgiCqLqZaA",
+    "coverr-vid:LqthgMLujB",
+    "unsplash-img:eqfCNKbA4Z4"
   ]
 }
