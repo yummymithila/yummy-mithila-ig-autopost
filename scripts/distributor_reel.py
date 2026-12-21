@@ -36,7 +36,7 @@ from stock_media import fetch_scene_media
 from voiceover import DEFAULT_VOICE, generate_scene_voiceovers
 
 W, H = 1080, 1920
-SAFE_LEFT = 68
+SAFE_LEFT = 76
 SAFE_RIGHT = 895
 SAFE_W = SAFE_RIGHT - SAFE_LEFT
 
@@ -115,7 +115,7 @@ SCRIPTS = [
         ],
         "pitch_title": "रोस्टेड मखाना",
         "pitch_benefits": [
-            ("ऑलिव ऑयल रोस्टेड", "100% होममेड • ज़ीरो प्रिजर्वेटिव्स"),
+            ("ऑलिव ऑयल रोस्टेड", "छोटा बैच • ज़ीरो प्रिजर्वेटिव्स"),
             ("कम MOQ से शुरुआत", "आकर्षक डिस्ट्रीब्यूटर मार्जिन"),
             ("4 लोकप्रिय फ्लेवर्स", "दरभंगा, बिहार से सीधी सप्लाई"),
         ],
@@ -129,13 +129,13 @@ SCRIPTS = [
         "scenes": [
             {"voiceover_hi": "क्या बड़े एफएमसीजी ब्रांड्स की हाई एमओक्यू की शर्त से आपकी वर्किंग कैपिटल फँस रही है?"},
             {"voiceover_hi": "ट्रक भरकर स्टॉक उठाओ, और फिर मार्केट टेस्ट किए बिना पैसा महीनों अटक जाए — डिस्ट्रीब्यूटर का असली दर्द यही है।"},
-            {"voiceover_hi": "इसलिए यमी मिथिला लाया है दरभंगा से सौ प्रतिशत होममेड, ऑलिव ऑयल रोस्टेड मखाना — ज़ीरो प्रिजर्वेटिव्स और चार डिमांडिंग फ्लेवर्स। कम एमओक्यू से सुरक्षित शुरुआत करें और बेहतर मार्जिन कमाएं।"},
+            {"voiceover_hi": "इसलिए यमी मिथिला लाया है दरभंगा से छोटे बैच में बना, ऑलिव ऑयल रोस्टेड मखाना — ज़ीरो प्रिजर्वेटिव्स और चार डिमांडिंग फ्लेवर्स। कम एमओक्यू से सुरक्षित शुरुआत करें और बेहतर मार्जिन कमाएं।"},
             {"voiceover_hi": "एफएसएसएआई, जीएसटी रजिस्टर्ड — फ्लिपकार्ट और अमेज़न पर लाइव। अपने शहर के डिस्ट्रीब्यूटर बनने के लिए अभी व्हाट्सऐप करें सात सात तीन नौ नौ दो एक एक दो दो, या ईमेल करें ritik@yummymithila.com!"},
         ],
         "caption_body": (
             "FMCG डिस्ट्रीब्यूटर्स की तलाश है जो हाई MOQ की शर्त में पूंजी फंसाए बिना एक तेज़ी से बिकने वाले "
             "हेल्दी स्नैक्स ब्रांड के साथ जुड़ना चाहते हैं।\n\n"
-            "Yummy Mithila का दरभंगा (बिहार) से 100% होममेड, ऑलिव ऑयल रोस्टेड मखाना — ज़ीरो प्रिजर्वेटिव्स और "
+            "Yummy Mithila का दरभंगा (बिहार) से छोटे बैच का ऑलिव ऑयल रोस्टेड मखाना — ज़ीरो प्रिजर्वेटिव्स और "
             "4 लोकप्रिय फ्लेवर्स में। कम MOQ के साथ सुरक्षित शुरुआत करें और आकर्षक डिस्ट्रीब्यूटर मार्जिन कमाएं।"
         ),
     },
@@ -152,7 +152,7 @@ SCRIPTS = [
         ],
         "pitch_title": "Roasted Makhana",
         "pitch_benefits": [
-            ("Olive-Oil Roasted", "100% Homemade • Zero Preservatives"),
+            ("Olive-Oil Roasted", "Small-Batch • Zero Preservatives"),
             ("Low MOQ to Start", "Attractive distributor margins"),
             ("4 Bold Flavours", "Direct supply from Darbhanga, Bihar"),
         ],
@@ -202,7 +202,7 @@ SCRIPTS = [
         "scenes": [
             {"voiceover_hi": "गोदाम में पड़ा डेड स्टॉक क्या हर महीने आपका प्रॉफिट खा रहा है?"},
             {"voiceover_hi": "लोग एक बार पैकेट उठाते हैं, फिर दोबारा नहीं पूछते — और रिटेलर अगला ऑर्डर रोक देता है।"},
-            {"voiceover_hi": "यमी मिथिला का रोस्टेड मखाना क्लीन लेबल और होममेड स्वाद की वजह से परिवारों में तेज़ी से रिपीट ऑर्डर लाता है। कम एमओक्यू से रोटेशन खुद टेस्ट करें।"},
+            {"voiceover_hi": "यमी मिथिला का रोस्टेड मखाना क्लीन लेबल और बेहतरीन क्रंची स्वाद की वजह से परिवारों में तेज़ी से रिपीट ऑर्डर लाता है। कम एमओक्यू से रोटेशन खुद टेस्ट करें।"},
             {"voiceover_hi": "पूरे भारत में बल्क सप्लाई उपलब्ध। डिस्ट्रीब्यूटर बनने के लिए अभी जुड़ें: सात सात तीन नौ नौ दो एक एक दो दो या ritik@yummymithila.com!"},
         ],
         "caption_body": (
@@ -260,7 +260,7 @@ SCRIPTS = [
         ],
         "pitch_title": "रोस्टेड मखाना",
         "pitch_benefits": [
-            ("ताज़ा छोटा बैच", "हर बार एक जैसा क्रंची होममेड स्वाद"),
+            ("ताज़ा छोटा बैच", "हर बार एक जैसा क्रंची और ताज़ा स्वाद"),
             ("सीधी फास्ट सप्लाई", "दरभंगा, बिहार से पैन-इंडिया डिस्पैच"),
             ("कम MOQ • मार्जिन", "लॉन्ग-टर्म पार्टनर सपोर्ट"),
         ],
@@ -297,7 +297,7 @@ SCRIPTS = [
         "pitch_title": "Roasted Makhana",
         "pitch_benefits": [
             ("Olive-Oil Roasted", "Zero Palm Oil • Zero Preservatives"),
-            ("100% Homemade Craft", "Authentic taste families buy again"),
+            ("Small-Batch Crafted", "Authentic taste families buy again"),
             ("Low MOQ & Margins", "Pan-India bulk supply ready"),
         ],
         "cta_title": ["Distribute", "In Your City"],
@@ -310,12 +310,12 @@ SCRIPTS = [
         "scenes": [
             {"voiceover_hi": "आजकल कस्टमर पैकेट खरीदने से पहले पीछे ऑयल चेक करते हैं — और पाम ऑयल वाले स्नैक्स वापस रख देते हैं।"},
             {"voiceover_hi": "अगर आपके पोर्टफोलियो में सिर्फ भारी तले हुए स्नैक्स हैं, तो आप सबसे तेज़ बढ़ने वाला हेल्दी सेगमेंट मिस कर रहे हैं।"},
-            {"voiceover_hi": "अपने रूट में जोड़िए यमी मिथिला रोस्टेड मखाना — सौ प्रतिशत होममेड, ऑलिव ऑयल रोस्टेड और ज़ीरो प्रिजर्वेटिव्स के साथ।"},
+            {"voiceover_hi": "अपने रूट में जोड़िए यमी मिथिला रोस्टेड मखाना — छोटे बैच का ऑलिव ऑयल रोस्टेड और ज़ीरो प्रिजर्वेटिव्स के साथ।"},
             {"voiceover_hi": "कम एमओक्यू से शुरुआत करें और रिपीट डिमांड के साथ तेज़ी से बढ़ें। आज ही जुड़ें: सात सात तीन नौ नौ दो एक एक दो दो या ritik@yummymithila.com।"},
         ],
         "caption_body": (
             "Looking for FMCG distributors who want to capture India's fast-growing clean-label healthy snacking aisle.\n\n"
-            "Yummy Mithila Roasted Makhana is 100% homemade, olive-oil roasted, and zero preservatives — "
+            "Yummy Mithila Roasted Makhana is small-batch, olive-oil roasted, and zero preservatives — "
             "low MOQ to start lean, attractive distributor margins, and pan-India bulk supply."
         ),
     },
@@ -536,7 +536,7 @@ def _draw_brand_bar(canvas: Image.Image, kicker: str, pal: dict, is_hi: bool, gl
     f_brand = _load_font("Quicksand-Bold.ttf", 30)
     f_kicker = _load_font("NotoSansDevanagari-Bold.ttf" if is_hi else "Nunito-Bold.ttf", 22)
     tx = SAFE_LEFT
-    y = 268
+    y = 285
     if logo_sm:
         draw.ellipse([SAFE_LEFT - 6, y - 6, SAFE_LEFT + 74, y + 74], fill=(255, 255, 255, 245))
         canvas.alpha_composite(logo_sm, (SAFE_LEFT + (68 - logo_sm.width) // 2, y + (68 - logo_sm.height) // 2))
@@ -675,7 +675,7 @@ def _render_video(
             lg = lg.crop(bb)
         logo_sm = ImageOps.contain(lg, (58, 58), Image.LANCZOS)
 
-    jw, jh = 460, 610
+    jw, jh = 420, 560
     jar_fit = _fit_full_jar(jar_path, jw, jh, pad_y_top=0.05, pad_y_bot=0.97)
     jmask = Image.new("L", (jw, jh), 0)
     ImageDraw.Draw(jmask).rounded_rectangle([0, 0, jw - 1, jh - 1], radius=56, fill=255)
@@ -811,7 +811,7 @@ def _render_video(
 
                 jp = _prog(lt, 0.05, 0.42)
                 jx = (W - jw) // 2
-                jy = 368 + int(22 * (1 - jp))
+                jy = 382 + int(20 * (1 - jp))
                 sh = Image.new("RGBA", (W, H), (0, 0, 0, 0))
                 sh.paste(Image.new("RGBA", (jw, jh), pal["accent"] + (255,)), (jx + 16, jy + 16), jmask)
                 canvas = Image.alpha_composite(canvas, sh)
@@ -820,21 +820,21 @@ def _render_video(
 
                 pt = script["pitch_title"]
                 psz = _fit_mixed_size(pt, h_font_name, "Nunito-Bold.ttf", SAFE_W, 74, 46)
-                _draw_mixed_centered(d, 1004, pt, h_font_name, "Nunito-Bold.ttf", psz, pal["ink"], shadow=True)
+                _draw_mixed_centered(d, 962, pt, h_font_name, "Nunito-Bold.ttf", psz, pal["ink"], shadow=True)
 
-                by = 1106
+                by = 1054
                 for idx_b, (bt, bs) in enumerate(script["pitch_benefits"]):
                     bp = _prog(lt, 0.28 + idx_b * 0.28, 0.30)
                     if bp > 0.04:
                         oy = int(20 * (1 - bp))
-                        d.rounded_rectangle([SAFE_LEFT, by + oy, SAFE_RIGHT, by + oy + 122], radius=24, fill=pal["card"])
+                        d.rounded_rectangle([SAFE_LEFT, by + oy, SAFE_RIGHT, by + oy + 114], radius=24, fill=pal["card"])
                         d.ellipse([SAFE_LEFT + 26, by + oy + 36, SAFE_LEFT + 76, by + oy + 86], fill=pal["accent"])
                         _draw_vector_check(d, SAFE_LEFT + 51, by + oy + 61, 12, pal["accent_fg"], width=5)
                         tsz = _fit_mixed_size(bt, b_font_name, "Nunito-Bold.ttf", SAFE_W - 120, 34, 24)
                         ssz = _fit_mixed_size(bs, b_font_name, "Nunito-Bold.ttf", SAFE_W - 120, 25, 20)
                         _draw_mixed(d, (SAFE_LEFT + 98, by + oy + 20), bt, b_font_name, "Nunito-Bold.ttf", tsz, pal["ink"])
                         _draw_mixed(d, (SAFE_LEFT + 98, by + oy + 68), bs, b_font_name, "Nunito-Bold.ttf", ssz, pal["muted"], dot_fill=pal["accent"])
-                    by += 140
+                    by += 130
                 return canvas.convert("RGB")
 
             # ── SCENE 4: Proof + Highlighted Contact CTA over Partnership B-roll ──
