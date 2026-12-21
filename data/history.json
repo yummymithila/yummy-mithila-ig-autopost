@@ -76,6 +76,17 @@
       "theme": "Espresso Bronze & Mint",
       "headline": "Natural Calcium Source Beyond Milk",
       "ig_media_id": "18107554610429968"
+    },
+    {
+      "date": "2026-12-21",
+      "day_number": 9,
+      "image": "ym_pack_15.jpg",
+      "model_image": "ym_pack_01.png",
+      "music": "lofi_and_chill/16 Lo-Fi 02.mp3",
+      "music_genre": "lofi_and_chill",
+      "theme": "Midnight Forest & Gold",
+      "headline": "Late-Night Craving Gut Health Fact",
+      "ig_media_id": "18078188276790546"
     }
   ],
   "stories": [
@@ -224,6 +235,8 @@
     "unsplash-img:lW_QTDpNR3w",
     "unsplash-img:Tp1yIvG7aBw",
     "unsplash-img:eXw6CPGWwcg",
-    "unsplash-img:DPBWHb2X81w"
+    "unsplash-img:DPBWHb2X81w",
+    "unsplash-img:hFc5UY2pxag",
+    "unsplash-img:UbTUTDRqj-o"
   ]
 }
