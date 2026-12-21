@@ -376,18 +376,46 @@ def generate_scene_voiceovers(
                     paced_clips.append(paced)
                 scene_clips = paced_clips
 
-    # Tier 3: Studio-mastered neural fallback (guaranteed zero missed posts even if all Gemini models 429)
+    # Tier 3: Studio-mastered neural fallback (retries + alternate Hindi voice so voiceover NEVER silently drops)
     if not scene_clips:
-        is_male = "madhur" in voice.lower() or (gemini_voice or "").lower() in ("puck", "orus")
-        rate = "+0%"
-        pitch = "+0Hz"
-        scene_clips = []
-        for idx, spoken in enumerate(spoken_lines):
-            raw_mp3 = os.path.join(work_dir, f"vo_fb_{idx:02d}.mp3")
-            mastered_wav = os.path.join(work_dir, f"vo_fb_{idx:02d}_master.wav")
-            asyncio.run(_run_edge_tts(spoken, raw_mp3, voice=voice, rate=rate, pitch=pitch))
-            _studio_master_vocal(raw_mp3, mastered_wav, is_male=is_male, speed_factor=speed_factor)
-            scene_clips.append(mastered_wav)
+        alt_voice = "hi-IN-SwaraNeural" if "madhur" in voice.lower() else "hi-IN-MadhurNeural"
+        voice_candidates = [voice, alt_voice]
+        last_err = None
+        for v_try in voice_candidates:
+            is_male = "madhur" in v_try.lower()
+            rate = "+0%"
+            pitch = "+0Hz"
+            try:
+                tmp_clips = []
+                for idx, spoken in enumerate(spoken_lines):
+                    raw_mp3 = os.path.join(work_dir, f"vo_fb_{idx:02d}.mp3")
+                    mastered_wav = os.path.join(work_dir, f"vo_fb_{idx:02d}_master.wav")
+                    ok_seg = False
+                    seg_err = None
+                    for attempt in range(3):
+                        try:
+                            asyncio.run(_run_edge_tts(spoken, raw_mp3, voice=v_try, rate=rate, pitch=pitch))
+                            if os.path.exists(raw_mp3) and os.path.getsize(raw_mp3) > 2000:
+                                ok_seg = True
+                                break
+                            seg_err = f"empty audio ({os.path.getsize(raw_mp3) if os.path.exists(raw_mp3) else 0} bytes)"
+                        except Exception as ee:
+                            seg_err = str(ee)
+                            print(f"[voiceover] edge-tts ({v_try}) line {idx} attempt {attempt + 1}/3 failed: {ee}")
+                        if attempt < 2:
+                            time.sleep(2 * (attempt + 1))
+                    if not ok_seg:
+                        raise RuntimeError(f"edge-tts ({v_try}) failed on line {idx}: {seg_err}")
+                    _studio_master_vocal(raw_mp3, mastered_wav, is_male=is_male, speed_factor=speed_factor)
+                    tmp_clips.append(mastered_wav)
+                scene_clips = tmp_clips
+                provider_used = f"studio-neural:{v_try}"
+                break
+            except Exception as ve:
+                last_err = ve
+                print(f"[voiceover] edge-tts voice {v_try} failed ({ve}); trying next voice...")
+        if not scene_clips:
+            raise RuntimeError(f"All TTS providers failed (Gemini + edge-tts). Last error: {last_err}")
 
     scene_meta = []
     all_words = []
