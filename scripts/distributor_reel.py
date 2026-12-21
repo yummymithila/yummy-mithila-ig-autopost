@@ -37,7 +37,7 @@ from voiceover import DEFAULT_VOICE, generate_scene_voiceovers
 
 W, H = 1080, 1920
 SAFE_LEFT = 68
-SAFE_RIGHT = 910
+SAFE_RIGHT = 895
 SAFE_W = SAFE_RIGHT - SAFE_LEFT
 
 ROOT = os.path.dirname(SCRIPT_DIR)
@@ -366,6 +366,114 @@ def _fit_font(name: str, text: str, max_w: int, start_size: int, min_size: int =
     return _load_font(name, min_size)
 
 
+def _split_runs(text: str) -> list[tuple[str, str]]:
+    """Split text into ('hi', ...), ('lat', ...), or ('dot', '') runs so no missing-glyph tofu box ever renders."""
+    runs: list[tuple[str, str]] = []
+    cur_kind: str | None = None
+    cur_buf: list[str] = []
+
+    def flush():
+        nonlocal cur_kind, cur_buf
+        if cur_kind and cur_buf:
+            runs.append((cur_kind, "".join(cur_buf)))
+        cur_kind = None
+        cur_buf = []
+
+    for ch in text:
+        if ch in ("•", "·"):
+            flush()
+            runs.append(("dot", ch))
+            continue
+        code = ord(ch)
+        if 0x0900 <= code <= 0x097F or ch in ("\u200c", "\u200d"):
+            kind = "hi"
+        elif ch == " ":
+            kind = cur_kind or "lat"
+        else:
+            kind = "lat"
+        if kind != cur_kind:
+            flush()
+            cur_kind = kind
+        cur_buf.append(ch)
+    flush()
+    return runs
+
+
+def _measure_mixed(draw: ImageDraw.ImageDraw, text: str, hi_font_name: str, lat_font_name: str, size: int) -> int:
+    f_hi = _load_font(hi_font_name, size)
+    f_lat = _load_font(lat_font_name, max(12, int(round(size * 0.94))))
+    total = 0
+    for kind, seg in _split_runs(text):
+        if kind == "dot":
+            total += max(14, int(size * 0.42))
+        else:
+            font = f_hi if kind == "hi" else f_lat
+            bb = draw.textbbox((0, 0), seg, font=font)
+            total += bb[2] - bb[0]
+    return total
+
+
+def _fit_mixed_size(text: str, hi_font_name: str, lat_font_name: str, max_w: int, start_size: int, min_size: int = 22) -> int:
+    dummy = ImageDraw.Draw(Image.new("RGB", (10, 10)))
+    for sz in range(start_size, min_size - 1, -3):
+        if _measure_mixed(dummy, text, hi_font_name, lat_font_name, sz) <= max_w:
+            return sz
+    return min_size
+
+
+def _draw_mixed(
+    draw: ImageDraw.ImageDraw,
+    xy: tuple[int, int],
+    text: str,
+    hi_font_name: str,
+    lat_font_name: str,
+    size: int,
+    fill: tuple,
+    dot_fill: tuple | None = None,
+    shadow: bool = False,
+) -> int:
+    """Render mixed Hindi + English/digits + vector bullet dots with zero tofu rectangles."""
+    x, y = xy
+    f_hi = _load_font(hi_font_name, size)
+    f_lat = _load_font(lat_font_name, max(12, int(round(size * 0.94))))
+    lat_y_off = int(round(size * 0.08))
+    dot_y_off = int(round(size * 0.50))
+    dot_r = max(3, int(round(size * 0.095)))
+    dfill = dot_fill if dot_fill is not None else fill
+
+    for kind, seg in _split_runs(text):
+        if kind == "dot":
+            w_slot = max(14, int(size * 0.42))
+            cx = x + w_slot // 2
+            cy = y + dot_y_off
+            draw.ellipse([cx - dot_r, cy - dot_r, cx + dot_r, cy + dot_r], fill=dfill)
+            x += w_slot
+        else:
+            font = f_hi if kind == "hi" else f_lat
+            yy = y if kind == "hi" else y + lat_y_off
+            if shadow:
+                draw.text((x + 2, yy + 3), seg, font=font, fill=(0, 0, 0, 165))
+            draw.text((x, yy), seg, font=font, fill=fill)
+            bb = draw.textbbox((0, 0), seg, font=font)
+            x += bb[2] - bb[0]
+    return x
+
+
+def _draw_mixed_centered(
+    draw: ImageDraw.ImageDraw,
+    y: int,
+    text: str,
+    hi_font_name: str,
+    lat_font_name: str,
+    size: int,
+    fill: tuple,
+    dot_fill: tuple | None = None,
+    shadow: bool = False,
+) -> None:
+    tw = _measure_mixed(draw, text, hi_font_name, lat_font_name, size)
+    _draw_mixed(draw, ((W - tw) // 2, y), text, hi_font_name, lat_font_name, size, fill, dot_fill=dot_fill, shadow=shadow)
+
+
 def _crop_cover(img: Image.Image, tw: int, th: int, zoom: float = 1.0, y_bias: float = 0.42) -> Image.Image:
     iw, ih = img.size
     tr = tw / th
@@ -428,7 +536,7 @@ def _draw_brand_bar(canvas: Image.Image, kicker: str, pal: dict, is_hi: bool, gl
     f_brand = _load_font("Quicksand-Bold.ttf", 30)
     f_kicker = _load_font("NotoSansDevanagari-Bold.ttf" if is_hi else "Nunito-Bold.ttf", 22)
     tx = SAFE_LEFT
-    y = 144
+    y = 268
     if logo_sm:
         draw.ellipse([SAFE_LEFT - 6, y - 6, SAFE_LEFT + 74, y + 74], fill=(255, 255, 255, 245))
         canvas.alpha_composite(logo_sm, (SAFE_LEFT + (68 - logo_sm.width) // 2, y + (68 - logo_sm.height) // 2))
@@ -437,10 +545,11 @@ def _draw_brand_bar(canvas: Image.Image, kicker: str, pal: dict, is_hi: bool, gl
 
     draw.text((tx, y + 16), "Yummy Mithila", font=f_brand, fill=pal["ink"])
 
-    kb = draw.textbbox((0, 0), kicker, font=f_kicker)
-    pw = kb[2] + 40
+    k_hi = "NotoSansDevanagari-Bold.ttf" if is_hi else "Nunito-Bold.ttf"
+    kw = _measure_mixed(draw, kicker, k_hi, "Nunito-Bold.ttf", 22)
+    pw = kw + 40
     draw.rounded_rectangle([SAFE_RIGHT - pw, y + 8, SAFE_RIGHT, y + 62], radius=27, fill=pal["accent"])
-    draw.text((SAFE_RIGHT - pw + 20, y + (20 if is_hi else 21)), kicker, font=f_kicker, fill=pal["accent_fg"])
+    _draw_mixed(draw, (SAFE_RIGHT - pw + 20, y + (19 if is_hi else 20)), kicker, k_hi, "Nunito-Bold.ttf", 22, pal["accent_fg"])
 
 
 def _fetch_all_scene_media(script: dict, work_dir: str, used_urls: set[str]) -> tuple[dict, list[str]]:
@@ -502,17 +611,16 @@ def _render_cover(script: dict, jar_path: str, pal: dict, logo_sm: Image.Image |
     bg.paste(jar_fit, (jx, jy), jmask)
 
     draw = ImageDraw.Draw(bg)
+    h_fn = "NotoSansDevanagari-Bold.ttf" if is_hi else "FredokaOne-Regular.ttf"
+    b_fn = "NotoSansDevanagari-Bold.ttf" if is_hi else "Nunito-Bold.ttf"
     hl_text = " ".join(script["hook_title"][:2])
-    f_hl = _fit_font("NotoSansDevanagari-Bold.ttf" if is_hi else "FredokaOne-Regular.ttf", hl_text, 920, 74, 46)
-    hb = draw.textbbox((0, 0), hl_text, font=f_hl)
-    draw.text(((W - hb[2]) // 2 + 2, 1088), hl_text, font=f_hl, fill=(0, 0, 0, 170))
-    draw.text(((W - hb[2]) // 2, 1085), hl_text, font=f_hl, fill=pal["ink"])
+    hl_sz = _fit_mixed_size(hl_text, h_fn, "Nunito-Bold.ttf", 900, 74, 44)
+    _draw_mixed_centered(draw, 1085, hl_text, h_fn, "Nunito-Bold.ttf", hl_sz, pal["ink"], shadow=True)
 
-    f_sub = _load_font("NotoSansDevanagari-Bold.ttf" if is_hi else "Nunito-Bold.ttf", 36)
     sub_t = script["pitch_title"] + "  •  " + ("कम MOQ" if is_hi else "Low MOQ")
-    sb = draw.textbbox((0, 0), sub_t, font=f_sub)
-    draw.rounded_rectangle([(W - sb[2]) // 2 - 28, 1185, (W + sb[2]) // 2 + 28, 1255], radius=24, fill=pal["accent"])
-    draw.text(((W - sb[2]) // 2, 1198 if is_hi else 1200), sub_t, font=f_sub, fill=pal["accent_fg"])
+    sub_w = _measure_mixed(draw, sub_t, b_fn, "Nunito-Bold.ttf", 36)
+    draw.rounded_rectangle([(W - sub_w) // 2 - 28, 1185, (W + sub_w) // 2 + 28, 1255], radius=24, fill=pal["accent"])
+    _draw_mixed_centered(draw, 1198 if is_hi else 1200, sub_t, b_fn, "Nunito-Bold.ttf", 36, pal["accent_fg"], dot_fill=pal["accent_fg"])
 
     if logo_sm:
         lx = (W - 260) // 2
@@ -572,11 +680,11 @@ def _render_video(
     jmask = Image.new("L", (jw, jh), 0)
     ImageDraw.Draw(jmask).rounded_rectangle([0, 0, jw - 1, jh - 1], radius=56, fill=255)
 
-    # Scrims for razor-sharp readability over any photo/video B-roll
-    scrim_hook = _make_vertical_scrim(W, H, pal["scrim"], [(0.0, 155), (0.28, 70), (0.50, 140), (0.72, 232), (1.0, 248)])
-    scrim_prob = _make_vertical_scrim(W, H, pal["scrim"], [(0.0, 170), (0.26, 125), (0.54, 210), (0.78, 242), (1.0, 250)])
-    scrim_sol = _make_vertical_scrim(W, H, pal["scrim"], [(0.0, 165), (0.35, 165), (0.65, 225), (1.0, 248)])
-    scrim_cta = _make_vertical_scrim(W, H, pal["scrim"], [(0.0, 165), (0.30, 130), (0.58, 215), (1.0, 248)])
+    # Balanced scrims: let royalty-free video B-roll stay vivid while keeping text razor-sharp
+    scrim_hook = _make_vertical_scrim(W, H, pal["scrim"], [(0.0, 90), (0.24, 55), (0.44, 125), (0.66, 200), (1.0, 235)])
+    scrim_prob = _make_vertical_scrim(W, H, pal["scrim"], [(0.0, 110), (0.26, 85), (0.52, 165), (0.78, 220), (1.0, 240)])
+    scrim_sol = _make_vertical_scrim(W, H, pal["scrim"], [(0.0, 115), (0.35, 125), (0.65, 195), (1.0, 238)])
+    scrim_cta = _make_vertical_scrim(W, H, pal["scrim"], [(0.0, 110), (0.28, 95), (0.56, 185), (1.0, 238)])
 
     _render_cover(script, jar_path, pal, logo_sm, OUT_COVER)
 
@@ -641,10 +749,9 @@ def _render_video(
                 for i, line in enumerate(script["hook_title"]):
                     lp = _prog(lt, i * 0.14, 0.32)
                     oy = int(20 * (1 - lp))
-                    f_line = _fit_font(h_font_name, line, SAFE_W, 96, 56)
+                    sz = _fit_mixed_size(line, h_font_name, "Nunito-Bold.ttf", SAFE_W, 96, 54)
                     col = pal["accent"] if i == 1 else pal["ink"]
-                    d.text((SAFE_LEFT + 2, y + oy + 3), line, font=f_line, fill=(0, 0, 0, 165))
-                    d.text((SAFE_LEFT, y + oy), line, font=f_line, fill=col)
+                    _draw_mixed(d, (SAFE_LEFT, y + oy), line, h_font_name, "Nunito-Bold.ttf", sz, col, shadow=True)
                     y += 126
 
                 bar_p = _prog(lt, 0.32, 0.30)
@@ -654,10 +761,11 @@ def _render_video(
                 if sub_p > 0.04:
                     sy = y + 66 + int(14 * (1 - sub_p))
                     tag_txt = "रोस्टेड मखाना" if is_hi else "Roasted Makhana"
-                    tb = d.textbbox((0, 0), tag_txt, font=f_sub)
-                    d.rounded_rectangle([SAFE_LEFT, sy, SAFE_LEFT + tb[2] + 44, sy + 64], radius=32, fill=pal["card"])
-                    d.text((SAFE_LEFT + 22, sy + (11 if is_hi else 13)), tag_txt, font=f_sub, fill=pal["accent"])
-                    d.text((SAFE_LEFT, sy + 86), script["hook_sub"], font=f_card_t, fill=pal["ink"])
+                    tw = _measure_mixed(d, tag_txt, b_font_name, "Nunito-Bold.ttf", 36)
+                    d.rounded_rectangle([SAFE_LEFT, sy, SAFE_LEFT + tw + 44, sy + 64], radius=32, fill=pal["card"])
+                    _draw_mixed(d, (SAFE_LEFT + 22, sy + (11 if is_hi else 13)), tag_txt, b_font_name, "Nunito-Bold.ttf", 36, pal["accent"])
+                    hsz = _fit_mixed_size(script["hook_sub"], b_font_name, "Nunito-Bold.ttf", SAFE_W, 34, 24)
+                    _draw_mixed(d, (SAFE_LEFT, sy + 88), script["hook_sub"], b_font_name, "Nunito-Bold.ttf", hsz, pal["ink"], dot_fill=pal["accent"], shadow=True)
                 return canvas.convert("RGB")
 
             # ── SCENE 2: Distributor Problem (B-roll + crisp red-cross pain-point cards) ──
@@ -671,9 +779,8 @@ def _render_video(
                 for i, line in enumerate(script["prob_title"]):
                     lp = _prog(lt, i * 0.12, 0.28)
                     oy = int(20 * (1 - lp))
-                    f_line = _fit_font(h_font_name, line, SAFE_W, 84, 52)
-                    d.text((SAFE_LEFT + 2, y + oy + 3), line, font=f_line, fill=(0, 0, 0, 160))
-                    d.text((SAFE_LEFT, y + oy), line, font=f_line, fill=pal["accent"] if i == 2 else pal["ink"])
+                    sz = _fit_mixed_size(line, h_font_name, "Nunito-Bold.ttf", SAFE_W, 84, 50)
+                    _draw_mixed(d, (SAFE_LEFT, y + oy), line, h_font_name, "Nunito-Bold.ttf", sz, pal["accent"] if i == 2 else pal["ink"], shadow=True)
                     y += 110
 
                 cy = y + 58
@@ -689,10 +796,10 @@ def _render_video(
                             width=3,
                         )
                         _draw_vector_cross(d, SAFE_LEFT + 46, cy + oy + 74, 14, pal["bad"], width=6)
-                        ft = _fit_font(b_font_name, ct, SAFE_W - 110, 36, 26)
-                        fs = _fit_font(b_font_name, cs, SAFE_W - 110, 26, 20)
-                        d.text((SAFE_LEFT + 88, cy + oy + 26), ct, font=ft, fill=pal["ink"])
-                        d.text((SAFE_LEFT + 88, cy + oy + 80), cs, font=fs, fill=pal["muted"])
+                        tsz = _fit_mixed_size(ct, b_font_name, "Nunito-Bold.ttf", SAFE_W - 110, 36, 26)
+                        ssz = _fit_mixed_size(cs, b_font_name, "Nunito-Bold.ttf", SAFE_W - 110, 26, 20)
+                        _draw_mixed(d, (SAFE_LEFT + 88, cy + oy + 26), ct, b_font_name, "Nunito-Bold.ttf", tsz, pal["ink"])
+                        _draw_mixed(d, (SAFE_LEFT + 88, cy + oy + 80), cs, b_font_name, "Nunito-Bold.ttf", ssz, pal["muted"], dot_fill=pal["accent"])
                     cy += 174
                 return canvas.convert("RGB")
 
@@ -704,7 +811,7 @@ def _render_video(
 
                 jp = _prog(lt, 0.05, 0.42)
                 jx = (W - jw) // 2
-                jy = 270 + int(22 * (1 - jp))
+                jy = 368 + int(22 * (1 - jp))
                 sh = Image.new("RGBA", (W, H), (0, 0, 0, 0))
                 sh.paste(Image.new("RGBA", (jw, jh), pal["accent"] + (255,)), (jx + 16, jy + 16), jmask)
                 canvas = Image.alpha_composite(canvas, sh)
@@ -712,23 +819,22 @@ def _render_video(
                 d = ImageDraw.Draw(canvas)
 
                 pt = script["pitch_title"]
-                fp = _fit_font(h_font_name, pt, SAFE_W, 74, 48)
-                pb = d.textbbox((0, 0), pt, font=fp)
-                d.text(((W - pb[2]) // 2, 922), pt, font=fp, fill=pal["ink"])
+                psz = _fit_mixed_size(pt, h_font_name, "Nunito-Bold.ttf", SAFE_W, 74, 46)
+                _draw_mixed_centered(d, 1004, pt, h_font_name, "Nunito-Bold.ttf", psz, pal["ink"], shadow=True)
 
-                by = 1034
+                by = 1106
                 for idx_b, (bt, bs) in enumerate(script["pitch_benefits"]):
                     bp = _prog(lt, 0.28 + idx_b * 0.28, 0.30)
                     if bp > 0.04:
                         oy = int(20 * (1 - bp))
-                        d.rounded_rectangle([SAFE_LEFT, by + oy, SAFE_RIGHT, by + oy + 126], radius=24, fill=pal["card"])
-                        d.ellipse([SAFE_LEFT + 26, by + oy + 38, SAFE_LEFT + 76, by + oy + 88], fill=pal["accent"])
-                        _draw_vector_check(d, SAFE_LEFT + 51, by + oy + 63, 12, pal["accent_fg"], width=5)
-                        ft = _fit_font(b_font_name, bt, SAFE_W - 120, 34, 24)
-                        fs = _fit_font(b_font_name, bs, SAFE_W - 120, 25, 20)
-                        d.text((SAFE_LEFT + 98, by + oy + 22), bt, font=ft, fill=pal["ink"])
-                        d.text((SAFE_LEFT + 98, by + oy + 70), bs, font=fs, fill=pal["muted"])
-                    by += 146
+                        d.rounded_rectangle([SAFE_LEFT, by + oy, SAFE_RIGHT, by + oy + 122], radius=24, fill=pal["card"])
+                        d.ellipse([SAFE_LEFT + 26, by + oy + 36, SAFE_LEFT + 76, by + oy + 86], fill=pal["accent"])
+                        _draw_vector_check(d, SAFE_LEFT + 51, by + oy + 61, 12, pal["accent_fg"], width=5)
+                        tsz = _fit_mixed_size(bt, b_font_name, "Nunito-Bold.ttf", SAFE_W - 120, 34, 24)
+                        ssz = _fit_mixed_size(bs, b_font_name, "Nunito-Bold.ttf", SAFE_W - 120, 25, 20)
+                        _draw_mixed(d, (SAFE_LEFT + 98, by + oy + 20), bt, b_font_name, "Nunito-Bold.ttf", tsz, pal["ink"])
+                        _draw_mixed(d, (SAFE_LEFT + 98, by + oy + 68), bs, b_font_name, "Nunito-Bold.ttf", ssz, pal["muted"], dot_fill=pal["accent"])
+                    by += 140
                 return canvas.convert("RGB")
 
             # ── SCENE 4: Proof + Highlighted Contact CTA over Partnership B-roll ──
@@ -737,13 +843,12 @@ def _render_video(
             _draw_brand_bar(canvas, script["kicker"], pal, is_hi, g_prog, logo_sm)
             d = ImageDraw.Draw(canvas)
 
-            y = 385
+            y = 435
             for i, line in enumerate(script["cta_title"]):
                 lp = _prog(lt, i * 0.14, 0.30)
                 oy = int(20 * (1 - lp))
-                fl = _fit_font(h_font_name, line, SAFE_W, 84, 52)
-                d.text((SAFE_LEFT + 2, y + oy + 3), line, font=fl, fill=(0, 0, 0, 165))
-                d.text((SAFE_LEFT, y + oy), line, font=fl, fill=pal["accent"] if i == 1 else pal["ink"])
+                csz = _fit_mixed_size(line, h_font_name, "Nunito-Bold.ttf", SAFE_W, 84, 50)
+                _draw_mixed(d, (SAFE_LEFT, y + oy), line, h_font_name, "Nunito-Bold.ttf", csz, pal["accent"] if i == 1 else pal["ink"], shadow=True)
                 y += 110
 
             d.text((SAFE_LEFT, y + 26), "FSSAI  ·  GST  ·  Flipkart  ·  Amazon", font=f_badge, fill=pal["muted"])
@@ -753,18 +858,18 @@ def _render_video(
             wp = _prog(lt, 0.25, 0.32)
             oy_w = int(22 * (1 - wp))
             d.rounded_rectangle([SAFE_LEFT, cy + oy_w, SAFE_RIGHT, cy + oy_w + 172], radius=34, fill=pal["wa_bg"])
-            d.text((SAFE_LEFT + 44, cy + oy_w + 28), "व्हाट्सऐप / कॉल" if is_hi else "WHATSAPP / CALL", font=f_lbl, fill=pal["wa_fg"])
+            _draw_mixed(d, (SAFE_LEFT + 44, cy + oy_w + 26), "व्हाट्सऐप / कॉल" if is_hi else "WHATSAPP / CALL", b_font_name, "Nunito-Bold.ttf", 22, pal["wa_fg"])
             d.text((SAFE_LEFT + 44, cy + oy_w + 72), WHATSAPP_DISPLAY, font=f_phone, fill=pal["wa_fg"])
 
             cy += 204
             ep = _prog(lt, 0.42, 0.32)
             oy_e = int(22 * (1 - ep))
             d.rounded_rectangle([SAFE_LEFT, cy + oy_e, SAFE_RIGHT, cy + oy_e + 162], radius=34, fill=pal["em_bg"])
-            d.text((SAFE_LEFT + 44, cy + oy_e + 28), "ईमेल" if is_hi else "EMAIL", font=f_lbl, fill=pal["accent"])
+            _draw_mixed(d, (SAFE_LEFT + 44, cy + oy_e + 26), "ईमेल" if is_hi else "EMAIL", b_font_name, "Nunito-Bold.ttf", 22, pal["accent"])
             d.text((SAFE_LEFT + 44, cy + oy_e + 76), EMAIL_DISPLAY, font=f_email, fill=pal["em_fg"])
 
-            d.text((SAFE_LEFT, cy + 206), "www.yummymithila.com", font=f_card_t, fill=pal["ink"])
-            d.text((SAFE_LEFT, cy + 262), "Darbhanga, Bihar  ·  Pan-India Supply", font=f_lbl, fill=pal["muted"])
+            _draw_mixed(d, (SAFE_LEFT, cy + 206), "www.yummymithila.com", "Quicksand-Bold.ttf", "Quicksand-Bold.ttf", 34, pal["ink"], shadow=True)
+            _draw_mixed(d, (SAFE_LEFT, cy + 262), "Darbhanga, Bihar  ·  Pan-India Supply", "Nunito-Bold.ttf", "Nunito-Bold.ttf", 23, pal["muted"], dot_fill=pal["accent"], shadow=True)
             return canvas.convert("RGB")
 
         for idx in range(total_frames):
