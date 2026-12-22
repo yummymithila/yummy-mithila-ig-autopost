@@ -1,17 +1,17 @@
 {
-  "date": "2026-12-21",
+  "date": "2026-12-22",
   "mode": "story",
-  "image": "ym_pack_12.jpg",
-  "music": "lofi_and_chill/17 Lo-Fi 04.mp3",
-  "music_genre": "lofi_and_chill",
-  "theme": "Cinema Gold",
-  "headline": "Be Kind To Your Gut",
+  "image": "ym_pack_15.jpg",
+  "music": "happy_and_upbeat/10 Happy Times.mp3",
+  "music_genre": "happy_and_upbeat",
+  "theme": "Terracotta Split",
+  "headline": "Hydrate First, Snack Smart",
   "caption": "",
   "is_video": true,
   "media_rel_path": "published/latest_story.mp4",
   "stock_ids": [
-    "unsplash-img:43seK8CwOGM"
+    "unsplash-img:wXd6RQfAbAI"
   ],
-  "vo_provider": "gemini-2.5-flash-preview-tts:Puck (single-shot)",
+  "vo_provider": "studio-neural:hi-IN-MadhurNeural",
   "vo_error": null
 }
