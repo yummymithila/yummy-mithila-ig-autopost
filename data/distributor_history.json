@@ -29,6 +29,21 @@
         "unsplash-img:eqfCNKbA4Z4"
       ],
       "ig_media_id": "18121847464811659"
+    },
+    {
+      "date": "2026-12-22",
+      "script_id": "en_thin_margins",
+      "lang": "en",
+      "palette": "charcoal_gold",
+      "image": "ym_pack_02.jpg",
+      "vo_provider": "gemini-2.5-flash-preview-tts:Aoede (single-shot)",
+      "used_stock_ids": [
+        "unsplash-img:a85IYeAXgxU",
+        "coverr-vid:d1TlvfGhEe",
+        "unsplash-img:mP8HvwFA_dw",
+        "unsplash-img:EtyBBUByPSQ"
+      ],
+      "ig_media_id": "17922296664542690"
     }
   ],
   "used_stock_ids": [
@@ -39,6 +54,10 @@
     "unsplash-img:GK8x_XCcDZg",
     "unsplash-img:bXgiCqLqZaA",
     "coverr-vid:LqthgMLujB",
-    "unsplash-img:eqfCNKbA4Z4"
+    "unsplash-img:eqfCNKbA4Z4",
+    "unsplash-img:a85IYeAXgxU",
+    "coverr-vid:d1TlvfGhEe",
+    "unsplash-img:mP8HvwFA_dw",
+    "unsplash-img:EtyBBUByPSQ"
   ]
 }
