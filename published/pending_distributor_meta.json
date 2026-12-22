@@ -1,19 +1,19 @@
 {
-  "date": "2026-12-21",
-  "script_id": "hi_dead_stock",
-  "lang": "hi",
-  "palette": "terracotta_cream",
-  "image": "ym_pack_18.jpg",
-  "duration": 28.92,
+  "date": "2026-12-22",
+  "script_id": "en_thin_margins",
+  "lang": "en",
+  "palette": "charcoal_gold",
+  "image": "ym_pack_02.jpg",
+  "duration": 30.46,
   "vo_provider": "gemini-2.5-flash-preview-tts:Aoede (single-shot)",
   "vo_error": null,
   "used_stock_ids": [
-    "unsplash-img:GK8x_XCcDZg",
-    "unsplash-img:bXgiCqLqZaA",
-    "coverr-vid:LqthgMLujB",
-    "unsplash-img:eqfCNKbA4Z4"
+    "unsplash-img:a85IYeAXgxU",
+    "coverr-vid:d1TlvfGhEe",
+    "unsplash-img:mP8HvwFA_dw",
+    "unsplash-img:EtyBBUByPSQ"
   ],
-  "caption": "FMCG डिस्ट्रीब्यूटर्स की तलाश है जो डेड स्टॉक और धीमी बिक्री वाले स्नैक्स से आगे बढ़ना चाहते हैं।\n\nYummy Mithila का क्लीन लेबल रोस्टेड मखाना परिवारों के बीच तेज़ी से रिपीट ऑर्डर लाता है — कम MOQ, आकर्षक मार्जिन और दरभंगा से सीधी बल्क सप्लाई।\n\nडिस्ट्रीब्यूटर किट और बल्क प्राइसिंग के लिए संपर्क करें:\nव्हाट्सऐप / कॉल: +91 77399 21122\nईमेल: ritik@yummymithila.com | hello.yummymithila@gmail.com\nवेबसाइट: www.yummymithila.com\n\n#YummyMithila #RoastedMakhana #FMCGIndia #DistributorsWanted #HealthySnacking #MakeInIndia #Darbhanga #BiharBusiness #B2BIndia\n\nVideo B-roll: Coverr (coverr.co)",
+  "caption": "Looking for FMCG distributors tired of working hard on big-name snacks for razor-thin margins.\n\nSwitch shelf space to Yummy Mithila Roasted Makhana — small-batch, olive-oil roasted, zero preservatives, crafted in Darbhanga, Bihar. Built with low MOQ and attractive distributor margins for long-term partners.\n\nConnect with us for our distributor kit & bulk pricing:\nWhatsApp / Call: +91 77399 21122\nEmail: ritik@yummymithila.com | hello.yummymithila@gmail.com\nWebsite: www.yummymithila.com\n\n#YummyMithila #RoastedMakhana #FMCGIndia #DistributorsWanted #HealthySnacking #MakeInIndia #Darbhanga #B2BIndia #SuperStockist\n\nVideo B-roll: Coverr (coverr.co)",
   "media_rel_path": "published/latest_distributor_reel.mp4",
   "cover_rel_path": "published/latest_distributor_reel_cover.jpg"
 }
