@@ -230,6 +230,17 @@
       "theme": "Cinema Gold",
       "headline": "Be Kind To Your Gut",
       "ig_media_id": "17921982765265826"
+    },
+    {
+      "date": "2026-12-22",
+      "day_number": null,
+      "image": "ym_pack_15.jpg",
+      "model_image": null,
+      "music": "happy_and_upbeat/10 Happy Times.mp3",
+      "music_genre": "happy_and_upbeat",
+      "theme": "Terracotta Split",
+      "headline": "Hydrate First, Snack Smart",
+      "ig_media_id": "18103831142433275"
     }
   ],
   "used_stock_urls": [
@@ -249,6 +260,7 @@
     "unsplash-img:DPBWHb2X81w",
     "unsplash-img:hFc5UY2pxag",
     "unsplash-img:UbTUTDRqj-o",
-    "unsplash-img:43seK8CwOGM"
+    "unsplash-img:43seK8CwOGM",
+    "unsplash-img:wXd6RQfAbAI"
   ]
 }
