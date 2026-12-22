@@ -252,6 +252,17 @@
       "theme": "Terracotta Split",
       "headline": "Hydrate First, Snack Smart",
       "ig_media_id": "18103831142433275"
+    },
+    {
+      "date": "2026-12-22",
+      "day_number": null,
+      "image": "ym_pack_02.jpg",
+      "model_image": null,
+      "music": "indian_and_world/06 Percussions 04.mp3",
+      "music_genre": "indian_and_world",
+      "theme": "Royal Indigo Pop",
+      "headline": "One Clean Snack For All",
+      "ig_media_id": "18121694252105346"
     }
   ],
   "used_stock_urls": [
@@ -275,6 +286,7 @@
     "unsplash-img:wXd6RQfAbAI",
     "coverr-vid:4kiUg1OuPZ",
     "unsplash-img:ai8Kgj4lxW8",
-    "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/Roasted_Makhana_%28Foxnut%29.jpg/1920px-Roasted_Makhana_%28Foxnut%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/Roasted_Makhana_%28Foxnut%29.jpg/1920px-Roasted_Makhana_%28Foxnut%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "unsplash-img:R8WxYy7n1Eg"
   ]
 }
