@@ -1,17 +1,21 @@
 {
   "date": "2026-12-22",
-  "mode": "story",
-  "image": "ym_pack_15.jpg",
-  "music": "happy_and_upbeat/10 Happy Times.mp3",
-  "music_genre": "happy_and_upbeat",
-  "theme": "Terracotta Split",
-  "headline": "Hydrate First, Snack Smart",
-  "caption": "",
+  "mode": "post",
+  "day_number": 10,
+  "image": "ym_pack_02.jpg",
+  "model_image": "ym_pack_24.jpg",
+  "music": "indian_and_world/01 India.mp3",
+  "music_genre": "indian_and_world",
+  "theme": "Deep Terracotta & Cream",
+  "headline": "Beat 4 PM Office Slump Naturally",
+  "caption": "Stop blaming work for 4 PM sleepiness! Refined-flour biscuits spike blood sugar and trigger the crash. Switch to low-glycemic roasted makhana for clean focus till 7 PM.\n\nSearch 'Yummy Mithila' on Flipkart and tag your office desk buddy!\n\nComment MAKHANA (or your favourite flavour) and we'll DM you all 4 direct Flipkart links!\n\n#YummyMithila #MakhanaBenefits #HealthySnacking #RoastedMakhana #FoxNuts #GuiltFreeSnacking #MithilaTaste #IndianSuperfood #HealthySnacksIndia #BuyOnFlipkart\n\nVideos by Coverr (coverr.co)",
   "is_video": true,
-  "media_rel_path": "published/latest_story.mp4",
+  "media_rel_path": "published/latest_post.mp4",
+  "cover_rel_path": "published/latest_post.jpg",
   "stock_ids": [
-    "unsplash-img:wXd6RQfAbAI"
+    "coverr-vid:4kiUg1OuPZ",
+    "unsplash-img:ai8Kgj4lxW8",
+    "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/Roasted_Makhana_%28Foxnut%29.jpg/1920px-Roasted_Makhana_%28Foxnut%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
   ],
-  "vo_provider": "studio-neural:hi-IN-MadhurNeural",
-  "vo_error": null
+  "vo_provider": "gemini-2.5-flash-preview-tts:Aoede (single-shot)"
 }
