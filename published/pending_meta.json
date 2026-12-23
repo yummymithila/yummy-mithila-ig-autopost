@@ -1,17 +1,21 @@
 {
   "date": "2026-12-23",
-  "mode": "story",
-  "image": "ym_pack_06.jpg",
-  "music": "reels_beats/22 Summer Dream.mp3",
-  "music_genre": "reels_beats",
-  "theme": "Botanical Journal",
-  "headline": "Add Plant Protein Early",
-  "caption": "",
+  "mode": "post",
+  "day_number": 11,
+  "image": "ym_jar_08.jpg",
+  "model_image": "ym_model_02.jpg",
+  "music": "funk_and_groove/25 Disco Ain't Old School.mp3",
+  "music_genre": "funk_and_groove",
+  "theme": "Royal Indigo & Amber",
+  "headline": "5 PM Craving Weight-Loss Swap",
+  "caption": "Stop eating this at 5 PM! Fried chips (~530 kcal/100g) cause evening sluggishness, while olive-oil roasted makhana (~347 kcal/100g) gives steady low-GI energy, plant protein, and fiber.\n\nSearch 'Yummy Mithila' on Flipkart to order 100% homemade roasted makhana—and comment your favourite flavour below!\n\nComment MAKHANA (or your favourite flavour) and we'll DM you all 4 direct Flipkart links!\n\n#YummyMithila #MakhanaBenefits #HealthySnacking #RoastedMakhana #FoxNuts #GuiltFreeSnacking #MithilaTaste #IndianSuperfood #HealthySnacksIndia #BuyOnFlipkart",
   "is_video": true,
-  "media_rel_path": "published/latest_story.mp4",
+  "media_rel_path": "published/latest_post.mp4",
+  "cover_rel_path": "published/latest_post.jpg",
   "stock_ids": [
-    "unsplash-img:67X0oI-L5xo"
+    "unsplash-img:Aug2nVY2x4o",
+    "unsplash-img:YYDeTuqUHAs",
+    "unsplash-img:OTyDHI9BsGw"
   ],
-  "vo_provider": "gemini-2.5-flash-preview-tts:Puck (single-shot)",
-  "vo_error": null
+  "vo_provider": "gemini-2.5-flash-preview-tts:Aoede (single-shot)"
 }
