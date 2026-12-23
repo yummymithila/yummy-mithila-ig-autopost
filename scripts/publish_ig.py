@@ -3,7 +3,40 @@ import os
 import time
 import requests
 
+import urllib.parse
+
 GRAPH_BASE = "https://graph.facebook.com/v21.0"
+
+
+def _bump_cache_bust(url: str, attempt: int) -> str:
+    """Return URL with a fresh cache-busting query param so Meta re-fetches cleanly."""
+    parts = urllib.parse.urlsplit(url)
+    qs = urllib.parse.parse_qs(parts.query, keep_blank_values=True)
+    qs["v"] = [str(int(time.time()))]
+    qs["retry"] = [str(attempt)]
+    new_query = urllib.parse.urlencode(qs, doseq=True)
+    return urllib.parse.urlunsplit((parts.scheme, parts.netloc, parts.path, new_query, parts.fragment))
+
+
+def _should_recreate_container(err_text: str) -> bool:
+    """Return True when Meta demands re-creating the media container (e.g. subcode 2207032)."""
+    low = err_text.lower()
+    return any(
+        marker in low
+        for marker in (
+            "2207032",
+            "re-create media",
+            "cannot create media",
+            "'code': -1",
+            '"code": -1',
+            "is_transient': true",
+            '"is_transient": true',
+            "http 500",
+            "http 502",
+            "http 503",
+            "http 504",
+        )
+    )
 
 
 def wait_for_public_url(url: str, max_wait_sec: int = 120) -> None:
@@ -71,54 +104,79 @@ def publish_to_instagram(
     is_video: bool,
     caption: str = "",
     cover_url: str | None = None,
+    max_container_attempts: int = 3,
 ) -> str:
     ig_id = os.environ["IG_ACCOUNT_ID"].strip()
     token = os.environ["IG_ACCESS_TOKEN"].strip()
 
     wait_for_public_url(media_url)
 
-    payload = {"access_token": token}
-    if mode == "story":
-        payload["media_type"] = "STORIES"
-        if is_video:
-            payload["video_url"] = media_url
+    valid_cover_url = None
+    if mode != "story" and is_video and cover_url:
+        try:
+            wait_for_public_url(cover_url, max_wait_sec=60)
+            valid_cover_url = cover_url
+            print(f"[publish_ig] Attached custom high-CTR Reel cover: {cover_url}")
+        except Exception as e:
+            print(f"[publish_ig] Cover URL unavailable, continuing without cover_url: {e}")
+
+    last_err = None
+    for attempt in range(max_container_attempts):
+        attempt_url = media_url if attempt == 0 else _bump_cache_bust(media_url, attempt)
+        if attempt > 0:
+            wait_s = 8 * attempt
+            print(
+                f"[publish_ig] Re-creating Instagram container "
+                f"(attempt {attempt + 1}/{max_container_attempts}) after {wait_s}s: {attempt_url}"
+            )
+            time.sleep(wait_s)
+
+        payload = {"access_token": token}
+        if mode == "story":
+            payload["media_type"] = "STORIES"
+            if is_video:
+                payload["video_url"] = attempt_url
+            else:
+                payload["image_url"] = attempt_url
         else:
-            payload["image_url"] = media_url
-    else:
-        if is_video:
-            payload["media_type"] = "REELS"
-            payload["video_url"] = media_url
-            payload["share_to_feed"] = "true"
-            payload["caption"] = caption
-            if cover_url:
-                try:
-                    wait_for_public_url(cover_url, max_wait_sec=60)
-                    payload["cover_url"] = cover_url
-                    print(f"[publish_ig] Attached custom high-CTR Reel cover: {cover_url}")
-                except Exception as e:
-                    print(f"[publish_ig] Cover URL unavailable, continuing without cover_url: {e}")
-        else:
-            payload["image_url"] = media_url
-            payload["caption"] = caption
+            if is_video:
+                payload["media_type"] = "REELS"
+                payload["video_url"] = attempt_url
+                payload["share_to_feed"] = "true"
+                payload["caption"] = caption
+                if valid_cover_url:
+                    payload["cover_url"] = valid_cover_url
+            else:
+                payload["image_url"] = attempt_url
+                payload["caption"] = caption
 
-    create_data = _post_with_retry(
-        f"{GRAPH_BASE}/{ig_id}/media",
-        data=payload,
-        label="create Instagram media container",
-    )
-    creation_id = create_data["id"]
-    print(f"[publish_ig] Created container ID: {creation_id}")
+        try:
+            create_data = _post_with_retry(
+                f"{GRAPH_BASE}/{ig_id}/media",
+                data=payload,
+                label="create Instagram media container",
+            )
+            creation_id = create_data["id"]
+            print(f"[publish_ig] Created container ID: {creation_id}")
 
-    _poll_container(creation_id, token)
+            _poll_container(creation_id, token)
 
-    pub_data = _post_with_retry(
-        f"{GRAPH_BASE}/{ig_id}/media_publish",
-        data={"creation_id": creation_id, "access_token": token},
-        label="publish Instagram media",
-    )
-    media_id = pub_data["id"]
-    print(f"[publish_ig] Published successfully! Instagram Media ID: {media_id}")
-    return media_id
+            pub_data = _post_with_retry(
+                f"{GRAPH_BASE}/{ig_id}/media_publish",
+                data={"creation_id": creation_id, "access_token": token},
+                label="publish Instagram media",
+            )
+            media_id = pub_data["id"]
+            print(f"[publish_ig] Published successfully! Instagram Media ID: {media_id}")
+            return media_id
+        except RuntimeError as e:
+            last_err = e
+            if attempt < max_container_attempts - 1 and _should_recreate_container(str(e)):
+                print(f"[publish_ig] Recoverable container/publish error ({e}); will re-create container.")
+                continue
+            raise
+
+    raise RuntimeError(f"Failed to publish Instagram media after {max_container_attempts} container attempts: {last_err}")
 
 
 def post_first_comment(media_id: str, message: str) -> bool:
