@@ -263,6 +263,17 @@
       "theme": "Royal Indigo Pop",
       "headline": "One Clean Snack For All",
       "ig_media_id": "18121694252105346"
+    },
+    {
+      "date": "2026-12-23",
+      "day_number": null,
+      "image": "ym_pack_06.jpg",
+      "model_image": null,
+      "music": "reels_beats/22 Summer Dream.mp3",
+      "music_genre": "reels_beats",
+      "theme": "Botanical Journal",
+      "headline": "Add Plant Protein Early",
+      "ig_media_id": "18108684899549831"
     }
   ],
   "used_stock_urls": [
@@ -287,6 +298,7 @@
     "coverr-vid:4kiUg1OuPZ",
     "unsplash-img:ai8Kgj4lxW8",
     "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/Roasted_Makhana_%28Foxnut%29.jpg/1920px-Roasted_Makhana_%28Foxnut%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "unsplash-img:R8WxYy7n1Eg"
+    "unsplash-img:R8WxYy7n1Eg",
+    "unsplash-img:67X0oI-L5xo"
   ]
 }
