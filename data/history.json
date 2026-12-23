@@ -285,6 +285,17 @@
       "theme": "Botanical Journal",
       "headline": "Add Plant Protein Early",
       "ig_media_id": "18108684899549831"
+    },
+    {
+      "date": "2026-12-23",
+      "day_number": null,
+      "image": "ym_jar_08.jpg",
+      "model_image": null,
+      "music": "reels_beats/21 One More Dance.mp3",
+      "music_genre": "reels_beats",
+      "theme": "Cinema Gold",
+      "headline": "Swap Oily Couch Snacks",
+      "ig_media_id": "17981635719169895"
     }
   ],
   "used_stock_urls": [
@@ -313,6 +324,7 @@
     "unsplash-img:67X0oI-L5xo",
     "unsplash-img:Aug2nVY2x4o",
     "unsplash-img:YYDeTuqUHAs",
-    "unsplash-img:OTyDHI9BsGw"
+    "unsplash-img:OTyDHI9BsGw",
+    "unsplash-img:aDxzwSmY90A"
   ]
 }
