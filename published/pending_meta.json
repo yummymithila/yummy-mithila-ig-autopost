@@ -1,16 +1,16 @@
 {
-  "date": "2026-12-22",
+  "date": "2026-12-23",
   "mode": "story",
-  "image": "ym_pack_02.jpg",
-  "music": "indian_and_world/06 Percussions 04.mp3",
+  "image": "ym_pack_06.jpg",
+  "music": "indian_and_world/05 Dancing Fit.mp3",
   "music_genre": "indian_and_world",
-  "theme": "Royal Indigo Pop",
-  "headline": "One Clean Snack For All",
+  "theme": "Botanical Journal",
+  "headline": "Keep Healthy Snacks Visible",
   "caption": "",
   "is_video": true,
   "media_rel_path": "published/latest_story.mp4",
   "stock_ids": [
-    "unsplash-img:R8WxYy7n1Eg"
+    "coverr-vid:2YB75xfXv9"
   ],
   "vo_provider": "gemini-2.5-flash-preview-tts:Puck (single-shot)",
   "vo_error": null
