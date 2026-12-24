@@ -1,16 +1,16 @@
 {
-  "date": "2026-12-23",
+  "date": "2026-12-24",
   "mode": "story",
-  "image": "ym_jar_08.jpg",
-  "music": "reels_beats/21 One More Dance.mp3",
-  "music_genre": "reels_beats",
-  "theme": "Cinema Gold",
-  "headline": "Swap Oily Couch Snacks",
+  "image": "ym_pack_18.jpg",
+  "music": "lofi_and_chill/02_saffron_dawn.mp3",
+  "music_genre": "lofi_and_chill",
+  "theme": "Terracotta Split",
+  "headline": "Keep Healthy Snacks Visible",
   "caption": "",
   "is_video": true,
   "media_rel_path": "published/latest_story.mp4",
   "stock_ids": [
-    "unsplash-img:aDxzwSmY90A"
+    "coverr-vid:2YB75xfXv9"
   ],
   "vo_provider": "gemini-2.5-flash-preview-tts:Puck (single-shot)",
   "vo_error": null
