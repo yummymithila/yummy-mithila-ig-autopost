@@ -1,0 +1,15 @@
+{
+  "slot": "story_eve",
+  "mode": "story",
+  "headline": "Christmas Eve Glow",
+  "media_rel_path": "published/christmas_story_eve.mp4",
+  "cover_rel_path": "published/christmas_story_eve.jpg",
+  "caption": "Christmas Eve glow + guilt-free crunch with Yummy Mithila Roasted Makhana! Order on Flipkart & www.yummymithila.com #MerryChristmas #ChristmasEve #YummyMithila\n\nVideos by Coverr (coverr.co)",
+  "duration": 28.0,
+  "vo_provider": "studio-neural:hi-IN-MadhurNeural",
+  "stock_ids": [
+    "coverr-vid:ZwUbUp2vT7",
+    "unsplash-img:h3j6VN5JckM"
+  ],
+  "date": "2026-12-24"
+}
