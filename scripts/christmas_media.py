@@ -99,12 +99,12 @@ SLOTS = {
         "mode": "story",
         "target_date": "2026-12-25",
         "target_ist": "11:00",
-        "title": "Merry Christmas Morning",
+        "title": "Merry Christmas Wishes",
         "badge": "MERRY CHRISTMAS",
         "melody": "we_wish",
         "gemini_voice": "Puck",
         "edge_voice": "hi-IN-MadhurNeural",
-        "style_note": "cheerful, bright, celebratory Indian male host wishing Merry Christmas, warm smile in voice",
+        "style_note": "warm, cheerful, genuine friend wishing Merry Christmas with a big smile, upbeat natural rhythm, not an advertisement",
         "hero_img": "christmas_santa_02.jpg",
         "out_mp4": "christmas_story_day.mp4",
         "out_cover": "christmas_story_day.jpg",
@@ -113,16 +113,20 @@ SLOTS = {
             "christmas morning celebration family",
         ],
         "headline": "Merry Christmas!",
-        "subline": "Santa approved light & crunchy festive gifting",
-        "cta_title": "Share Festive Joy",
-        "cta_sub": "Flipkart  •  www.yummymithila.com",
-        "vo_lines": [
-            "मैरी क्रिसमस! सांता आ गए हैं खुशियों के साथ, और यमी मिथिला लाया है सबसे हल्का फेस्टिव क्रंच।",
-            "इस क्रिसमस अपने परिवार और दोस्तों के साथ बांटिए स्वाद भी और सेहत भी।",
-            "हमारा मखाना है ऑलिव ऑयल रोस्टेड, छोटे बैच में तैयार, और बिना किसी प्रिजर्वेटिव्स के।",
-            "अभी फ्लिपकार्ट या यमी मिथिला डॉट कॉम पर ऑर्डर करें। हैप्पी क्रिसमस!",
+        "subline": "May your home glow with warmth, laughter & magic",
+        "cta_title": "With Love & Warmth",
+        "cta_sub": "From the Yummy Mithila Family",
+        "story_beats": [
+            ("Merry Christmas!", "Warm lights, big smiles & cozy mornings"),
+            ("Spread The Joy", "Laugh loud, hug tight & make memories"),
+            ("With Love", "From the Yummy Mithila Family"),
         ],
-        "caption": "Merry Christmas from Yummy Mithila! Santa-approved light crunch for family celebrations. #MerryChristmas #YummyMithila #HealthySnacking",
+        "vo_lines": [
+            "मैरी क्रिसमस यारों! आज की सुबह हो प्यारी मुस्कान, चमकती लाइट्स और अपनों के साथ।",
+            "सांता चुपके से आए या न आए, आपके घर में ढेर सारी हँसी और मीठी यादें ज़रूर हों।",
+            "हैप्पी क्रिसमस और हैप्पी हॉलिडेज़! यमी मिथिला परिवार की तरफ़ से ढेर सारा प्यार।",
+        ],
+        "caption": "Merry Christmas from our family to yours! Wishing you warmth, laughter, and cozy moments all season long. #MerryChristmas #SeasonGreetings #YummyMithila",
     },
     "reel_christmas": {
         "mode": "post",
@@ -143,40 +147,37 @@ SLOTS = {
             {
                 "query": "christmas tree lights bokeh night",
                 "badge": "MERRY CHRISTMAS",
-                "title": "Santa Asked For\nCrunch This Year!",
-                "sub": "Warm wishes from Yummy Mithila",
-                "vo": "मैरी क्रिसमस! सुना है इस साल सांता ने भी कुकीज़ नहीं, बल्कि हल्का और क्रंची स्नैक मांगा है।",
+                "title": "Lights, Laughter\n& Warm Hugs",
+                "sub": "Here's to the people who make every day bright",
+                "vo": "मैरी क्रिसमस! आज का दिन है रोशनी, हँसी और उन लोगों के नाम, जो हर दिन को खास बनाते हैं।",
             },
             {
                 "query": "santa claus christmas gift box",
-                "badge": "FESTIVE GIFTING",
-                "title": "Skip Heavy Sweets.\nShare Pure Joy.",
-                "sub": "Light, crunchy, loved by every age",
-                "vo": "त्योहार की खुशियों में भारी तली मिठाइयों के बजाय, अपनों को दीजिए क्रंची और स्मार्ट ट्रीट।",
+                "badge": "SEASON OF JOY",
+                "title": "Unwrap Smiles\nWith Your Loved Ones",
+                "sub": "Peace, happiness & cozy winter cheer",
+                "vo": "सांता की तरह हम भी बस यही दुआ करते हैं कि आपके घर में हमेशा खुशियां और मुस्कुराहटें भरी रहें।",
             },
             {
                 "query": "christmas dinner table celebration lights",
-                "badge": "YUMMY MITHILA",
-                "title": "Roasted Makhana.\nFestive Perfection.",
-                "sub": "Small-Batch  •  Olive-Oil Roasted  •  Zero Preservatives",
-                "vo": "यमी मिथिला रोस्टेड मखाना, छोटे बैच में तैयार, ऑलिव ऑयल रोस्टेड और ज़ीरो प्रिजर्वेटिव्स के साथ। हर बाइट में त्योहार का स्वाद।",
+                "badge": "FESTIVE MOMENTS",
+                "title": "Wishing You Magic\nIn Every Bite & Laugh",
+                "sub": "Warm holiday cheer from Yummy Mithila",
+                "vo": "हर छोटी खुशी, हर गपशप और हर क्रिसमस शाम और भी प्यारी बने, बस यही है हमारी दुआ।",
             },
             {
                 "query": "christmas sparklers celebration",
-                "badge": "WARM WISHES",
-                "title": "Wishing You Joy,\nHealth & Crunch!",
-                "sub": "COMMENT \"MAKHANA\" for Flipkart links",
-                "vo": "यमी मिथिला परिवार की तरफ से आपको और आपके परिवार को क्रिसमस की ढेरों शुभकामनाएं। नीचे मखाना कमेंट करें और पाएं सीधा ऑर्डर लिंक!",
+                "badge": "MERRY CHRISTMAS",
+                "title": "Merry Christmas\n& Happy Holidays!",
+                "sub": "With love, Team Yummy Mithila",
+                "vo": "यमी मिथिला परिवार की तरफ़ से आपको और आपके परिवार को मैरी क्रिसमस! आज का दिन जी भर के मनाएं।",
             },
         ],
         "caption": (
-            "Merry Christmas from the Yummy Mithila family! 🎄✨\n\n"
-            "May your tree shine bright, your laughter stay loud, and your festive bowl stay light & crunchy.\n"
-            "Small-Batch • Olive-Oil Roasted • Zero Preservatives\n\n"
-            "Comment \"MAKHANA\" and we'll DM you direct Flipkart order links right away!\n"
-            "Also available at www.yummymithila.com\n\n"
-            "#MerryChristmas #Christmas2026 #YummyMithila #Makhana #HealthySnacking "
-            "#FestiveSnacking #GuiltFreeCrunch #RoastedMakhana #IndianSnacks"
+            "Merry Christmas from our family to yours! 🎄✨\n\n"
+            "Wishing you twinkling lights, loud laughter, warm hugs, and memories that stay long after the tree comes down.\n\n"
+            "With love, Team Yummy Mithila ❤️\n\n"
+            "#MerryChristmas #Christmas2026 #SeasonGreetings #HolidayCheer #YummyMithila"
         ),
     },
 }
@@ -632,7 +633,7 @@ def _mix_audio_and_encode(
     fade_out_st = max(0.5, duration_sec - 1.1)
     if vo_wav and os.path.exists(vo_wav):
         fc = (
-            f"[1:a]volume=0.22,afade=t=in:st=0:d=0.4,afade=t=out:st={fade_out_st:.2f}:d=1.1[mus];"
+            f"[1:a]volume=0.30,afade=t=in:st=0:d=0.4,afade=t=out:st={fade_out_st:.2f}:d=1.1[mus];"
             f"[2:a]volume=1.12,highpass=f=70[vo];"
             f"[mus][vo]amix=inputs=2:duration=first:dropout_transition=2,loudnorm=I=-15:TP=-1.5:LRA=11[aout]"
         )
@@ -769,10 +770,16 @@ def render_christmas_story(slot_key: str) -> dict:
                     fill=(255, 232, 160, 26),
                 )
 
-            h_sz = _fit_size(d, cfg["headline"], SAFE_W - 60, 58, 36, latin_font="FredokaOne-Regular.ttf")
-            _draw_mixed(d, SAFE_CX, ct_y + 34, cfg["headline"], h_sz, GOLD_BRIGHT, latin_font="FredokaOne-Regular.ttf", anchor_center=True)
-            s_sz = _fit_size(d, cfg["subline"], SAFE_W - 64, 29, 20)
-            _draw_mixed(d, SAFE_CX, ct_y + 114, cfg["subline"], s_sz, CREAM, anchor_center=True)
+            beats = cfg.get("story_beats")
+            if beats:
+                b_idx = min(len(beats) - 1, int((t / max(0.1, duration_sec)) * len(beats)))
+                b_head, b_sub = beats[b_idx]
+            else:
+                b_head, b_sub = cfg["headline"], cfg["subline"]
+            h_sz = _fit_size(d, b_head, SAFE_W - 60, 58, 36, latin_font="FredokaOne-Regular.ttf")
+            _draw_mixed(d, SAFE_CX, ct_y + 34, b_head, h_sz, GOLD_BRIGHT, latin_font="FredokaOne-Regular.ttf", anchor_center=True)
+            s_sz = _fit_size(d, b_sub, SAFE_W - 64, 29, 20)
+            _draw_mixed(d, SAFE_CX, ct_y + 114, b_sub, s_sz, CREAM, anchor_center=True)
 
             # Crimson pill CTA
             pill_y = ct_y + 178
@@ -912,7 +919,7 @@ def render_christmas_reel() -> dict:
                         ov.alpha_composite(big_logo, (SAFE_CX - big_logo.width // 2, crest_y + 38))
                     _draw_mixed(d, SAFE_CX, crest_y + 196, "Yummy Mithila", 52, GOLD_BRIGHT, latin_font="FredokaOne-Regular.ttf", anchor_center=True)
                     _draw_mixed(d, SAFE_CX, crest_y + 270, "Merry Christmas & Happy New Year", 26, CREAM, anchor_center=True)
-                    _draw_mixed(d, SAFE_CX, crest_y + 322, "Flipkart  •  www.yummymithila.com", 23, GOLD, anchor_center=True)
+                    _draw_mixed(d, SAFE_CX, crest_y + 322, "With love  •  Always grateful", 23, GOLD, anchor_center=True)
 
                 # Festive Title & Subtitle Card inside safe zone
                 card_y = 1045 if si in (1, 2, 3) else 980
@@ -1039,7 +1046,7 @@ def publish_slot(slot_key: str) -> None:
         cover_url=cover_url,
     )
     if meta["mode"] == "post" and ig_media_id:
-        post_first_comment(ig_media_id, "Merry Christmas! 🎄 Comment \"MAKHANA\" for direct Flipkart order links! ✨")
+        post_first_comment(ig_media_id, "Merry Christmas to you and your family! 🎄✨ Drop a 🎅 if you're celebrating today!")
 
     # Record in history.json so tracking & analytics stay unified
     os.makedirs(os.path.dirname(HISTORY_PATH), exist_ok=True)
