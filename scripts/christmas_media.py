@@ -76,7 +76,7 @@ SLOTS = {
         "gemini_voice": "Puck",
         "edge_voice": "hi-IN-MadhurNeural",
         "style_note": "warm, joyful, festive Indian male host welcoming Christmas Eve, natural conversational pace",
-        "hero_img": "ym_pack_06.jpg",
+        "hero_img": "christmas_santa_01.jpg",
         "out_mp4": "christmas_story_eve.mp4",
         "out_cover": "christmas_story_eve.jpg",
         "stock_queries": [
@@ -105,7 +105,7 @@ SLOTS = {
         "gemini_voice": "Puck",
         "edge_voice": "hi-IN-MadhurNeural",
         "style_note": "cheerful, bright, celebratory Indian male host wishing Merry Christmas, warm smile in voice",
-        "hero_img": "ym_jar_08.jpg",
+        "hero_img": "christmas_santa_02.jpg",
         "out_mp4": "christmas_story_day.mp4",
         "out_cover": "christmas_story_day.jpg",
         "stock_queries": [
@@ -134,8 +134,9 @@ SLOTS = {
         "gemini_voice": "Aoede",
         "edge_voice": "hi-IN-SwaraNeural",
         "style_note": "warm, joyful, sparkling Indian female brand host wishing Merry Christmas, graceful festive pace",
-        "hero_img": "ym_pack_06.jpg",
+        "hero_img": "christmas_santa_01.jpg",
         "hero_img_2": "ym_jar_09.jpg",
+        "hero_img_santa_2": "christmas_santa_02.jpg",
         "out_mp4": "christmas_reel.mp4",
         "out_cover": "christmas_reel_cover.jpg",
         "scenes": [
@@ -564,7 +565,7 @@ def _prepare_product_card(img_path: str, card_w: int, card_h: int) -> Image.Imag
         nw, nh = int(ih * tr), ih
     else:
         nw, nh = iw, int(iw / tr)
-    left, top = (iw - nw) // 2, int((ih - nh) * 0.44)
+    left, top = (iw - nw) // 2, int((ih - nh) * 0.18)
     top = max(0, min(ih - nh, top))
     crop = src.crop((left, top, left + nw, top + nh)).resize((card_w, card_h), Image.Resampling.LANCZOS).convert("RGBA")
 
@@ -673,7 +674,7 @@ def render_christmas_story(slot_key: str) -> dict:
     out_mp4 = os.path.join(PUBLISHED_DIR, cfg["out_mp4"])
     out_cover = os.path.join(PUBLISHED_DIR, cfg["out_cover"])
     logo = _prepare_logo(62)
-    hero_card = _prepare_product_card(os.path.join(PACKAGING_DIR, cfg["hero_img"]), 470, 560)
+    hero_card = _prepare_product_card(os.path.join(PACKAGING_DIR, cfg["hero_img"]), 490, 555)
     snow = _make_snow_particles(62, seed=24 if slot_key == "story_eve" else 25)
     sparkles = _make_sparkles(20, seed=101 if slot_key == "story_eve" else 202)
 
@@ -813,8 +814,9 @@ def render_christmas_reel() -> dict:
     out_mp4 = os.path.join(PUBLISHED_DIR, cfg["out_mp4"])
     out_cover = os.path.join(PUBLISHED_DIR, cfg["out_cover"])
     logo = _prepare_logo(62)
-    card_1 = _prepare_product_card(os.path.join(PACKAGING_DIR, cfg["hero_img"]), 355, 440)
-    card_2 = _prepare_product_card(os.path.join(PACKAGING_DIR, cfg["hero_img_2"]), 355, 440)
+    card_1 = _prepare_product_card(os.path.join(PACKAGING_DIR, cfg["hero_img"]), 365, 425)
+    card_2 = _prepare_product_card(os.path.join(PACKAGING_DIR, cfg["hero_img_2"]), 355, 425)
+    card_santa_2 = _prepare_product_card(os.path.join(PACKAGING_DIR, cfg["hero_img_santa_2"]), 470, 535)
     snow = _make_snow_particles(68, seed=2026)
     sparkles = _make_sparkles(24, seed=99)
 
@@ -886,7 +888,15 @@ def render_christmas_reel() -> dict:
                 p_in = _ease_out(lt / 0.65)
                 d = ImageDraw.Draw(ov)
 
-                if si == 2:
+                if si == 1:
+                    # Scene 2: Santa-dressed Yummy Mithila model framing the jar with festive halo!
+                    bob_s = math.sin(gt * 2.1) * 10
+                    sx_pos = SAFE_CX - card_santa_2.width // 2
+                    sy_pos = int(410 + (1 - p_in) * 58 + bob_s)
+                    hr = 248 + int(12 * math.sin(gt * 2.8))
+                    d.ellipse((SAFE_CX - hr, sy_pos + card_santa_2.height // 2 - hr, SAFE_CX + hr, sy_pos + card_santa_2.height // 2 + hr), fill=GOLD + (30,), outline=GOLD_BRIGHT + (100,), width=3)
+                    ov.alpha_composite(card_santa_2, (sx_pos, sy_pos))
+                elif si == 2:
                     # Scene 3: Hero Brand Integration — dual animated Yummy Mithila product showcase!
                     bob1 = math.sin(gt * 2.2) * 9
                     bob2 = math.sin(gt * 2.2 + 1.1) * 9
@@ -905,7 +915,7 @@ def render_christmas_reel() -> dict:
                     _draw_mixed(d, SAFE_CX, crest_y + 322, "Flipkart  •  www.yummymithila.com", 23, GOLD, anchor_center=True)
 
                 # Festive Title & Subtitle Card inside safe zone
-                card_y = 1045 if si in (2, 3) else 980
+                card_y = 1045 if si in (1, 2, 3) else 980
                 card_h = 375
                 d.rounded_rectangle((SAFE_LEFT, card_y, SAFE_RIGHT, card_y + card_h), radius=36, fill=(20, 14, 16, 224), outline=GOLD + (230,), width=4)
                 # Shimmer sweep
