@@ -1,18 +1,20 @@
 """
-Yummy Mithila Christmas Campaign Generator & Publisher (2026-12-24 & 2026-12-25).
-Creates 3 distinct 1080x1920 30fps animated festive videos using:
-  - Royalty-free video B-roll (Coverr -> Pexels -> Pixabay -> Unsplash -> Wikimedia)
-  - Synthesized 100% royalty-free Christmas jingle chimes (Jingle Bells & We Wish You a Merry Christmas)
-  - Multi-layer festive animations: parallax snow, twinkling fairy garland, golden sparkles,
-    floating product showcase, crimson-gold shimmer ribbons
-  - Mixed-script Hindi/Latin typography (zero tofu boxes) strictly inside IG safe zones
-  - Locked Gemini TTS voices (Puck 1.0x for Stories, Aoede 1.0x for Reel)
-  - Zero '100% homemade' claims (uses Small-Batch, Olive-Oil Roasted, Zero Preservatives)
+Yummy Mithila Christmas Campaign 2026 — Cinematic Edition.
+Designed to feel like a warm, joyful holiday greeting first — with natural,
+understated Yummy Mithila brand presence (zero salesy ad banners, zero tofu boxes,
+strict IG safe zones, zero watermarks).
 
-Slots:
-  - story_eve      : Thu 2026-12-24 13:00 IST (Christmas Eve Story, Puck VO)
-  - reel_christmas : Fri 2026-12-25 09:00 IST (Christmas Wishes Brand Reel, Aoede VO)
-  - story_day      : Fri 2026-12-25 11:00 IST (Merry Christmas Story, Puck VO; replaces regular 11 AM story)
+Visual upgrades:
+  - 3-beat dynamic visual choreography per Story (no frozen static box!)
+    * Beat 1: Full-screen twinkling Christmas B-roll + glowing title crest (no heavy card)
+    * Beat 2: Animated golden-halo reveal of the Santa-dressed Yummy Mithila model
+              with smooth Ken Burns zoom, drifting bokeh orbs & glass lower-third
+    * Beat 3: Warm festive wreath sign-off ("With love, Team Yummy Mithila")
+  - Smooth 0.55s cross-dissolve transitions between every beat & B-roll clip
+  - Multi-depth falling snow + drifting warm golden bokeh + twinkling fairy garland
+  - Lush synthesized royalty-free Christmas jingles (glockenspiel + harmony + sleigh bells)
+  - Locked Gemini TTS voices (Puck for Stories, Aoede for Reel)
+  - Strict one-time 2026-only guard for scheduled runs
 """
 import argparse
 import datetime
@@ -20,7 +22,6 @@ import json
 import math
 import os
 import random
-import re
 import struct
 import subprocess
 import tempfile
@@ -54,28 +55,26 @@ SAFE_BOTTOM = 1465
 SAFE_W = SAFE_RIGHT - SAFE_LEFT
 SAFE_CX = (SAFE_LEFT + SAFE_RIGHT) // 2
 
-# Festive Luxury Palette (Crimson, Emerald, Champagne Gold, Warm Cream)
-CRIMSON = (158, 24, 34)
-CRIMSON_DARK = (92, 12, 20)
-EMERALD = (18, 68, 44)
-EMERALD_DARK = (10, 40, 26)
-GOLD = (242, 194, 78)
-GOLD_BRIGHT = (255, 228, 138)
-CREAM = (255, 249, 236)
+# Warm Holiday Palette
+CRIMSON = (164, 28, 38)
+CRIMSON_DEEP = (72, 10, 16)
+EMERALD_DEEP = (10, 38, 24)
+GOLD = (242, 196, 86)
+GOLD_BRIGHT = (255, 234, 158)
+CREAM = (255, 250, 240)
 WHITE = (255, 255, 255)
-INK = (26, 18, 14)
 
 SLOTS = {
     "story_eve": {
         "mode": "story",
         "target_date": "2026-12-24",
         "target_ist": "13:00",
-        "title": "Christmas Eve Glow",
+        "title": "Christmas Eve Magic",
         "badge": "CHRISTMAS EVE",
         "melody": "jingle_bells",
         "gemini_voice": "Puck",
         "edge_voice": "hi-IN-MadhurNeural",
-        "style_note": "warm, joyful, festive Indian male host welcoming Christmas Eve, natural conversational pace",
+        "style_note": "warm, joyful, smiling friend wishing Merry Christmas Eve on a cozy winter night, natural conversational rhythm, never salesy",
         "hero_img": "christmas_santa_01.jpg",
         "out_mp4": "christmas_story_eve.mp4",
         "out_cover": "christmas_story_eve.jpg",
@@ -83,17 +82,17 @@ SLOTS = {
             "christmas tree lights glowing night",
             "christmas ornaments bells decoration",
         ],
-        "headline": "Christmas Eve Crunch",
-        "subline": "Tree lit, jingles on, guilt-free bowl ready",
-        "cta_title": "Snack Light Tonight",
-        "cta_sub": "Flipkart  •  www.yummymithila.com",
-        "vo_lines": [
-            "क्रिसमस ईव की ढेर सारी शुभकामनाएं! ट्री सज गया, लाइट्स चमक रहीं, और जिंगल्स बज रहे हैं।",
-            "आज की कोज़ी शाम के साथ भारी तले स्नैक्स छोड़िए, और यमी मिथिला का रोस्टेड मखाना ट्राय कीजिए।",
-            "छोटा बैच, ऑलिव ऑयल रोस्टेड, और ज़ीरो प्रिजर्वेटिव्स। क्रिसमस की हर महफिल के लिए परफेक्ट क्रंच।",
-            "फ्लिपकार्ट या यमी मिथिला डॉट कॉम से आज ही ऑर्डर करें। मैरी क्रिसमस ईव!",
+        "beats": [
+            {"title": "Christmas Eve\nis Here!", "sub": "Twinkling lights & cozy winter vibes"},
+            {"title": "Gather Close,\nLaugh Loud", "sub": "Warm hugs & festive cheer tonight"},
+            {"title": "Merry Christmas Eve", "sub": "With love, Team Yummy Mithila"},
         ],
-        "caption": "Christmas Eve glow + guilt-free crunch with Yummy Mithila Roasted Makhana! Order on Flipkart & www.yummymithila.com #MerryChristmas #ChristmasEve #YummyMithila",
+        "vo_lines": [
+            "क्रिसमस ईव की ढेर सारी खुशियां! ट्री चमक रहा है, लाइट्स जगमगा रहीं, और जिंगल्स बज रहे हैं।",
+            "आज की शाम हो बस हँसी, प्यारी बातें और अपने खास लोगों के साथ।",
+            "हमारी तरफ़ से आपको मैरी क्रिसमस ईव — प्यार के साथ, यमी मिथिला परिवार!",
+        ],
+        "caption": "Twinkling lights, warm hugs & Christmas Eve magic ✨🎄\n\nWishing you the coziest evening!\n— Team Yummy Mithila ❤️\n\n#ChristmasEve #MerryChristmas #HolidayMagic #YummyMithila",
     },
     "story_day": {
         "mode": "story",
@@ -112,21 +111,17 @@ SLOTS = {
             "santa claus christmas gifts",
             "christmas morning celebration family",
         ],
-        "headline": "Merry Christmas!",
-        "subline": "May your home glow with warmth, laughter & magic",
-        "cta_title": "With Love & Warmth",
-        "cta_sub": "From the Yummy Mithila Family",
-        "story_beats": [
-            ("Merry Christmas!", "Warm lights, big smiles & cozy mornings"),
-            ("Spread The Joy", "Laugh loud, hug tight & make memories"),
-            ("With Love", "From the Yummy Mithila Family"),
+        "beats": [
+            {"title": "Merry\nChristmas!", "sub": "Warm lights, big smiles & cozy mornings"},
+            {"title": "Spread The\nFestive Joy", "sub": "Hug tight, laugh loud & make memories"},
+            {"title": "With Love & Joy", "sub": "From the Yummy Mithila Family"},
         ],
         "vo_lines": [
             "मैरी क्रिसमस यारों! आज की सुबह हो प्यारी मुस्कान, चमकती लाइट्स और अपनों के साथ।",
             "सांता चुपके से आए या न आए, आपके घर में ढेर सारी हँसी और मीठी यादें ज़रूर हों।",
             "हैप्पी क्रिसमस और हैप्पी हॉलिडेज़! यमी मिथिला परिवार की तरफ़ से ढेर सारा प्यार।",
         ],
-        "caption": "Merry Christmas from our family to yours! Wishing you warmth, laughter, and cozy moments all season long. #MerryChristmas #SeasonGreetings #YummyMithila",
+        "caption": "Merry Christmas from our family to yours! 🎄✨\nWishing you warmth, laughter, and cozy moments all season long.\n\n#MerryChristmas #SeasonGreetings #YummyMithila",
     },
     "reel_christmas": {
         "mode": "post",
@@ -137,7 +132,7 @@ SLOTS = {
         "melody": "we_wish",
         "gemini_voice": "Aoede",
         "edge_voice": "hi-IN-SwaraNeural",
-        "style_note": "warm, joyful, sparkling Indian female brand host wishing Merry Christmas, graceful festive pace",
+        "style_note": "warm, sparkling, heartfelt Indian female host wishing Merry Christmas like a close friend, graceful festive energy, not an advertisement",
         "hero_img": "christmas_santa_01.jpg",
         "hero_img_2": "ym_jar_09.jpg",
         "hero_img_santa_2": "christmas_santa_02.jpg",
@@ -148,22 +143,25 @@ SLOTS = {
                 "query": "christmas tree lights bokeh night",
                 "badge": "MERRY CHRISTMAS",
                 "title": "Lights, Laughter\n& Warm Hugs",
-                "sub": "Here's to the people who make every day bright",
+                "sub": "To everyone who makes every day bright",
                 "vo": "मैरी क्रिसमस! आज का दिन है रोशनी, हँसी और उन लोगों के नाम, जो हर दिन को खास बनाते हैं।",
+                "mode": "full_broll",
             },
             {
                 "query": "santa claus christmas gift box",
                 "badge": "SEASON OF JOY",
-                "title": "Unwrap Smiles\nWith Your Loved Ones",
+                "title": "Unwrap Smiles\nWith Loved Ones",
                 "sub": "Peace, happiness & cozy winter cheer",
                 "vo": "सांता की तरह हम भी बस यही दुआ करते हैं कि आपके घर में हमेशा खुशियां और मुस्कुराहटें भरी रहें।",
+                "mode": "santa_2",
             },
             {
                 "query": "christmas dinner table celebration lights",
                 "badge": "FESTIVE MOMENTS",
-                "title": "Wishing You Magic\nIn Every Bite & Laugh",
+                "title": "Magic In Every\nLaugh & Moment",
                 "sub": "Warm holiday cheer from Yummy Mithila",
                 "vo": "हर छोटी खुशी, हर गपशप और हर क्रिसमस शाम और भी प्यारी बने, बस यही है हमारी दुआ।",
+                "mode": "dual_showcase",
             },
             {
                 "query": "christmas sparklers celebration",
@@ -171,6 +169,7 @@ SLOTS = {
                 "title": "Merry Christmas\n& Happy Holidays!",
                 "sub": "With love, Team Yummy Mithila",
                 "vo": "यमी मिथिला परिवार की तरफ़ से आपको और आपके परिवार को मैरी क्रिसमस! आज का दिन जी भर के मनाएं।",
+                "mode": "wreath_finale",
             },
         ],
         "caption": (
@@ -184,16 +183,15 @@ SLOTS = {
 
 
 # ---------------------------------------------------------------------------
-# 1. Pure-Python Royalty-Free Christmas Jingle Synthesizer (zero copyright!)
+# 1. Lush Pure-Python Christmas Jingle Synthesizer (100% Royalty-Free)
 # ---------------------------------------------------------------------------
 
 NOTE_HZ = {
     "C4": 261.63, "D4": 293.66, "E4": 329.63, "F4": 349.23, "G4": 392.00, "A4": 440.00, "B4": 493.88,
     "C5": 523.25, "D5": 587.33, "E5": 659.25, "F5": 698.46, "G5": 783.99, "A5": 880.00, "B5": 987.77,
-    "C6": 1046.50, "D6": 1174.66, "E6": 1318.51, "F#5": 739.99, "Bb4": 466.16, "R": 0.0,
+    "C6": 1046.50, "F#5": 739.99, "F#4": 369.99, "R": 0.0,
 }
 
-# (note, beats)
 JINGLE_BELLS = [
     ("E5", 0.5), ("E5", 0.5), ("E5", 1.0),
     ("E5", 0.5), ("E5", 0.5), ("E5", 1.0),
@@ -216,14 +214,13 @@ WE_WISH_MERRY = [
 
 
 def synthesize_christmas_jingle(out_wav: str, melody: str, duration_sec: float, sr: int = 44100) -> str:
-    """Generate a warm glockenspiel + sleigh-bell Christmas jingle bed in pure Python."""
+    """Warm glockenspiel + gentle octave harmony + crisp sleigh bells + lush chord pad."""
     seq = JINGLE_BELLS if melody == "jingle_bells" else WE_WISH_MERRY
-    beat_sec = 0.44 if melody == "jingle_bells" else 0.48
+    beat_sec = 0.42 if melody == "jingle_bells" else 0.46
     n_samples = int(duration_sec * sr)
     buf = [0.0] * n_samples
     rng = random.Random(20261225 if melody == "we_wish" else 20261224)
 
-    # 1. Glockenspiel / celesta melody loop
     t_cursor = 0.0
     while t_cursor < duration_sec:
         for note, beats in seq:
@@ -231,53 +228,53 @@ def synthesize_christmas_jingle(out_wav: str, melody: str, duration_sec: float, 
             hz = NOTE_HZ.get(note, 0.0)
             if hz > 0 and t_cursor < duration_sec:
                 start_i = int(t_cursor * sr)
-                end_i = min(n_samples, int((t_cursor + dur * 1.45) * sr))
+                end_i = min(n_samples, int((t_cursor + dur * 1.65) * sr))
                 for i in range(start_i, end_i):
                     lt = (i - start_i) / sr
-                    env = math.exp(-3.4 * lt) * min(1.0, lt / 0.008)
+                    env = math.exp(-3.1 * lt) * min(1.0, lt / 0.006)
+                    # Lead celesta bell + soft lower-octave warmth
                     val = (
-                        0.62 * math.sin(2 * math.pi * hz * lt)
-                        + 0.24 * math.sin(2 * math.pi * hz * 2.0 * lt) * math.exp(-2.5 * lt)
-                        + 0.14 * math.sin(2 * math.pi * hz * 3.0 * lt) * math.exp(-5.0 * lt)
+                        0.55 * math.sin(2 * math.pi * hz * lt)
+                        + 0.22 * math.sin(2 * math.pi * hz * 2.0 * lt) * math.exp(-2.4 * lt)
+                        + 0.16 * math.sin(2 * math.pi * (hz * 0.5) * lt) * math.exp(-1.8 * lt)
+                        + 0.07 * math.sin(2 * math.pi * hz * 3.0 * lt) * math.exp(-4.8 * lt)
                     )
-                    buf[i] += 0.34 * env * val
+                    buf[i] += 0.36 * env * val
             t_cursor += dur
             if t_cursor >= duration_sec:
                 break
 
-    # 2. Gentle sleigh-bell shaker pulse on every half-beat
+    # Crisp sleigh-bell shaker pulse
     step = beat_sec * 0.5
     tb = 0.0
     while tb < duration_sec:
         start_i = int(tb * sr)
-        bell_len = int(0.095 * sr)
+        bell_len = int(0.085 * sr)
         for j in range(bell_len):
             idx = start_i + j
             if idx >= n_samples:
                 break
             lt = j / sr
-            env = math.exp(-32.0 * lt) * min(1.0, lt / 0.003)
-            # Filtered metallic shimmer (sum of high inharmonics + subtle noise)
+            env = math.exp(-36.0 * lt) * min(1.0, lt / 0.003)
             shimmer = (
-                0.45 * math.sin(2 * math.pi * 6200 * lt)
-                + 0.35 * math.sin(2 * math.pi * 8450 * lt)
-                + 0.20 * (rng.random() * 2 - 1)
+                0.42 * math.sin(2 * math.pi * 6400 * lt)
+                + 0.34 * math.sin(2 * math.pi * 8700 * lt)
+                + 0.24 * (rng.random() * 2 - 1)
             )
-            buf[idx] += 0.055 * env * shimmer
+            buf[idx] += 0.068 * env * shimmer
         tb += step
 
-    # 3. Soft warm holiday chord pad (C-G-C for Jingle Bells, G-D-G for We Wish)
-    pad_notes = (130.81, 196.00, 261.63) if melody == "jingle_bells" else (196.00, 293.66, 392.00)
+    # Lush warm major-7 holiday pad
+    pad_notes = (130.81, 164.81, 196.00, 246.94) if melody == "jingle_bells" else (196.00, 246.94, 293.66, 369.99)
     for i in range(n_samples):
         t = i / sr
-        fade_in = min(1.0, t / 0.6)
+        fade_in = min(1.0, t / 0.5)
         fade_out = min(1.0, max(0.0, (duration_sec - t) / 1.1))
-        pad = sum(math.sin(2 * math.pi * f * t) for f in pad_notes) / 3.0
-        buf[i] = (buf[i] + 0.075 * pad) * fade_in * fade_out
+        pad = sum(math.sin(2 * math.pi * f * t) for f in pad_notes) / len(pad_notes)
+        buf[i] = (buf[i] + 0.095 * pad) * fade_in * fade_out
 
-    # Normalize cleanly to -3 dBFS peak
     peak = max((abs(x) for x in buf), default=1.0) or 1.0
-    scale = min(1.0, 0.72 / peak)
+    scale = min(1.0, 0.78 / peak)
     with wave.open(out_wav, "wb") as wf:
         wf.setnchannels(1)
         wf.setsampwidth(2)
@@ -309,12 +306,10 @@ def _font(filename: str, size: int) -> ImageFont.FreeTypeFont:
 
 
 def _is_deva(ch: str) -> bool:
-    cp = ord(ch)
-    return 0x0900 <= cp <= 0x097F
+    return 0x0900 <= ord(ch) <= 0x097F
 
 
 def _split_runs(text: str) -> list[tuple[str, str]]:
-    """Split text into ('dot'|'deva'|'latin', segment) so zero tofu boxes ever appear."""
     runs = []
     cur_kind, cur_buf = None, []
     for ch in text:
@@ -359,9 +354,12 @@ def _draw_mixed(
     fill: tuple,
     latin_font: str = "Nunito-Bold.ttf",
     anchor_center: bool = False,
+    shadow: bool = False,
 ) -> float:
     if anchor_center:
         x = x - _measure_mixed(draw, text, size, latin_font=latin_font) / 2.0
+    if shadow:
+        _draw_mixed(draw, x + 2, y + 3, text, size, (0, 0, 0, 175), latin_font=latin_font, shadow=False)
     cx = x
     for kind, seg in _split_runs(text):
         if kind == "dot":
@@ -385,19 +383,21 @@ def _fit_size(draw: ImageDraw.ImageDraw, text: str, max_w: int, start_size: int,
 
 
 # ---------------------------------------------------------------------------
-# 3. Video B-roll Frame Extractor (OpenCV-free via ffmpeg!)
+# 3. Video B-roll Extractor (with warm festive grading)
 # ---------------------------------------------------------------------------
 
 def _extract_broll_frames(media_info: dict, target_count: int, out_dir: str) -> list[str]:
-    """Convert a royalty-free video clip or photo into a list of crisp 1080x1920 JPEG frame paths."""
     os.makedirs(out_dir, exist_ok=True)
     m_path = media_info.get("path")
     m_type = media_info.get("type", "image")
 
     if m_path and os.path.exists(m_path) and m_type == "video":
         pattern = os.path.join(out_dir, "br_%04d.jpg")
-        # Crop/scale any orientation cleanly to 1080x1920 portrait with ffmpeg
-        vf = f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},fps={FPS}"
+        # Gentle festive warmth + contrast pop via ffmpeg eq/colorbalance
+        vf = (
+            f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},fps={FPS},"
+            "eq=contrast=1.06:saturation=1.18:brightness=0.01"
+        )
         subprocess.run(
             ["ffmpeg", "-y", "-stream_loop", "-1", "-i", m_path, "-vf", vf, "-frames:v", str(target_count), "-q:v", "3", pattern],
             check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
@@ -408,51 +408,43 @@ def _extract_broll_frames(media_info: dict, target_count: int, out_dir: str) -> 
         if frames:
             return frames
 
-    # Photo or festive gradient fallback (smooth Ken Burns zoom baked into frames)
     bg_img = None
     if m_path and os.path.exists(m_path):
         try:
             src = ImageOps.exif_transpose(Image.open(m_path)).convert("RGB")
             iw, ih = src.size
-            tr = W / H
-            ir = iw / ih
-            if ir > tr:
-                nw, nh = int(ih * tr), ih
-            else:
-                nw, nh = iw, int(iw / tr)
+            tr, ir = W / H, iw / ih
+            nw, nh = (int(ih * tr), ih) if ir > tr else (iw, int(iw / tr))
             left, top = (iw - nw) // 2, (ih - nh) // 2
-            bg_img = src.crop((left, top, left + nw, top + nh)).resize((W + 100, H + 180), Image.Resampling.LANCZOS)
+            bg_img = src.crop((left, top, left + nw, top + nh)).resize((W + 120, H + 210), Image.Resampling.LANCZOS)
         except Exception:
             bg_img = None
 
     if bg_img is None:
-        # Lush crimson-emerald festive gradient fallback
-        bg_img = Image.new("RGB", (W + 100, H + 180))
-        px = bg_img.load()
-        for y in range(H + 180):
-            r = y / (H + 180)
-            px_col = (
-                int(EMERALD_DARK[0] * (1 - r) + CRIMSON_DARK[0] * r),
-                int(EMERALD_DARK[1] * (1 - r) + CRIMSON_DARK[1] * r),
-                int(EMERALD_DARK[2] * (1 - r) + CRIMSON_DARK[2] * r),
+        grad = Image.new("RGB", (1, H + 210))
+        gp = grad.load()
+        for y in range(H + 210):
+            r = y / (H + 210)
+            gp[0, y] = (
+                int(EMERALD_DEEP[0] * (1 - r) + CRIMSON_DEEP[0] * r),
+                int(EMERALD_DEEP[1] * (1 - r) + CRIMSON_DEEP[1] * r),
+                int(EMERALD_DEEP[2] * (1 - r) + CRIMSON_DEEP[2] * r),
             )
-            for x in range(W + 100):
-                px[x, y] = px_col
+        bg_img = grad.resize((W + 120, H + 210), Image.Resampling.BILINEAR)
 
     out_paths = []
     for i in range(target_count):
         prog = i / max(1, target_count - 1)
-        ox = int(50 * prog)
-        oy = int(90 * prog)
-        crop = bg_img.crop((ox, oy, ox + W, oy + H))
+        ox = int(60 * prog)
+        oy = int(105 * prog)
         fp = os.path.join(out_dir, f"fb_{i:04d}.jpg")
-        crop.save(fp, "JPEG", quality=88)
+        bg_img.crop((ox, oy, ox + W, oy + H)).save(fp, "JPEG", quality=88)
         out_paths.append(fp)
     return out_paths
 
 
 # ---------------------------------------------------------------------------
-# 4. Festive Animations (Snow, Fairy Garland, Sparkles, Product Cards)
+# 4. Cinematic Holiday Overlays (Bokeh, Snow, Garland, Sparkles, Wreath)
 # ---------------------------------------------------------------------------
 
 def _ease_out(x: float) -> float:
@@ -460,81 +452,98 @@ def _ease_out(x: float) -> float:
     return 1.0 - (1.0 - x) ** 3
 
 
-def _make_snow_particles(count: int = 58, seed: int = 2026) -> list[dict]:
+def _make_snow(count: int = 64, seed: int = 2026) -> list[dict]:
     rng = random.Random(seed)
     return [
         {
             "x": rng.uniform(0, W),
             "y": rng.uniform(0, H),
-            "r": rng.uniform(3, 9.5),
-            "vy": rng.uniform(55, 165),
-            "sway_a": rng.uniform(14, 42),
+            "r": rng.uniform(2.5, 10.5),
+            "vy": rng.uniform(62, 180),
+            "sway_a": rng.uniform(14, 48),
             "sway_f": rng.uniform(0.7, 1.9),
             "phase": rng.uniform(0, 2 * math.pi),
-            "alpha": rng.randint(120, 235),
+            "alpha": rng.randint(115, 240),
         }
         for _ in range(count)
     ]
 
 
-def _make_sparkles(count: int = 18, seed: int = 77) -> list[dict]:
+def _make_bokeh(count: int = 16, seed: int = 33) -> list[dict]:
+    rng = random.Random(seed)
+    palette = [(255, 215, 110), (255, 128, 92), (255, 240, 195), (150, 232, 170)]
+    return [
+        {
+            "x": rng.uniform(40, W - 40),
+            "y": rng.uniform(120, H - 120),
+            "r": rng.uniform(26, 78),
+            "vy": rng.uniform(-26, -8),
+            "col": palette[i % len(palette)],
+            "alpha": rng.randint(24, 52),
+            "phase": rng.uniform(0, 2 * math.pi),
+        }
+        for i in range(count)
+    ]
+
+
+def _make_sparkles(count: int = 22, seed: int = 77) -> list[dict]:
     rng = random.Random(seed)
     return [
         {
-            "x": rng.uniform(SAFE_LEFT + 15, SAFE_RIGHT - 15),
-            "y": rng.uniform(SAFE_TOP + 30, SAFE_BOTTOM - 30),
-            "size": rng.uniform(8, 22),
-            "speed": rng.uniform(1.8, 3.8),
+            "x": rng.uniform(SAFE_LEFT + 10, SAFE_RIGHT - 10),
+            "y": rng.uniform(SAFE_TOP + 20, SAFE_BOTTOM - 20),
+            "size": rng.uniform(10, 26),
+            "speed": rng.uniform(2.0, 4.2),
             "phase": rng.uniform(0, 2 * math.pi),
         }
         for _ in range(count)
     ]
 
 
-def _draw_snow(overlay: Image.Image, particles: list[dict], t: float) -> None:
-    d = ImageDraw.Draw(overlay)
+def _draw_bokeh(ov: Image.Image, orbs: list[dict], t: float) -> None:
+    d = ImageDraw.Draw(ov)
+    for b in orbs:
+        y = (b["y"] + b["vy"] * t) % (H + 140) - 70
+        x = b["x"] + math.sin(t * 0.6 + b["phase"]) * 22
+        r = b["r"] * (0.9 + 0.14 * math.sin(t * 1.4 + b["phase"]))
+        a = int(b["alpha"] * (0.65 + 0.35 * math.sin(t * 1.8 + b["phase"])))
+        d.ellipse((x - r, y - r, x + r, y + r), fill=b["col"] + (a,))
+
+
+def _draw_snow(ov: Image.Image, particles: list[dict], t: float) -> None:
+    d = ImageDraw.Draw(ov)
     for p in particles:
         y = (p["y"] + p["vy"] * t) % (H + 30) - 15
         x = (p["x"] + math.sin(t * p["sway_f"] + p["phase"]) * p["sway_a"]) % W
         r = p["r"]
         a = p["alpha"]
-        # Soft outer glow + crisp core
-        d.ellipse((x - r * 1.6, y - r * 1.6, x + r * 1.6, y + r * 1.6), fill=(255, 252, 245, a // 4))
+        d.ellipse((x - r * 1.7, y - r * 1.7, x + r * 1.7, y + r * 1.7), fill=(255, 252, 245, a // 4))
         d.ellipse((x - r, y - r, x + r, y + r), fill=(255, 255, 255, a))
 
 
-def _draw_fairy_garland(overlay: Image.Image, t: float) -> None:
-    """Twinkling Christmas fairy lights strung softly along the top safe edge."""
-    d = ImageDraw.Draw(overlay)
+def _draw_fairy_garland(ov: Image.Image, t: float) -> None:
+    d = ImageDraw.Draw(ov)
     y_base = 228
-    pts = []
-    for i in range(17):
-        px = int(30 + i * ((W - 60) / 16))
-        py = int(y_base + 28 * math.sin((i / 16) * math.pi * 2))
-        pts.append((px, py))
-    d.line(pts, fill=(242, 194, 78, 130), width=3)
-    bulb_colors = [(255, 215, 92), (255, 86, 86), (110, 232, 152), (255, 244, 210)]
+    pts = [(int(26 + i * ((W - 52) / 16)), int(y_base + 26 * math.sin((i / 16) * math.pi * 2))) for i in range(17)]
+    d.line(pts, fill=(242, 196, 86, 145), width=3)
+    cols = [(255, 215, 92), (255, 86, 86), (118, 236, 158), (255, 244, 212)]
     for i, (px, py) in enumerate(pts):
-        tw = 0.55 + 0.45 * math.sin(t * 4.2 + i * 0.9)
-        col = bulb_colors[i % len(bulb_colors)]
-        gr = int(16 + 10 * tw)
-        d.ellipse((px - gr, py - gr, px + gr, py + gr), fill=col + (int(85 * tw),))
-        d.ellipse((px - 6, py - 6, px + 6, py + 6), fill=(255, 255, 255, int(230 * tw)))
+        tw = 0.50 + 0.50 * math.sin(t * 4.5 + i * 0.9)
+        gr = int(16 + 12 * tw)
+        d.ellipse((px - gr, py - gr, px + gr, py + gr), fill=cols[i % 4] + (int(95 * tw),))
+        d.ellipse((px - 6, py - 6, px + 6, py + 6), fill=(255, 255, 255, int(235 * tw)))
 
 
-def _draw_sparkles(overlay: Image.Image, sparkles: list[dict], t: float) -> None:
-    d = ImageDraw.Draw(overlay)
+def _draw_sparkles(ov: Image.Image, sparkles: list[dict], t: float) -> None:
+    d = ImageDraw.Draw(ov)
     for sp in sparkles:
         tw = max(0.0, math.sin(t * sp["speed"] + sp["phase"]))
-        if tw < 0.12:
+        if tw < 0.14:
             continue
-        x, y = sp["x"], sp["y"]
-        s = sp["size"] * tw
-        a = int(230 * tw)
-        # 4-point star sparkle
+        x, y, s, a = sp["x"], sp["y"], sp["size"] * tw, int(235 * tw)
         d.polygon(
-            [(x, y - s), (x + s * 0.25, y - s * 0.25), (x + s, y), (x + s * 0.25, y + s * 0.25),
-             (x, y + s), (x - s * 0.25, y + s * 0.25), (x - s, y), (x - s * 0.25, y - s * 0.25)],
+            [(x, y - s), (x + s * 0.24, y - s * 0.24), (x + s, y), (x + s * 0.24, y + s * 0.24),
+             (x, y + s), (x - s * 0.24, y + s * 0.24), (x - s, y), (x - s * 0.24, y - s * 0.24)],
             fill=GOLD_BRIGHT + (a,),
         )
 
@@ -550,91 +559,110 @@ def _prepare_logo(max_size: int = 86) -> Image.Image | None:
     return logo
 
 
-def _prepare_product_card(img_path: str, card_w: int, card_h: int) -> Image.Image:
-    """Crisp rounded product card with champagne-gold border and soft shadow."""
-    pad = 26
-    canvas = Image.new("RGBA", (card_w + pad * 2, card_h + pad * 2), (0, 0, 0, 0))
-    # Shadow
-    sd = ImageDraw.Draw(canvas)
-    sd.rounded_rectangle((pad, pad + 10, pad + card_w, pad + card_h + 10), radius=34, fill=(0, 0, 0, 115))
-    canvas = canvas.filter(ImageFilter.GaussianBlur(14))
+def _prepare_portrait_frame(img_path: str, w: int, h: int, zoom: float = 1.0) -> Image.Image:
+    """Rounded champagne-gold framed portrait with live Ken Burns zoom & top-biased face/hat framing."""
+    pad = 22
+    canvas = Image.new("RGBA", (w + pad * 2, h + pad * 2), (0, 0, 0, 0))
+    ImageDraw.Draw(canvas).rounded_rectangle((pad, pad + 8, pad + w, pad + h + 8), radius=38, fill=(0, 0, 0, 115))
+    canvas = canvas.filter(ImageFilter.GaussianBlur(13))
 
     src = ImageOps.exif_transpose(Image.open(img_path)).convert("RGB")
     iw, ih = src.size
-    tr, ir = card_w / card_h, iw / ih
-    if ir > tr:
-        nw, nh = int(ih * tr), ih
-    else:
-        nw, nh = iw, int(iw / tr)
-    left, top = (iw - nw) // 2, int((ih - nh) * 0.18)
-    top = max(0, min(ih - nh, top))
-    crop = src.crop((left, top, left + nw, top + nh)).resize((card_w, card_h), Image.Resampling.LANCZOS).convert("RGBA")
+    tr, ir = w / h, iw / ih
+    nw, nh = (int(ih * tr), ih) if ir > tr else (iw, int(iw / tr))
+    zw, zh = max(10, int(nw / zoom)), max(10, int(nh / zoom))
+    left = (iw - zw) // 2
+    top = max(0, min(ih - zh, int((ih - zh) * 0.16)))
+    crop = src.crop((left, top, left + zw, top + zh)).resize((w, h), Image.Resampling.LANCZOS).convert("RGBA")
 
-    mask = Image.new("L", (card_w, card_h), 0)
-    ImageDraw.Draw(mask).rounded_rectangle((0, 0, card_w, card_h), radius=32, fill=255)
+    mask = Image.new("L", (w, h), 0)
+    ImageDraw.Draw(mask).rounded_rectangle((0, 0, w, h), radius=36, fill=255)
     canvas.paste(crop, (pad, pad), mask)
-    ImageDraw.Draw(canvas).rounded_rectangle((pad, pad, pad + card_w, pad + card_h), radius=32, outline=GOLD + (240,), width=5)
+    ImageDraw.Draw(canvas).rounded_rectangle((pad, pad, pad + w, pad + h), radius=36, outline=GOLD + (240,), width=5)
     return canvas
 
 
-def _draw_brand_header(overlay: Image.Image, logo: Image.Image | None, badge_text: str) -> None:
-    """Yummy Mithila logo + festive pill strictly inside safe zone (y = SAFE_TOP)."""
-    d = ImageDraw.Draw(overlay)
+def _draw_subtle_brand_bar(ov: Image.Image, logo: Image.Image | None, badge: str) -> None:
+    """Airy, minimal top brand tag + festive badge strictly inside safe zone."""
+    d = ImageDraw.Draw(ov)
     y = SAFE_TOP
-    # Brand pill on left
-    d.rounded_rectangle((SAFE_LEFT, y, SAFE_LEFT + 336, y + 84), radius=42, fill=(14, 24, 18, 225), outline=GOLD + (220,), width=3)
+    d.rounded_rectangle((SAFE_LEFT, y, SAFE_LEFT + 306, y + 74), radius=37, fill=(14, 18, 16, 155), outline=GOLD + (175,), width=2)
     if logo:
-        overlay.alpha_composite(logo, (SAFE_LEFT + 14, y + (84 - logo.height) // 2))
-    _draw_mixed(d, SAFE_LEFT + 100, y + 23, "Yummy Mithila", 29, CREAM, latin_font="FredokaOne-Regular.ttf")
+        ov.alpha_composite(logo, (SAFE_LEFT + 12, y + (74 - logo.height) // 2))
+    _draw_mixed(d, SAFE_LEFT + 82, y + 20, "Yummy Mithila", 26, CREAM, latin_font="FredokaOne-Regular.ttf", shadow=True)
 
-    # Festive badge pill on right
-    bsz = _fit_size(d, badge_text, 270, 22, 16)
-    bw = int(_measure_mixed(d, badge_text, bsz)) + 44
+    bsz = _fit_size(d, badge, 260, 20, 15)
+    bw = int(_measure_mixed(d, badge, bsz)) + 40
     bx = SAFE_RIGHT - bw
-    d.rounded_rectangle((bx, y + 14, SAFE_RIGHT, y + 70), radius=28, fill=CRIMSON + (238,), outline=GOLD_BRIGHT + (230,), width=2)
-    _draw_mixed(d, bx + bw / 2, y + 27, badge_text, bsz, GOLD_BRIGHT, anchor_center=True)
+    d.rounded_rectangle((bx, y + 11, SAFE_RIGHT, y + 63), radius=26, fill=CRIMSON + (210,), outline=GOLD_BRIGHT + (200,), width=2)
+    _draw_mixed(d, bx + bw / 2, y + 23, badge, bsz, GOLD_BRIGHT, anchor_center=True)
 
 
-def _draw_scrim(base: Image.Image, strength_top: int = 125, strength_bottom: int = 175) -> Image.Image:
-    scrim = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    px = scrim.load()
-    for y in range(H):
-        if y < 520:
-            a = int(strength_top * (1.0 - y / 520))
-        elif y > 1060:
-            a = int(strength_bottom * min(1.0, (y - 1060) / 500))
-        else:
-            a = 38
-        row_col = (12, 16, 14, a)
-        for x in range(0, W, 4):
-            px[x, y] = row_col
-    scrim = scrim.resize((W, H), Image.Resampling.NEAREST)
-    # Use clean horizontal gradient fill instead of striped pixels
+def _draw_scrim(base: Image.Image, top_a: int = 105, bottom_a: int = 155) -> Image.Image:
     grad = Image.new("RGBA", (1, H), (0, 0, 0, 0))
     gp = grad.load()
     for y in range(H):
-        if y < 540:
-            a = int(strength_top * (1.0 - y / 540))
-        elif y > 960:
-            a = int(strength_bottom * min(1.0, (y - 960) / 560))
+        if y < 480:
+            a = int(top_a * (1.0 - y / 480))
+        elif y > 1050:
+            a = int(bottom_a * min(1.0, (y - 1050) / 560))
         else:
-            a = 45
-        gp[0, y] = (10, 14, 12, a)
+            a = 20
+        gp[0, y] = (12, 10, 12, a)
     return Image.alpha_composite(base, grad.resize((W, H), Image.Resampling.BILINEAR))
 
 
-def _mix_audio_and_encode(
-    frames_dir: str,
-    jingle_wav: str,
-    vo_wav: str | None,
-    duration_sec: float,
-    out_mp4: str,
-) -> None:
+def _draw_glass_lower_third(ov: Image.Image, title: str, sub: str, p_in: float, t: float, y_base: int = 1140) -> None:
+    """Airy frosted glass caption (NO big opaque black ad rectangle!)."""
+    d = ImageDraw.Draw(ov)
+    dy = int((1 - p_in) * 38)
+    lines = title.split("\n")
+    ty = y_base + dy
+    # Subtle soft radial/pill glow behind text for crisp legibility over bright video
+    h_box = 100 + len(lines) * 68
+    d.rounded_rectangle((SAFE_LEFT + 12, ty - 22, SAFE_RIGHT - 12, ty + h_box), radius=34, fill=(14, 12, 14, int(135 * p_in)), outline=GOLD + (int(110 * p_in),), width=2)
+    for line in lines:
+        tsz = _fit_size(d, line, SAFE_W - 76, 62, 36, latin_font="FredokaOne-Regular.ttf")
+        _draw_mixed(d, SAFE_CX, ty, line, tsz, GOLD_BRIGHT + (int(255 * p_in),), latin_font="FredokaOne-Regular.ttf", anchor_center=True, shadow=True)
+        ty += int(tsz * 1.18)
+    # Delicate gold underline accent
+    lw = int(110 * p_in)
+    if lw > 8:
+        d.line([(SAFE_CX - lw, ty + 10), (SAFE_CX + lw, ty + 10)], fill=GOLD + (int(200 * p_in),), width=3)
+    ssz = _fit_size(d, sub, SAFE_W - 76, 28, 20)
+    _draw_mixed(d, SAFE_CX, ty + 28, sub, ssz, CREAM + (int(245 * p_in),), anchor_center=True, shadow=True)
+
+
+def _draw_wreath_finale(ov: Image.Image, logo: Image.Image | None, t: float, p_in: float) -> None:
+    """Warm, heartfelt Yummy Mithila holiday wreath sign-off (no sales URL!)."""
+    d = ImageDraw.Draw(ov)
+    cy = int(760 + (1 - p_in) * 44)
+    r_outer = 235 + int(8 * math.sin(t * 2.4))
+    # Soft glowing holiday halo + delicate golden rings
+    d.ellipse((SAFE_CX - r_outer - 28, cy - r_outer - 28, SAFE_CX + r_outer + 28, cy + r_outer + 28), fill=CRIMSON + (45,))
+    d.ellipse((SAFE_CX - r_outer, cy - r_outer, SAFE_CX + r_outer, cy + r_outer), fill=(12, 38, 26, int(218 * p_in)), outline=GOLD_BRIGHT + (int(240 * p_in),), width=5)
+    d.ellipse((SAFE_CX - r_outer + 18, cy - r_outer + 18, SAFE_CX + r_outer - 18, cy + r_outer - 18), outline=GOLD + (int(120 * p_in),), width=2)
+    # Festive orbiting dots (like tiny holly berries/golden lights)
+    for k in range(16):
+        ang = t * 0.45 + k * (2 * math.pi / 16)
+        px = SAFE_CX + math.cos(ang) * (r_outer + 1)
+        py = cy + math.sin(ang) * (r_outer + 1)
+        col = CRIMSON if k % 2 == 0 else GOLD_BRIGHT
+        d.ellipse((px - 7, py - 7, px + 7, py + 7), fill=col + (int(235 * p_in),))
+
+    if logo:
+        ov.alpha_composite(logo, (SAFE_CX - logo.width // 2, cy - 135))
+    _draw_mixed(d, SAFE_CX, cy + 4, "Yummy Mithila", 48, GOLD_BRIGHT, latin_font="FredokaOne-Regular.ttf", anchor_center=True, shadow=True)
+    _draw_mixed(d, SAFE_CX, cy + 72, "With love & warmth", 25, CREAM, anchor_center=True)
+    _draw_mixed(d, SAFE_CX, cy + 114, "Merry Christmas!", 28, GOLD, latin_font="FredokaOne-Regular.ttf", anchor_center=True)
+
+
+def _mix_audio_and_encode(frames_dir: str, jingle_wav: str, vo_wav: str | None, duration_sec: float, out_mp4: str) -> None:
     fade_out_st = max(0.5, duration_sec - 1.1)
     if vo_wav and os.path.exists(vo_wav):
         fc = (
-            f"[1:a]volume=0.30,afade=t=in:st=0:d=0.4,afade=t=out:st={fade_out_st:.2f}:d=1.1[mus];"
-            f"[2:a]volume=1.12,highpass=f=70[vo];"
+            f"[1:a]volume=0.34,afade=t=in:st=0:d=0.4,afade=t=out:st={fade_out_st:.2f}:d=1.1[mus];"
+            f"[2:a]volume=1.10,highpass=f=70[vo];"
             f"[mus][vo]amix=inputs=2:duration=first:dropout_transition=2,loudnorm=I=-15:TP=-1.5:LRA=11[aout]"
         )
         cmd = [
@@ -646,7 +674,7 @@ def _mix_audio_and_encode(
             "-filter_complex", fc,
             "-map", "0:v", "-map", "[aout]",
             "-t", f"{duration_sec:.2f}",
-            "-c:v", "libx264", "-pix_fmt", "yuv420p", "-profile:v", "high", "-level", "4.0", "-crf", "21",
+            "-c:v", "libx264", "-pix_fmt", "yuv420p", "-profile:v", "high", "-level", "4.0", "-crf", "20",
             "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart",
             out_mp4,
         ]
@@ -656,9 +684,9 @@ def _mix_audio_and_encode(
             "-framerate", str(FPS),
             "-i", os.path.join(frames_dir, "frame_%04d.jpg"),
             "-stream_loop", "-1", "-i", jingle_wav,
-            "-af", f"volume=0.65,afade=t=in:st=0:d=0.4,afade=t=out:st={fade_out_st:.2f}:d=1.1",
+            "-af", f"volume=0.72,afade=t=in:st=0:d=0.4,afade=t=out:st={fade_out_st:.2f}:d=1.1",
             "-t", f"{duration_sec:.2f}",
-            "-c:v", "libx264", "-pix_fmt", "yuv420p", "-profile:v", "high", "-level", "4.0", "-crf", "21",
+            "-c:v", "libx264", "-pix_fmt", "yuv420p", "-profile:v", "high", "-level", "4.0", "-crf", "20",
             "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart",
             out_mp4,
         ]
@@ -666,7 +694,7 @@ def _mix_audio_and_encode(
 
 
 # ---------------------------------------------------------------------------
-# 5. Story Renderer (story_eve & story_day)
+# 5. Cinematic 3-Beat Story Renderer
 # ---------------------------------------------------------------------------
 
 def render_christmas_story(slot_key: str) -> dict:
@@ -674,13 +702,15 @@ def render_christmas_story(slot_key: str) -> dict:
     os.makedirs(PUBLISHED_DIR, exist_ok=True)
     out_mp4 = os.path.join(PUBLISHED_DIR, cfg["out_mp4"])
     out_cover = os.path.join(PUBLISHED_DIR, cfg["out_cover"])
-    logo = _prepare_logo(62)
-    hero_card = _prepare_product_card(os.path.join(PACKAGING_DIR, cfg["hero_img"]), 490, 555)
-    snow = _make_snow_particles(62, seed=24 if slot_key == "story_eve" else 25)
-    sparkles = _make_sparkles(20, seed=101 if slot_key == "story_eve" else 202)
+    logo_sm = _prepare_logo(54)
+    logo_lg = _prepare_logo(122)
+    hero_path = os.path.join(PACKAGING_DIR, cfg["hero_img"])
+    snow = _make_snow(64, seed=24 if slot_key == "story_eve" else 25)
+    bokeh = _make_bokeh(16, seed=42 if slot_key == "story_eve" else 52)
+    sparkles = _make_sparkles(24, seed=101 if slot_key == "story_eve" else 202)
+    beats = cfg["beats"]
 
     with tempfile.TemporaryDirectory() as tmp:
-        # 1. Voiceover (Puck 1.0x locked for Stories)
         vo_wav, vo_provider = None, "jingle-only"
         try:
             vo_data = generate_scene_voiceovers(
@@ -693,23 +723,21 @@ def render_christmas_story(slot_key: str) -> dict:
                 tail_sec=0.85,
             )
             vo_wav = vo_data["voiceover_path"]
-            duration_sec = max(14.0, min(28.0, vo_data["total_duration"]))
+            duration_sec = max(13.5, min(20.0, vo_data["total_duration"]))
             vo_provider = vo_data.get("provider", "unknown")
         except Exception as e:
             print(f"[christmas] Story VO fallback to festive jingle only: {e}")
-            duration_sec = 16.0
+            duration_sec = 15.0
 
-        # 2. Royalty-free Christmas jingle chimes
         jingle_wav = synthesize_christmas_jingle(
             os.path.join(tmp, "jingle.wav"), melody=cfg["melody"], duration_sec=duration_sec + 1.0
         )
 
-        # 3. Fetch 2 royalty-free Christmas video B-roll clips
+        # Fetch 2 royalty-free Christmas video B-roll clips
         used_ids: set[str] = set()
         stock_ids: list[str] = []
         total_frames = int(duration_sec * FPS)
-        half_f = total_frames // 2
-        broll_frames = []
+        broll_clips = []
         for idx, q in enumerate(cfg["stock_queries"]):
             m = fetch_scene_media(
                 query=q,
@@ -721,76 +749,66 @@ def render_christmas_story(slot_key: str) -> dict:
             )
             if m.get("source_id"):
                 stock_ids.append(m["source_id"])
-            count = half_f if idx == 0 else (total_frames - half_f)
-            broll_frames.extend(_extract_broll_frames(m, count, os.path.join(tmp, f"bf_{idx}")))
+            broll_clips.append(_extract_broll_frames(m, total_frames, os.path.join(tmp, f"bf_{idx}")))
 
-        # 4. Composite 30fps animated frames
         frames_dir = os.path.join(tmp, "frames")
         os.makedirs(frames_dir, exist_ok=True)
+        b1_end = int(total_frames * 0.34)
+        b2_end = int(total_frames * 0.74)
+        fade_f = int(FPS * 0.55)
+
         for fi in range(total_frames):
             t = fi / FPS
-            base = Image.open(broll_frames[fi]).convert("RGBA")
-            base = _draw_scrim(base, strength_top=140, strength_bottom=205)
+            # Smooth cross-dissolve between B-roll clip 0 and clip 1 around midpoint
+            mid = total_frames // 2
+            im0 = Image.open(broll_clips[0][fi]).convert("RGBA")
+            if fi < mid - fade_f // 2:
+                base = im0
+            elif fi > mid + fade_f // 2:
+                base = Image.open(broll_clips[1][fi]).convert("RGBA")
+            else:
+                alpha = (fi - (mid - fade_f // 2)) / max(1, fade_f)
+                im1 = Image.open(broll_clips[1][fi]).convert("RGBA")
+                base = Image.blend(im0, im1, alpha)
 
+            base = _draw_scrim(base, top_a=110, bottom_a=165)
             ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+            _draw_bokeh(ov, bokeh, t)
             _draw_fairy_garland(ov, t)
             _draw_snow(ov, snow, t)
             _draw_sparkles(ov, sparkles, t)
-            _draw_brand_header(ov, logo, cfg["badge"])
+            _draw_subtle_brand_bar(ov, logo_sm, cfg["badge"])
 
-            # Floating hero product card with entrance ease + gentle festive bob
-            p_in = _ease_out(t / 0.85)
-            bob = math.sin(t * 2.1) * 10
-            card_x = SAFE_CX - hero_card.width // 2
-            card_y = int(410 + (1 - p_in) * 55 + bob)
-            # Golden glowing halo ring behind product card
-            halo_r = 250 + int(12 * math.sin(t * 2.8))
-            hd = ImageDraw.Draw(ov)
-            hx, hy = SAFE_CX, card_y + hero_card.height // 2
-            hd.ellipse((hx - halo_r, hy - halo_r, hx + halo_r, hy + halo_r), fill=GOLD + (32,), outline=GOLD_BRIGHT + (95,), width=3)
-            ov.alpha_composite(hero_card, (card_x, card_y))
-
-            # Lower-third festive card (strictly above SAFE_BOTTOM=1465)
-            ct_y = 1095
-            ct_h = 335
-            d = ImageDraw.Draw(ov)
-            d.rounded_rectangle(
-                (SAFE_LEFT, ct_y, SAFE_RIGHT, ct_y + ct_h),
-                radius=36,
-                fill=(18, 22, 20, 228),
-                outline=GOLD + (235,),
-                width=4,
-            )
-            # Shimmer diagonal sweep across lower card
-            cycle = (t % 3.2) / 3.2
-            if cycle < 0.35:
-                sx = int(SAFE_LEFT - 120 + (SAFE_W + 240) * (cycle / 0.35))
-                d.polygon(
-                    [(sx, ct_y + 4), (sx + 64, ct_y + 4), (sx + 16, ct_y + ct_h - 4), (sx - 48, ct_y + ct_h - 4)],
-                    fill=(255, 232, 160, 26),
-                )
-
-            beats = cfg.get("story_beats")
-            if beats:
-                b_idx = min(len(beats) - 1, int((t / max(0.1, duration_sec)) * len(beats)))
-                b_head, b_sub = beats[b_idx]
+            if fi < b1_end:
+                # BEAT 1: Full-screen Christmas magic — breathing title right in the open sky!
+                p = _ease_out(fi / max(1, int(FPS * 0.85)))
+                _draw_glass_lower_third(ov, beats[0]["title"], beats[0]["sub"], p, t, y_base=690)
+            elif fi < b2_end:
+                # BEAT 2: Animated golden-halo reveal of the Santa-dressed Yummy Mithila model!
+                lf = fi - b1_end
+                span = max(1, b2_end - b1_end)
+                p = _ease_out(lf / max(1, int(FPS * 0.70)))
+                zoom = 1.0 + 0.11 * (lf / span)
+                bob = math.sin(t * 2.2) * 9
+                card = _prepare_portrait_frame(hero_path, 520, 590, zoom=zoom)
+                cx_pos = SAFE_CX - card.width // 2
+                cy_pos = int(410 + (1 - p) * 52 + bob)
+                hd = ImageDraw.Draw(ov)
+                hr = 268 + int(14 * math.sin(t * 2.8))
+                hd.ellipse((SAFE_CX - hr, cy_pos + card.height // 2 - hr, SAFE_CX + hr, cy_pos + card.height // 2 + hr), fill=GOLD + (34,), outline=GOLD_BRIGHT + (115,), width=3)
+                ov.alpha_composite(card, (cx_pos, cy_pos))
+                _draw_glass_lower_third(ov, beats[1]["title"], beats[1]["sub"], p, t, y_base=1105)
             else:
-                b_head, b_sub = cfg["headline"], cfg["subline"]
-            h_sz = _fit_size(d, b_head, SAFE_W - 60, 58, 36, latin_font="FredokaOne-Regular.ttf")
-            _draw_mixed(d, SAFE_CX, ct_y + 34, b_head, h_sz, GOLD_BRIGHT, latin_font="FredokaOne-Regular.ttf", anchor_center=True)
-            s_sz = _fit_size(d, b_sub, SAFE_W - 64, 29, 20)
-            _draw_mixed(d, SAFE_CX, ct_y + 114, b_sub, s_sz, CREAM, anchor_center=True)
-
-            # Crimson pill CTA
-            pill_y = ct_y + 178
-            d.rounded_rectangle((SAFE_LEFT + 34, pill_y, SAFE_RIGHT - 34, pill_y + 118), radius=28, fill=CRIMSON + (248,), outline=GOLD_BRIGHT + (220,), width=2)
-            _draw_mixed(d, SAFE_CX, pill_y + 18, cfg["cta_title"], 32, WHITE, latin_font="FredokaOne-Regular.ttf", anchor_center=True)
-            _draw_mixed(d, SAFE_CX, pill_y + 66, cfg["cta_sub"], 23, GOLD_BRIGHT, anchor_center=True)
+                # BEAT 3: Warm holiday wreath sign-off
+                lf = fi - b2_end
+                p = _ease_out(lf / max(1, int(FPS * 0.75)))
+                _draw_wreath_finale(ov, logo_lg, t, p)
+                _draw_glass_lower_third(ov, beats[2]["title"], beats[2]["sub"], p, t, y_base=1145)
 
             frame_rgb = Image.alpha_composite(base, ov).convert("RGB")
-            frame_rgb.save(os.path.join(frames_dir, f"frame_{fi:04d}.jpg"), "JPEG", quality=89)
-            if fi == min(total_frames - 1, int(FPS * 2.5)):
-                frame_rgb.save(out_cover, "JPEG", quality=92)
+            frame_rgb.save(os.path.join(frames_dir, f"frame_{fi:04d}.jpg"), "JPEG", quality=90)
+            if fi == b1_end + int(FPS * 1.2):
+                frame_rgb.save(out_cover, "JPEG", quality=93)
 
         _mix_audio_and_encode(frames_dir, jingle_wav, vo_wav, duration_sec, out_mp4)
 
@@ -812,7 +830,7 @@ def render_christmas_story(slot_key: str) -> dict:
 
 
 # ---------------------------------------------------------------------------
-# 6. Christmas Brand-Integrated Reel Renderer (reel_christmas)
+# 6. Cinematic 4-Scene Christmas Reel Renderer
 # ---------------------------------------------------------------------------
 
 def render_christmas_reel() -> dict:
@@ -820,16 +838,14 @@ def render_christmas_reel() -> dict:
     os.makedirs(PUBLISHED_DIR, exist_ok=True)
     out_mp4 = os.path.join(PUBLISHED_DIR, cfg["out_mp4"])
     out_cover = os.path.join(PUBLISHED_DIR, cfg["out_cover"])
-    logo = _prepare_logo(62)
-    card_1 = _prepare_product_card(os.path.join(PACKAGING_DIR, cfg["hero_img"]), 365, 425)
-    card_2 = _prepare_product_card(os.path.join(PACKAGING_DIR, cfg["hero_img_2"]), 355, 425)
-    card_santa_2 = _prepare_product_card(os.path.join(PACKAGING_DIR, cfg["hero_img_santa_2"]), 470, 535)
-    snow = _make_snow_particles(68, seed=2026)
-    sparkles = _make_sparkles(24, seed=99)
-
+    logo_sm = _prepare_logo(54)
+    logo_lg = _prepare_logo(122)
+    snow = _make_snow(70, seed=2026)
+    bokeh = _make_bokeh(18, seed=88)
+    sparkles = _make_sparkles(26, seed=99)
     scenes = cfg["scenes"]
+
     with tempfile.TemporaryDirectory() as tmp:
-        # 1. Single-shot Aoede 1.0x voiceover across all 4 scenes
         vo_wav, vo_provider = None, "jingle-only"
         try:
             vo_data = generate_scene_voiceovers(
@@ -839,7 +855,7 @@ def render_christmas_reel() -> dict:
                 gemini_voice=cfg["gemini_voice"],
                 style_note=cfg["style_note"],
                 speed_factor=1.0,
-                tail_sec=0.9,
+                tail_sec=0.85,
             )
             vo_wav = vo_data["voiceover_path"]
             scene_wins = vo_data["scenes"]
@@ -848,18 +864,17 @@ def render_christmas_reel() -> dict:
         except Exception as e:
             print(f"[christmas] Reel VO fallback to festive jingle only: {e}")
             scene_wins = [
-                {"start": 0.0, "end": 5.5, "duration": 5.5},
-                {"start": 5.5, "end": 11.5, "duration": 6.0},
-                {"start": 11.5, "end": 18.5, "duration": 7.0},
-                {"start": 18.5, "end": 25.0, "duration": 6.5},
+                {"duration": 4.8},
+                {"duration": 5.2},
+                {"duration": 5.4},
+                {"duration": 5.6},
             ]
-            duration_sec = 25.0
+            duration_sec = 21.0
 
         jingle_wav = synthesize_christmas_jingle(
             os.path.join(tmp, "jingle.wav"), melody=cfg["melody"], duration_sec=duration_sec + 1.0
         )
 
-        # 2. Fetch 4 distinct royalty-free Christmas video B-roll clips
         used_ids: set[str] = set()
         stock_ids: list[str] = []
         frames_dir = os.path.join(tmp, "frames")
@@ -883,75 +898,44 @@ def render_christmas_reel() -> dict:
             for lf in range(n_frames):
                 lt = lf / FPS
                 gt = global_fi / FPS
-                base = Image.open(sc_frames[lf]).convert("RGBA")
-                base = _draw_scrim(base, strength_top=145, strength_bottom=210)
+                p = _ease_out(lt / 0.65)
+                base = _draw_scrim(Image.open(sc_frames[lf]).convert("RGBA"), top_a=110, bottom_a=165)
 
                 ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+                _draw_bokeh(ov, bokeh, gt)
                 _draw_fairy_garland(ov, gt)
                 _draw_snow(ov, snow, gt)
                 _draw_sparkles(ov, sparkles, gt)
-                _draw_brand_header(ov, logo, sc["badge"])
+                _draw_subtle_brand_bar(ov, logo_sm, sc["badge"])
 
-                p_in = _ease_out(lt / 0.65)
-                d = ImageDraw.Draw(ov)
-
-                if si == 1:
-                    # Scene 2: Santa-dressed Yummy Mithila model framing the jar with festive halo!
-                    bob_s = math.sin(gt * 2.1) * 10
-                    sx_pos = SAFE_CX - card_santa_2.width // 2
-                    sy_pos = int(410 + (1 - p_in) * 58 + bob_s)
-                    hr = 248 + int(12 * math.sin(gt * 2.8))
-                    d.ellipse((SAFE_CX - hr, sy_pos + card_santa_2.height // 2 - hr, SAFE_CX + hr, sy_pos + card_santa_2.height // 2 + hr), fill=GOLD + (30,), outline=GOLD_BRIGHT + (100,), width=3)
-                    ov.alpha_composite(card_santa_2, (sx_pos, sy_pos))
-                elif si == 2:
-                    # Scene 3: Hero Brand Integration — dual animated Yummy Mithila product showcase!
-                    bob1 = math.sin(gt * 2.2) * 9
-                    bob2 = math.sin(gt * 2.2 + 1.1) * 9
-                    y_off = int((1 - p_in) * 60)
-                    ov.alpha_composite(card_1, (SAFE_LEFT - 12, int(430 + bob1 + y_off)))
-                    ov.alpha_composite(card_2, (SAFE_RIGHT - card_2.width + 12, int(480 + bob2 + y_off)))
-                elif si == 3:
-                    # Scene 4: Warm Brand Wishes & Order CTA crest
-                    crest_y = int(460 + (1 - p_in) * 40)
-                    d.rounded_rectangle((SAFE_LEFT + 40, crest_y, SAFE_RIGHT - 40, crest_y + 390), radius=42, fill=(14, 48, 32, 232), outline=GOLD_BRIGHT + (240,), width=4)
-                    big_logo = _prepare_logo(132)
-                    if big_logo:
-                        ov.alpha_composite(big_logo, (SAFE_CX - big_logo.width // 2, crest_y + 38))
-                    _draw_mixed(d, SAFE_CX, crest_y + 196, "Yummy Mithila", 52, GOLD_BRIGHT, latin_font="FredokaOne-Regular.ttf", anchor_center=True)
-                    _draw_mixed(d, SAFE_CX, crest_y + 270, "Merry Christmas & Happy New Year", 26, CREAM, anchor_center=True)
-                    _draw_mixed(d, SAFE_CX, crest_y + 322, "With love  •  Always grateful", 23, GOLD, anchor_center=True)
-
-                # Festive Title & Subtitle Card inside safe zone
-                card_y = 1045 if si in (1, 2, 3) else 980
-                card_h = 375
-                d.rounded_rectangle((SAFE_LEFT, card_y, SAFE_RIGHT, card_y + card_h), radius=36, fill=(20, 14, 16, 224), outline=GOLD + (230,), width=4)
-                # Shimmer sweep
-                cycle = (gt % 3.0) / 3.0
-                if cycle < 0.35:
-                    sx = int(SAFE_LEFT - 120 + (SAFE_W + 240) * (cycle / 0.35))
-                    d.polygon([(sx, card_y + 4), (sx + 68, card_y + 4), (sx + 16, card_y + card_h - 4), (sx - 52, card_y + card_h - 4)], fill=(255, 228, 150, 26))
-
-                title_lines = sc["title"].split("\n")
-                ty = card_y + 42
-                for line in title_lines:
-                    tsz = _fit_size(d, line, SAFE_W - 60, 56, 34, latin_font="FredokaOne-Regular.ttf")
-                    _draw_mixed(d, SAFE_CX, ty, line, tsz, GOLD_BRIGHT, latin_font="FredokaOne-Regular.ttf", anchor_center=True)
-                    ty += int(tsz * 1.24)
-
-                sub_y = card_y + 225
-                ssz = _fit_size(d, sc["sub"], SAFE_W - 64, 28, 20)
-                if si == 3:
-                    # Highlighted COMMENT "MAKHANA" auto-DM pill
-                    d.rounded_rectangle((SAFE_LEFT + 34, sub_y - 8, SAFE_RIGHT - 34, sub_y + 84), radius=46, fill=CRIMSON + (248,), outline=GOLD_BRIGHT + (240,), width=3)
-                    _draw_mixed(d, SAFE_CX, sub_y + 22, sc["sub"], ssz, WHITE, anchor_center=True)
+                mode = sc["mode"]
+                if mode == "full_broll":
+                    _draw_glass_lower_third(ov, sc["title"], sc["sub"], p, gt, y_base=690)
+                elif mode == "santa_2":
+                    zoom = 1.0 + 0.10 * (lf / max(1, n_frames))
+                    card_s2 = _prepare_portrait_frame(os.path.join(PACKAGING_DIR, cfg["hero_img_santa_2"]), 505, 575, zoom=zoom)
+                    bob_s = math.sin(gt * 2.1) * 9
+                    sy_pos = int(405 + (1 - p) * 52 + bob_s)
+                    hd = ImageDraw.Draw(ov)
+                    hr = 262 + int(12 * math.sin(gt * 2.8))
+                    hd.ellipse((SAFE_CX - hr, sy_pos + card_s2.height // 2 - hr, SAFE_CX + hr, sy_pos + card_s2.height // 2 + hr), fill=GOLD + (32,), outline=GOLD_BRIGHT + (110,), width=3)
+                    ov.alpha_composite(card_s2, (SAFE_CX - card_s2.width // 2, sy_pos))
+                    _draw_glass_lower_third(ov, sc["title"], sc["sub"], p, gt, y_base=1105)
+                elif mode == "dual_showcase":
+                    zoom = 1.0 + 0.08 * (lf / max(1, n_frames))
+                    c1 = _prepare_portrait_frame(os.path.join(PACKAGING_DIR, cfg["hero_img"]), 375, 445, zoom=zoom)
+                    c2 = _prepare_portrait_frame(os.path.join(PACKAGING_DIR, cfg["hero_img_2"]), 355, 445, zoom=zoom)
+                    y_off = int((1 - p) * 52)
+                    ov.alpha_composite(c1, (SAFE_LEFT - 8, int(430 + math.sin(gt * 2.2) * 8 + y_off)))
+                    ov.alpha_composite(c2, (SAFE_RIGHT - c2.width + 8, int(475 + math.sin(gt * 2.2 + 1.1) * 8 + y_off)))
+                    _draw_glass_lower_third(ov, sc["title"], sc["sub"], p, gt, y_base=1105)
                 else:
-                    d.line([(SAFE_CX - 90, sub_y - 14), (SAFE_CX + 90, sub_y - 14)], fill=GOLD + (180,), width=3)
-                    _draw_mixed(d, SAFE_CX, sub_y + 18, sc["sub"], ssz, CREAM, anchor_center=True)
+                    _draw_wreath_finale(ov, logo_lg, gt, p)
+                    _draw_glass_lower_third(ov, sc["title"], sc["sub"], p, gt, y_base=1145)
 
                 frame_rgb = Image.alpha_composite(base, ov).convert("RGB")
-                frame_rgb.save(os.path.join(frames_dir, f"frame_{global_fi:04d}.jpg"), "JPEG", quality=89)
-                # Save Scene 3 showcase frame as high-CTR Reel cover!
-                if si == 2 and lf == min(n_frames - 1, 20):
+                frame_rgb.save(os.path.join(frames_dir, f"frame_{global_fi:04d}.jpg"), "JPEG", quality=90)
+                if mode == "dual_showcase" and lf == min(n_frames - 1, 22):
                     frame_rgb.save(out_cover, "JPEG", quality=93)
                 global_fi += 1
 
@@ -976,7 +960,6 @@ def render_christmas_reel() -> dict:
 
 
 def is_slot_already_published(slot_key: str) -> bool:
-    """Return True if this exact Christmas 2026 slot was already published in history.json."""
     if not os.path.exists(HISTORY_PATH):
         return False
     try:
@@ -1014,11 +997,8 @@ def wait_until_slot(slot_key: str, lead_seconds: int = 45) -> None:
         return
     release_dt = target_dt - datetime.timedelta(seconds=lead_seconds)
     wait_s = (release_dt - now).total_seconds()
-    if wait_s <= 0:
-        print(f"[christmas] Past/at target {cfg['target_ist']} IST — publishing right away!")
-        return
-    if wait_s > 5400:
-        print(f"[christmas] Wait {wait_s/60:.1f}m > 90m cap — publishing right away.")
+    if wait_s <= 0 or wait_s > 5400:
+        print(f"[christmas] Publishing right away (wait_s={wait_s:.0f}).")
         return
     m, s = divmod(int(wait_s), 60)
     print(f"[christmas] Holding {m}m {s}s until {release_dt.strftime('%H:%M:%S IST')} (target {cfg['target_ist']} IST)...")
@@ -1048,7 +1028,6 @@ def publish_slot(slot_key: str) -> None:
     if meta["mode"] == "post" and ig_media_id:
         post_first_comment(ig_media_id, "Merry Christmas to you and your family! 🎄✨ Drop a 🎅 if you're celebrating today!")
 
-    # Record in history.json so tracking & analytics stay unified
     os.makedirs(os.path.dirname(HISTORY_PATH), exist_ok=True)
     hist = {"posts": [], "stories": [], "used_stock_urls": []}
     if os.path.exists(HISTORY_PATH):
@@ -1068,9 +1047,10 @@ def publish_slot(slot_key: str) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Yummy Mithila Christmas Campaign")
+    parser = argparse.ArgumentParser(description="Yummy Mithila Christmas Campaign (Cinematic Edition)")
     parser.add_argument("--slot", choices=["auto", "story_eve", "reel_christmas", "story_day"], default="auto")
     parser.add_argument("--check-only", action="store_true")
+    parser.add_argument("--force", action="store_true")
     parser.add_argument("--prepare-only", action="store_true")
     parser.add_argument("--wait-only", action="store_true")
     parser.add_argument("--publish-only", action="store_true")
@@ -1086,11 +1066,12 @@ def main() -> None:
         raise
 
     if args.check_only:
-        if is_slot_already_published(slot_key):
+        if not args.force and is_slot_already_published(slot_key):
             print(f"[christmas] Slot {slot_key} already published; skipping so it never repeats.")
             raise SystemExit(1)
         print(f"[christmas] Slot {slot_key} ready to run.")
         return
+
     if args.wait_only:
         if not args.no_wait:
             wait_until_slot(slot_key)
