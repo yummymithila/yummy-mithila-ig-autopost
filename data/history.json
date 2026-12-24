@@ -296,6 +296,17 @@
       "theme": "Cinema Gold",
       "headline": "Swap Oily Couch Snacks",
       "ig_media_id": "17981635719169895"
+    },
+    {
+      "date": "2026-12-24",
+      "day_number": null,
+      "image": "ym_pack_18.jpg",
+      "model_image": null,
+      "music": "lofi_and_chill/02_saffron_dawn.mp3",
+      "music_genre": "lofi_and_chill",
+      "theme": "Terracotta Split",
+      "headline": "Keep Healthy Snacks Visible",
+      "ig_media_id": "18030600803940397"
     }
   ],
   "used_stock_urls": [
@@ -325,6 +336,7 @@
     "unsplash-img:Aug2nVY2x4o",
     "unsplash-img:YYDeTuqUHAs",
     "unsplash-img:OTyDHI9BsGw",
-    "unsplash-img:aDxzwSmY90A"
+    "unsplash-img:aDxzwSmY90A",
+    "coverr-vid:2YB75xfXv9"
   ]
 }
