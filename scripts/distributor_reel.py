@@ -581,50 +581,37 @@ def _fetch_all_scene_media(script: dict, work_dir: str, used_urls: set[str]) -> 
     return media_map, used_coverr
 
 
-def _render_cover(script: dict, jar_path: str, pal: dict, logo_sm: Image.Image | None, out_cover: str) -> None:
-    """High-CTR 1080x1920 Reel Cover optimized for Instagram's 1080x1080 grid center crop."""
+def _render_cover(script: dict, jar_path: str, pal: dict, logo_sm: Image.Image | None, out_cover: str, model_path: str | None = None) -> None:
+    """High-CTR 1080x1920 B2B Reel Cover featuring the real human model LARGE & bright inside the grid crop."""
     is_hi = script["lang"] == "hi"
-    bg = Image.new("RGBA", (W, H), pal["bg"] + (255,))
-    # Softly blurred jar backdrop for rich texture
-    raw_jar = ImageOps.exif_transpose(Image.open(jar_path)).convert("RGB")
-    soft = _crop_cover(raw_jar, W, H, zoom=1.18, y_bias=0.5).filter(ImageFilter.GaussianBlur(26)).convert("RGBA")
-    bg.alpha_composite(soft, (0, 0))
-    bg.alpha_composite(_make_vertical_scrim(W, H, pal["scrim"], [(0.0, 175), (0.5, 195), (1.0, 235)]), (0, 0))
+    hero_path = model_path if (model_path and os.path.exists(model_path)) else jar_path
+    hero_img = ImageOps.exif_transpose(Image.open(hero_path)).convert("RGB")
+    bg = _crop_cover(hero_img, W, H, zoom=1.08, y_bias=0.14).convert("RGBA")
+    # Keep upper portrait bright & unobstructed; darken only the lower third for bold hook copy
+    bg.alpha_composite(_make_vertical_scrim(W, H, pal["scrim"], [(0.0, 26), (0.38, 12), (0.50, 96), (0.64, 214), (0.80, 242), (1.0, 250)]), (0, 0))
 
     draw = ImageDraw.Draw(bg)
-    f_kicker = _load_font("NotoSansDevanagari-Bold.ttf" if is_hi else "Nunito-Bold.ttf", 28)
+    f_kicker = _load_font("NotoSansDevanagari-Bold.ttf" if is_hi else "Nunito-Bold.ttf", 26)
     ktxt = script["kicker"]
     kb = draw.textbbox((0, 0), ktxt, font=f_kicker)
-    bw = kb[2] + 54
-    draw.rounded_rectangle([(W - bw) // 2, 468, (W + bw) // 2, 530], radius=31, fill=pal["accent"])
-    draw.text(((W - kb[2]) // 2, 482 if is_hi else 484), ktxt, font=f_kicker, fill=pal["accent_fg"])
+    bw = kb[2] + 48
+    draw.rounded_rectangle([(W - bw) // 2, 916, (W + bw) // 2, 972], radius=28, fill=pal["accent"])
+    draw.text(((W - kb[2]) // 2, 928 if is_hi else 930), ktxt, font=f_kicker, fill=pal["accent_fg"])
 
-    # Center jar (100% aspect-ratio locked!) + bold headline inside 1080x1080 center crop (y=460..1460)
-    jw, jh = 370, 490
-    jx, jy = (W - jw) // 2, 560
-    jar_fit = _fit_full_jar(jar_path, jw, jh, pad_y_top=0.04, pad_y_bot=0.97)
-    jmask = Image.new("L", (jw, jh), 0)
-    ImageDraw.Draw(jmask).rounded_rectangle([0, 0, jw - 1, jh - 1], radius=48, fill=255)
-    sh = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    sh.paste(Image.new("RGBA", (jw, jh), pal["accent"] + (255,)), (jx + 12, jy + 12), jmask)
-    bg = Image.alpha_composite(bg, sh)
-    bg.paste(jar_fit, (jx, jy), jmask)
-
-    draw = ImageDraw.Draw(bg)
     h_fn = "NotoSansDevanagari-Bold.ttf" if is_hi else "FredokaOne-Regular.ttf"
     b_fn = "NotoSansDevanagari-Bold.ttf" if is_hi else "Nunito-Bold.ttf"
     hl_text = " ".join(script["hook_title"][:2])
-    hl_sz = _fit_mixed_size(hl_text, h_fn, "Nunito-Bold.ttf", 900, 74, 44)
-    _draw_mixed_centered(draw, 1085, hl_text, h_fn, "Nunito-Bold.ttf", hl_sz, pal["ink"], shadow=True)
+    hl_sz = _fit_mixed_size(hl_text, h_fn, "Nunito-Bold.ttf", 900, 76, 44)
+    _draw_mixed_centered(draw, 1004, hl_text, h_fn, "Nunito-Bold.ttf", hl_sz, pal["ink"], shadow=True)
 
     sub_t = script["pitch_title"] + "  •  " + ("कम MOQ" if is_hi else "Low MOQ")
-    sub_w = _measure_mixed(draw, sub_t, b_fn, "Nunito-Bold.ttf", 36)
-    draw.rounded_rectangle([(W - sub_w) // 2 - 28, 1185, (W + sub_w) // 2 + 28, 1255], radius=24, fill=pal["accent"])
-    _draw_mixed_centered(draw, 1198 if is_hi else 1200, sub_t, b_fn, "Nunito-Bold.ttf", 36, pal["accent_fg"], dot_fill=pal["accent_fg"])
+    sub_w = _measure_mixed(draw, sub_t, b_fn, "Nunito-Bold.ttf", 34)
+    draw.rounded_rectangle([(W - sub_w) // 2 - 26, 1118, (W + sub_w) // 2 + 26, 1184], radius=22, fill=pal["accent"])
+    _draw_mixed_centered(draw, 1130 if is_hi else 1132, sub_t, b_fn, "Nunito-Bold.ttf", 34, pal["accent_fg"], dot_fill=pal["accent_fg"])
 
     if logo_sm:
         lx = (W - 260) // 2
-        ly = 1300
+        ly = 1280
         draw.ellipse([lx - 4, ly - 4, lx + 56, ly + 56], fill=(255, 255, 255, 245))
         ls = logo_sm.copy()
         ls.thumbnail((48, 48), Image.Resampling.LANCZOS)
@@ -644,6 +631,7 @@ def _render_video(
     music_path: str | None,
     out_mp4: str,
     fps: int = 30,
+    model_path: str | None = None,
 ) -> float:
     is_hi = script["lang"] == "hi"
     os.makedirs(os.path.dirname(out_mp4), exist_ok=True)
@@ -686,7 +674,7 @@ def _render_video(
     scrim_sol = _make_vertical_scrim(W, H, pal["scrim"], [(0.0, 115), (0.35, 125), (0.65, 195), (1.0, 238)])
     scrim_cta = _make_vertical_scrim(W, H, pal["scrim"], [(0.0, 110), (0.28, 95), (0.56, 185), (1.0, 238)])
 
-    _render_cover(script, jar_path, pal, logo_sm, OUT_COVER)
+    _render_cover(script, jar_path, pal, logo_sm, OUT_COVER, model_path=model_path)
 
     with tempfile.TemporaryDirectory() as vtmp:
         # Prepare video frame sequences / still images per scene
@@ -945,6 +933,16 @@ def _pick_jar(rules: dict, history: dict) -> str:
     return random.choice(pool)
 
 
+def _pick_model(rules: dict, history: dict) -> str | None:
+    models = rules.get("rules", {}).get("model_images") or []
+    valid = [m for m in models if os.path.exists(os.path.join(PACKAGING_DIR, m))]
+    if not valid:
+        return None
+    recent = {r.get("model_image") for r in history.get("reels", [])[-2:]}
+    pool = [m for m in valid if m not in recent] or valid
+    return random.choice(pool)
+
+
 def prepare(lang: str = "auto") -> dict:
     rules = _load_json(RULES_PATH, {})
     history = _load_json(HISTORY_PATH, {"reels": [], "used_stock_ids": []})
@@ -952,6 +950,8 @@ def prepare(lang: str = "auto") -> dict:
     script = _pick_script(history, forced_lang=lang)
     jar_name = _pick_jar(rules, history)
     jar_path = os.path.join(PACKAGING_DIR, jar_name)
+    model_name = _pick_model(rules, history)
+    model_path = os.path.join(PACKAGING_DIR, model_name) if model_name else None
     pal = PALETTES[len(history.get("reels", [])) % len(PALETTES)]
     vo_cfg = rules.get("rules", {}).get("voiceover", {})
 
@@ -967,7 +967,7 @@ def prepare(lang: str = "auto") -> dict:
             tail_sec=0.85,
         )
         music_path = _pick_music()
-        total_dur = _render_video(script, jar_path, pal, vo_data, media_map, music_path, OUT_MP4)
+        total_dur = _render_video(script, jar_path, pal, vo_data, media_map, music_path, OUT_MP4, model_path=model_path)
 
     is_hi = script["lang"] == "hi"
     caption = (

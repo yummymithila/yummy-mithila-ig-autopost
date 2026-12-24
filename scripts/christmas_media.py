@@ -697,6 +697,71 @@ def _mix_audio_and_encode(frames_dir: str, jingle_wav: str, vo_wav: str | None, 
 # 5. Cinematic 3-Beat Story Renderer
 # ---------------------------------------------------------------------------
 
+def _render_christmas_cover(
+    hero_path: str,
+    badge: str,
+    title: str,
+    sub: str,
+    out_path: str,
+    logo_sm: Image.Image | None,
+) -> None:
+    """High-CTR full-bleed Christmas cover with the Santa-dressed model BIG, bright, and unobstructed."""
+    src = ImageOps.exif_transpose(Image.open(hero_path)).convert("RGB")
+    iw, ih = src.size
+    tr, ir = W / H, iw / ih
+    nw, nh = (int(ih * tr), ih) if ir > tr else (iw, int(iw / tr))
+    zoom = 1.06
+    zw, zh = max(10, int(nw / zoom)), max(10, int(nh / zoom))
+    left = (iw - zw) // 2
+    top = max(0, min(ih - zh, int((ih - zh) * 0.14)))
+    base = src.crop((left, top, left + zw, top + zh)).resize((W, H), Image.Resampling.LANCZOS).convert("RGBA")
+
+    # Keep face, Santa hat, smile & jar bright and completely unobstructed; shade lower third only
+    grad = Image.new("RGBA", (1, H), (0, 0, 0, 0))
+    gp = grad.load()
+    stops = [(0.0, 26), (0.40, 10), (0.52, 85), (0.66, 198), (0.84, 232), (1.0, 244)]
+    for y in range(H):
+        yf = y / max(1, H - 1)
+        alpha = stops[-1][1]
+        for i in range(len(stops) - 1):
+            y0, a0 = stops[i]
+            y1, a1 = stops[i + 1]
+            if y0 <= yf <= y1:
+                frac = (yf - y0) / max(1e-6, y1 - y0)
+                alpha = int(a0 + (a1 - a0) * frac)
+                break
+        gp[0, y] = (14, 10, 12, alpha)
+    canvas = Image.alpha_composite(base, grad.resize((W, H), Image.Resampling.BILINEAR))
+    d = ImageDraw.Draw(canvas)
+
+    bsz = _fit_size(d, badge, 420, 24, 18)
+    bw = int(_measure_mixed(d, badge, bsz)) + 44
+    bx = (W - bw) // 2
+    by = 928
+    d.rounded_rectangle((bx, by, bx + bw, by + 50), radius=25, fill=CRIMSON + (235,), outline=GOLD_BRIGHT + (220,), width=2)
+    _draw_mixed(d, W / 2, by + 11, badge, bsz, GOLD_BRIGHT, anchor_center=True)
+
+    ty = 1004
+    for line in title.split("\n"):
+        tsz = _fit_size(d, line, 900, 82, 48, latin_font="FredokaOne-Regular.ttf")
+        _draw_mixed(d, W / 2, ty, line, tsz, GOLD_BRIGHT, latin_font="FredokaOne-Regular.ttf", anchor_center=True, shadow=True)
+        ty += int(tsz * 1.15)
+
+    ssz = _fit_size(d, sub, 820, 30, 22)
+    _draw_mixed(d, W / 2, ty + 16, sub, ssz, CREAM, anchor_center=True, shadow=True)
+
+    if logo_sm:
+        lx = (W - logo_sm.width) // 2 - 118
+        ly = 1300
+        d.ellipse((lx - 4, ly - 4, lx + logo_sm.width + 4, ly + logo_sm.height + 4), fill=CREAM + (245,))
+        canvas.alpha_composite(logo_sm, (lx, ly))
+        _draw_mixed(d, lx + logo_sm.width + 16, ly + 12, "@yummymithila", 28, CREAM, shadow=True)
+    else:
+        _draw_mixed(d, W / 2, 1308, "@yummymithila", 28, CREAM, anchor_center=True, shadow=True)
+
+    canvas.convert("RGB").save(out_path, "JPEG", quality=93)
+
+
 def render_christmas_story(slot_key: str) -> dict:
     cfg = SLOTS[slot_key]
     os.makedirs(PUBLISHED_DIR, exist_ok=True)
@@ -807,9 +872,15 @@ def render_christmas_story(slot_key: str) -> dict:
 
             frame_rgb = Image.alpha_composite(base, ov).convert("RGB")
             frame_rgb.save(os.path.join(frames_dir, f"frame_{fi:04d}.jpg"), "JPEG", quality=90)
-            if fi == b1_end + int(FPS * 1.2):
-                frame_rgb.save(out_cover, "JPEG", quality=93)
 
+        _render_christmas_cover(
+            hero_path=hero_path,
+            badge=cfg["badge"],
+            title=beats[0]["title"],
+            sub=beats[2]["sub"],
+            out_path=out_cover,
+            logo_sm=logo_sm,
+        )
         _mix_audio_and_encode(frames_dir, jingle_wav, vo_wav, duration_sec, out_mp4)
 
     caption = cfg["caption"]
@@ -935,10 +1006,16 @@ def render_christmas_reel() -> dict:
 
                 frame_rgb = Image.alpha_composite(base, ov).convert("RGB")
                 frame_rgb.save(os.path.join(frames_dir, f"frame_{global_fi:04d}.jpg"), "JPEG", quality=90)
-                if mode == "dual_showcase" and lf == min(n_frames - 1, 22):
-                    frame_rgb.save(out_cover, "JPEG", quality=93)
                 global_fi += 1
 
+        _render_christmas_cover(
+            hero_path=os.path.join(PACKAGING_DIR, cfg["hero_img"]),
+            badge=cfg["badge"],
+            title="Merry Christmas!",
+            sub="With love, Team Yummy Mithila",
+            out_path=out_cover,
+            logo_sm=logo_sm,
+        )
         total_dur = global_fi / FPS
         _mix_audio_and_encode(frames_dir, jingle_wav, vo_wav, total_dur, out_mp4)
 

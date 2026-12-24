@@ -454,64 +454,62 @@ def _render_explore_cover(
     logo_sm: Image.Image | None,
 ) -> Image.Image:
     """
-    Create a dedicated high-CTR 1080x1920 Reel Cover optimized for Instagram's
-    Explore page AND 1080x1350 / 1080x1080 profile grid center-crop (all key text
-    and branding live strictly inside y=490..1420!).
+    High-CTR 1080x1920 Reel Cover featuring the real human model BIG, bright, and unobstructed
+    in the upper half of Instagram's 1080x1350 & 1080x1080 grid crops, with bold hook text
+    anchored cleanly in the lower third (y=892..1350).
     """
-    canvas = _crop_cover(bg_img, W, H, zoom=1.06, y_bias=0.35).convert("RGBA")
-    # Rich editorial gradient scrim so cover text pops instantaneously at thumbnail size
+    canvas = _crop_cover(bg_img, W, H, zoom=1.08, y_bias=0.14).convert("RGBA")
+    # Keep upper/mid portrait vivid and bright; darken only the lower third for razor-sharp hook text
     scrim = _make_vertical_scrim(
         W, H, theme["scrim"],
-        [(0.0, 110), (0.24, 95), (0.44, 175), (0.62, 228), (0.80, 242), (1.0, 250)],
+        [(0.0, 28), (0.38, 12), (0.50, 95), (0.64, 212), (0.80, 240), (1.0, 250)],
     )
     canvas.alpha_composite(scrim, (0, 0))
     d = ImageDraw.Draw(canvas)
     accent = theme["accent"]
 
-    # Center-aligned magazine layout inside 1080x1080 crop zone (y=460..1460)
     sc0 = script["scenes"][0]
     badge_txt = f"HEALTH TIPS  •  DAY {day_number:02d}"
-    f_badge = _load_font(fonts["sans_bold"], 30)
+    f_badge = _load_font(fonts["sans_bold"], 26)
     bb = d.textbbox((0, 0), badge_txt, font=f_badge)
-    bw = (bb[2] - bb[0]) + 48
+    bw = (bb[2] - bb[0]) + 42
     bx = (W - bw) // 2
-    by = 535
-    d.rounded_rectangle((bx, by, bx + bw, by + 62), radius=31, fill=accent)
-    d.text((bx + 24, by + 14), badge_txt, font=f_badge, fill=theme["accent_text"])
+    by = 892
+    d.rounded_rectangle((bx, by, bx + bw, by + 54), radius=27, fill=accent)
+    d.text((bx + 21, by + 12), badge_txt, font=f_badge, fill=theme["accent_text"])
 
-    # Big curiosity-gap cover hook (2 lines, huge & unmistakable even at 200px grid width!)
+    # Big curiosity-gap cover hook in lower third so the model's face & jar stay 100% unobstructed
     line1 = (script.get("cover_line1") or sc0.get("line1") or script.get("headline", "HEALTH FACT")).upper()
     line2 = (script.get("cover_line2") or sc0.get("line2") or "KNOW THE TRUTH").upper()
-    f1 = _fit_font(fonts["sans_bold"], line1, 900, 96, 56)
-    f2 = _fit_font(fonts["sans_bold"], line2, 880, 90, 52)
+    f1 = _fit_font(fonts["sans_bold"], line1, 900, 88, 52)
+    f2 = _fit_font(fonts["sans_bold"], line2, 880, 82, 48)
 
     b1 = d.textbbox((0, 0), line1, font=f1)
     x1 = (W - (b1[2] - b1[0])) // 2
-    y1 = 760
-    # Crisp subtle shadow for thumbnail readability
-    d.text((x1 + 3, y1 + 4), line1, font=f1, fill=(0, 0, 0, 180))
+    y1 = 966
+    d.text((x1 + 3, y1 + 4), line1, font=f1, fill=(0, 0, 0, 195))
     d.text((x1, y1), line1, font=f1, fill=WARM_CREAM)
 
     b2 = d.textbbox((0, 0), line2, font=f2)
     w2 = (b2[2] - b2[0])
     x2 = (W - w2) // 2
-    y2 = y1 + (b1[3] - b1[1]) + 34
-    d.rounded_rectangle((x2 - 26, y2 - 14, x2 + w2 + 26, y2 + (b2[3] - b2[1]) + 24), radius=18, fill=accent)
+    y2 = y1 + (b1[3] - b1[1]) + 26
+    d.rounded_rectangle((x2 - 24, y2 - 12, x2 + w2 + 24, y2 + (b2[3] - b2[1]) + 20), radius=16, fill=accent)
     d.text((x2, y2), line2, font=f2, fill=theme["accent_text"])
 
-    # Short sub-hook line inside translucent dark pill (razor-sharp over jar/model/video)
+    # Short sub-hook pill
     sub = script.get("cover_sub") or sc0.get("save_cue") or "The swap most Indians miss"
-    f_cs = _fit_font(fonts["sans_semibold"], sub, 820, 34, 24)
+    f_cs = _fit_font(fonts["sans_semibold"], sub, 820, 30, 22)
     sb = d.textbbox((0, 0), sub, font=f_cs)
     sub_w = sb[2] - sb[0]
     sub_h = sb[3] - sb[1]
     sx = (W - sub_w) // 2
-    sy = y2 + (b2[3] - b2[1]) + 56
+    sy = y2 + (b2[3] - b2[1]) + 44
     d.rounded_rectangle(
-        (sx - 24, sy - 11, sx + sub_w + 24, sy + sub_h + 15),
-        radius=26,
-        fill=(14, 15, 15, 215),
-        outline=accent + (125,),
+        (sx - 22, sy - 10, sx + sub_w + 22, sy + sub_h + 14),
+        radius=24,
+        fill=(14, 15, 15, 220),
+        outline=accent + (140,),
         width=2,
     )
     d.text((sx, sy), sub, font=f_cs, fill=WARM_CREAM)
@@ -519,14 +517,14 @@ def _render_explore_cover(
     # Subtle branded footer inside the 1080x1080 crop bottom edge
     if logo_sm:
         lx = (W - logo_sm.width) // 2 - 115
-        ly = 1280
+        ly = 1296
         d.ellipse((lx - 4, ly - 4, lx + logo_sm.width + 4, ly + logo_sm.height + 4), fill=WARM_CREAM + (245,))
         canvas.alpha_composite(logo_sm, (lx, ly))
         d.text((lx + logo_sm.width + 16, ly + 14), "@yummymithila", font=_load_font(fonts["sans_bold"], 28), fill=WARM_CREAM)
     else:
         ht = "@yummymithila"
         hb = d.textbbox((0, 0), ht, font=_load_font(fonts["sans_bold"], 28))
-        d.text(((W - (hb[2] - hb[0])) // 2, 1290), ht, font=_load_font(fonts["sans_bold"], 28), fill=WARM_CREAM)
+        d.text(((W - (hb[2] - hb[0])) // 2, 1306), ht, font=_load_font(fonts["sans_bold"], 28), fill=WARM_CREAM)
 
     return canvas.convert("RGB")
 
@@ -616,13 +614,8 @@ def render_kinetic_reel(
                     pass
             scene_stills[s_idx] = jar_img if s_idx == 2 else model_img
 
-        # Build dedicated Explore & Grid Cover JPG (alternate between fresh Scene 1 frame & branded model/jar for grid diversity!)
-        if day_number % 3 == 0:
-            cover_bg = model_img
-        elif day_number % 3 == 2:
-            cover_bg = jar_img
-        else:
-            cover_bg = scene_stills[0]
+        # Always feature the real human model prominently & brightly on every Reel Explore/grid cover
+        cover_bg = model_img
         cover_img = _render_explore_cover(cover_bg, script, day_number, theme, fonts, logo_sm)
         cover_img.save(cover_path, "JPEG", quality=93)
 

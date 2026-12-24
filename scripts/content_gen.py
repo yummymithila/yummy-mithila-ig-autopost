@@ -906,7 +906,7 @@ Required Story Arc:
 Strict Script & Media Rules:
 - `voiceover_hi`: **DEVANAGARI HINDI ONLY** for natural pronunciation in Gemini TTS (Aoede). ALWAYS write the brand name as "यमी मिथिला" (never "यम्मी मिथिला").
 - `subtitle_en`: **ROMANISED HINGLISH ONLY** (zero Devanagari!) matching `voiceover_hi` word-for-word 1-to-1 for karaoke sync.
-- `video_query` (Scenes 1, 2, 3): Clean 2-4 word generic English query for Pexels/Pixabay royalty-free video B-roll (e.g., "indian woman eating chips", "pouring tea snack", "healthy nuts bowl", "fitness workout water"). NEVER mention any brand names!
+- `video_query` (Scenes 1, 2, 3): Clean 2-4 word generic English query for Pexels/Pixabay/Coverr royalty-free video B-roll that ALWAYS features **real humans and real-world settings** (e.g., "indian woman drinking chai", "person eating crispy snack", "friends laughing sharing snacks", "family kitchen evening tea", "office worker coffee break"). NEVER use faceless macro/object-only food queries, and NEVER mention any brand names!
 - `cover_line1` & `cover_line2`: Big, high-CTR curiosity-gap cover headline (2-3 words each, MAX 16 chars per line) designed to make Explore-page scrollers tap immediately.
 - Do NOT repeat or closely paraphrase any of these recent topics: {recent_str}
 - Never make medical cure claims and never mention AI.
