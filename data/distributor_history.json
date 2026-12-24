@@ -44,6 +44,21 @@
         "unsplash-img:EtyBBUByPSQ"
       ],
       "ig_media_id": "17922296664542690"
+    },
+    {
+      "date": "2026-12-24",
+      "script_id": "hi_late_supply",
+      "lang": "hi",
+      "palette": "forest_gold",
+      "image": "ym_pack_06.jpg",
+      "vo_provider": "studio-neural:hi-IN-SwaraNeural",
+      "used_stock_ids": [
+        "unsplash-img:OMP05ZliGvY",
+        "coverr-vid:AxSHgGwKa4",
+        "unsplash-img:Pqt1yIF-Fw0",
+        "coverr-vid:wfhcuZSkDe"
+      ],
+      "ig_media_id": "18508183417107125"
     }
   ],
   "used_stock_ids": [
@@ -58,6 +73,10 @@
     "unsplash-img:a85IYeAXgxU",
     "coverr-vid:d1TlvfGhEe",
     "unsplash-img:mP8HvwFA_dw",
-    "unsplash-img:EtyBBUByPSQ"
+    "unsplash-img:EtyBBUByPSQ",
+    "unsplash-img:OMP05ZliGvY",
+    "coverr-vid:AxSHgGwKa4",
+    "unsplash-img:Pqt1yIF-Fw0",
+    "coverr-vid:wfhcuZSkDe"
   ]
 }
