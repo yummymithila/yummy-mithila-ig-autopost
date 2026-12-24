@@ -1,0 +1,91 @@
+name: Christmas Campaign 2026 (Dec 24 1 PM & Dec 25 9 AM / 11 AM IST)
+
+on:
+  schedule:
+    # Thu 2026-12-24 1:00 PM IST (07:30 UTC) — starts 45 min early (12:15 PM IST / 06:45 UTC)
+    - cron: "45 6 24 12 *"
+    # Fri 2026-12-25 9:00 AM IST (03:30 UTC) — starts 45 min early (8:15 AM IST / 02:45 UTC)
+    - cron: "45 2 25 12 *"
+    # Fri 2026-12-25 11:00 AM IST (05:30 UTC) — starts 45 min early (10:15 AM IST / 04:45 UTC)
+    - cron: "45 4 25 12 *"
+  workflow_dispatch:
+    inputs:
+      slot:
+        description: "Slot to run (auto, story_eve, reel_christmas, story_day)"
+        required: false
+        default: "story_eve"
+      publish_now:
+        description: "Skip waiting for target IST time and publish immediately"
+        required: false
+        type: boolean
+        default: false
+
+concurrency:
+  group: yummy-mithila-christmas-2026
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  christmas-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg libraqm-dev
+          pip install -r requirements.txt
+          pip install --upgrade edge-tts
+
+      - name: Render Christmas video
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          COVERR_API_KEY: ${{ secrets.COVERR_API_KEY }}
+          UNSPLASH_ACCESS_KEY: ${{ secrets.UNSPLASH_ACCESS_KEY }}
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+        run: |
+          SLOT="${{ github.event_name == 'schedule' && 'auto' || inputs.slot }}"
+          python scripts/christmas_media.py --slot "$SLOT" --prepare-only
+
+      - name: Host generated Christmas media on GitHub (zero Cloudinary)
+        run: |
+          git config user.name "Yummy Mithila Bot"
+          git config user.email "bot@yummymithila.com"
+          git add published/
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: render christmas campaign media"
+            git pull --rebase origin main
+            git push
+          fi
+
+      - name: Wait until exact IST publish window
+        run: |
+          SLOT="${{ github.event_name == 'schedule' && 'auto' || inputs.slot }}"
+          NO_WAIT="${{ inputs.publish_now && '--no-wait' || '' }}"
+          python scripts/christmas_media.py --slot "$SLOT" --wait-only $NO_WAIT
+
+      - name: Publish Christmas media to Instagram (@yummymithila)
+        env:
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_ACCOUNT_ID: ${{ secrets.IG_ACCOUNT_ID }}
+        run: |
+          SLOT="${{ github.event_name == 'schedule' && 'auto' || inputs.slot }}"
+          python scripts/christmas_media.py --slot "$SLOT" --publish-only
+
+      - name: Save campaign history
+        run: |
+          git add data/history.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: update christmas campaign history"
+            git pull --rebase origin main
+            git push
+          fi
