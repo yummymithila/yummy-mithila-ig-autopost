@@ -314,6 +314,13 @@
       "headline": "Christmas Eve Glow",
       "ig_media_id": "18100918082668752",
       "vo_provider": "studio-neural:hi-IN-MadhurNeural"
+    },
+    {
+      "date": "2026-12-24",
+      "theme": "Christmas Special (story_eve)",
+      "headline": "Christmas Eve Magic",
+      "ig_media_id": "18152641822567089",
+      "vo_provider": "gemini-2.5-flash-preview-tts:Puck (single-shot)"
     }
   ],
   "used_stock_urls": [
