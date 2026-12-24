@@ -109,6 +109,17 @@
       "theme": "Royal Indigo & Amber",
       "headline": "5 PM Craving Weight-Loss Swap",
       "ig_media_id": "17999364864117168"
+    },
+    {
+      "date": "2026-12-24",
+      "day_number": 12,
+      "image": "ym_pack_21.jpg",
+      "model_image": "ym_pack_01.png",
+      "music": "indian_and_world/01_saffron_and_silk.mp3",
+      "music_genre": "indian_and_world",
+      "theme": "Espresso Bronze & Mint",
+      "headline": "Beat 4 PM Office Slump Naturally",
+      "ig_media_id": "17955747072345402"
     }
   ],
   "stories": [
@@ -351,6 +362,8 @@
     "unsplash-img:YYDeTuqUHAs",
     "unsplash-img:OTyDHI9BsGw",
     "unsplash-img:aDxzwSmY90A",
-    "coverr-vid:2YB75xfXv9"
+    "coverr-vid:2YB75xfXv9",
+    "coverr-vid:cMuGKUGlcZ",
+    "unsplash-img:Ftejqt7xHDw"
   ]
 }
