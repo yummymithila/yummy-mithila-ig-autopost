@@ -958,6 +958,23 @@ def render_christmas_reel() -> dict:
     }
 
 
+def is_slot_already_published(slot_key: str) -> bool:
+    """Return True if this exact Christmas 2026 slot was already published in history.json."""
+    if not os.path.exists(HISTORY_PATH):
+        return False
+    try:
+        with open(HISTORY_PATH, "r", encoding="utf-8") as f:
+            hist = json.load(f)
+    except Exception:
+        return False
+    marker = f"Christmas Special ({slot_key})"
+    for bucket in ("posts", "stories"):
+        for item in hist.get(bucket, []):
+            if item.get("theme") == marker and item.get("date") in ("2026-12-24", "2026-12-25"):
+                return True
+    return False
+
+
 def resolve_slot(arg: str) -> str:
     if arg and arg != "auto":
         return arg
@@ -1036,13 +1053,27 @@ def publish_slot(slot_key: str) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Yummy Mithila Christmas Campaign")
     parser.add_argument("--slot", choices=["auto", "story_eve", "reel_christmas", "story_day"], default="auto")
+    parser.add_argument("--check-only", action="store_true")
     parser.add_argument("--prepare-only", action="store_true")
     parser.add_argument("--wait-only", action="store_true")
     parser.add_argument("--publish-only", action="store_true")
     parser.add_argument("--no-wait", action="store_true")
     args = parser.parse_args()
 
-    slot_key = resolve_slot(args.slot)
+    try:
+        slot_key = resolve_slot(args.slot)
+    except RuntimeError as e:
+        if args.check_only:
+            print(f"[christmas] {e}")
+            raise SystemExit(1)
+        raise
+
+    if args.check_only:
+        if is_slot_already_published(slot_key):
+            print(f"[christmas] Slot {slot_key} already published; skipping so it never repeats.")
+            raise SystemExit(1)
+        print(f"[christmas] Slot {slot_key} ready to run.")
+        return
     if args.wait_only:
         if not args.no_wait:
             wait_until_slot(slot_key)
