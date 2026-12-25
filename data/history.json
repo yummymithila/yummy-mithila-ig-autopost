@@ -346,6 +346,17 @@
       "headline": "Merry Christmas Wishes",
       "ig_media_id": "18125034950000338",
       "vo_provider": "studio-neural:hi-IN-MadhurNeural"
+    },
+    {
+      "date": "2026-12-25",
+      "day_number": null,
+      "image": "ym_pack_24.jpg",
+      "model_image": null,
+      "music": "indian_and_world/05 Dancing Fit.mp3",
+      "music_genre": "indian_and_world",
+      "theme": "Terracotta Split",
+      "headline": "Choose Better Cooking Oils",
+      "ig_media_id": "18087079781373375"
     }
   ],
   "used_stock_urls": [
@@ -378,6 +389,7 @@
     "unsplash-img:aDxzwSmY90A",
     "coverr-vid:2YB75xfXv9",
     "coverr-vid:cMuGKUGlcZ",
-    "unsplash-img:Ftejqt7xHDw"
+    "unsplash-img:Ftejqt7xHDw",
+    "unsplash-img:Q6CtNsjdDOY"
   ]
 }
