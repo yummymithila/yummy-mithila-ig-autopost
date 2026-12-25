@@ -1,5 +1,5 @@
 {
-  "fetched_at_ist": "2026-12-24T10:07:10+05:30",
+  "fetched_at_ist": "2026-12-25T10:08:42+05:30",
   "profile": {
     "username": "yummymithila",
     "name": "Yummy Mithila",
@@ -7,41 +7,98 @@
     "website": "https://www.yummymithila.com",
     "followers_count": 446,
     "follows_count": 119,
-    "media_count": 157
+    "media_count": 160
   },
   "account_insights_30d": {
-    "reach": 1988,
-    "views": 6125,
-    "accounts_engaged": 60,
-    "total_interactions": 246,
-    "profile_views": 281,
+    "reach": 2038,
+    "views": 6489,
+    "accounts_engaged": 63,
+    "total_interactions": 287,
+    "profile_views": 286,
     "website_clicks": 11
   },
   "reels_summary": {
-    "reels_checked": 17,
-    "avg_views": 1648.5,
-    "max_views": 8353,
-    "avg_watch_time_sec": 4.01
+    "reels_checked": 19,
+    "avg_views": 1196.6,
+    "max_views": 8355,
+    "avg_watch_time_sec": 4.1
   },
   "insights_permission_note": null,
   "recent_media": [
+    {
+      "timestamp": "2026-12-25T03:32:11+0000",
+      "media_type": "VIDEO",
+      "media_product_type": "REELS",
+      "permalink": "https://www.instagram.com/reel/DhW0YQfOpM5/",
+      "caption_preview": "Merry Christmas from our family to yours! 🎄✨",
+      "like_count": 4,
+      "comments_count": 1,
+      "insights": {
+        "views": 21,
+        "reach": 12,
+        "saved": 0,
+        "shares": 0,
+        "likes": 4,
+        "comments": 1,
+        "ig_reels_avg_watch_time_sec": 7.11,
+        "ig_reels_video_view_total_time_sec": 71.14
+      }
+    },
+    {
+      "timestamp": "2026-12-24T12:29:43+0000",
+      "media_type": "VIDEO",
+      "media_product_type": "REELS",
+      "permalink": "https://www.instagram.com/reel/DhVNHHehwNC/",
+      "caption_preview": "Stop blaming work for 4 PM sleepiness! Refined-flour biscuits spike blood sugar and trigger the cras",
+      "like_count": 8,
+      "comments_count": 1,
+      "insights": {
+        "views": 95,
+        "reach": 78,
+        "saved": 0,
+        "shares": 0,
+        "likes": 8,
+        "comments": 1,
+        "ig_reels_avg_watch_time_sec": 4.28,
+        "ig_reels_video_view_total_time_sec": 334.1
+      }
+    },
+    {
+      "timestamp": "2026-12-24T08:00:09+0000",
+      "media_type": "VIDEO",
+      "media_product_type": "REELS",
+      "permalink": "https://www.instagram.com/reel/DhUuQoohhvJ/",
+      "caption_preview": "FMCG डिस्ट्रीब्यूटर्स की तलाश है जो लेट सप्लाई और हर बार बदलते स्वाद से परेशान हैं।",
+      "like_count": 5,
+      "comments_count": 0,
+      "insights": {
+        "views": 61,
+        "reach": 41,
+        "saved": 0,
+        "shares": 0,
+        "likes": 5,
+        "comments": 0,
+        "ig_reels_avg_watch_time_sec": 5.43,
+        "ig_reels_video_view_total_time_sec": 222.55
+      }
+    },
     {
       "timestamp": "2026-12-23T12:29:45+0000",
       "media_type": "VIDEO",
       "media_product_type": "REELS",
       "permalink": "https://www.instagram.com/reel/DhSoUNNxajN/",
       "caption_preview": "Stop eating this at 5 PM! Fried chips (~530 kcal/100g) cause evening sluggishness, while olive-oil r",
-      "like_count": 6,
+      "like_count": 7,
       "comments_count": 1,
       "insights": {
-        "views": 131,
-        "reach": 97,
+        "views": 150,
+        "reach": 117,
         "saved": 1,
         "shares": 1,
-        "likes": 6,
+        "likes": 7,
         "comments": 1,
-        "ig_reels_avg_watch_time_sec": 3.23,
-        "ig_reels_video_view_total_time_sec": 326.35
+        "ig_reels_avg_watch_time_sec": 3.15,
+        "ig_reels_video_view_total_time_sec": 387.53
       }
     },
     {
@@ -50,17 +107,17 @@
       "media_product_type": "REELS",
       "permalink": "https://www.instagram.com/reel/DhQDnccBe5u/",
       "caption_preview": "Stop blaming work for 4 PM sleepiness! Refined-flour biscuits spike blood sugar and trigger the cras",
-      "like_count": 4,
+      "like_count": 5,
       "comments_count": 1,
       "insights": {
-        "views": 141,
-        "reach": 103,
+        "views": 144,
+        "reach": 107,
         "saved": 0,
         "shares": 0,
-        "likes": 4,
+        "likes": 5,
         "comments": 1,
-        "ig_reels_avg_watch_time_sec": 2.56,
-        "ig_reels_video_view_total_time_sec": 276.42
+        "ig_reels_avg_watch_time_sec": 2.65,
+        "ig_reels_video_view_total_time_sec": 299.42
       }
     },
     {
@@ -69,17 +126,17 @@
       "media_product_type": "REELS",
       "permalink": "https://www.instagram.com/reel/DhPoHGYo045/",
       "caption_preview": "Looking for FMCG distributors tired of working hard on big-name snacks for razor-thin margins.",
-      "like_count": 7,
+      "like_count": 8,
       "comments_count": 0,
       "insights": {
-        "views": 260,
-        "reach": 204,
+        "views": 265,
+        "reach": 209,
         "saved": 0,
         "shares": 1,
-        "likes": 7,
+        "likes": 8,
         "comments": 0,
-        "ig_reels_avg_watch_time_sec": 2.53,
-        "ig_reels_video_view_total_time_sec": 557.52
+        "ig_reels_avg_watch_time_sec": 2.72,
+        "ig_reels_video_view_total_time_sec": 612.17
       }
     },
     {
@@ -107,17 +164,17 @@
       "media_product_type": "REELS",
       "permalink": "https://www.instagram.com/reel/DhNBpYeBNYC/",
       "caption_preview": "FMCG डिस्ट्रीब्यूटर्स की तलाश है जो डेड स्टॉक और धीमी बिक्री वाले स्नैक्स से आगे बढ़ना चाहते हैं।",
-      "like_count": 12,
+      "like_count": 13,
       "comments_count": 2,
       "insights": {
-        "views": 738,
-        "reach": 581,
+        "views": 748,
+        "reach": 588,
         "saved": 0,
         "shares": 3,
-        "likes": 12,
+        "likes": 13,
         "comments": 2,
-        "ig_reels_avg_watch_time_sec": 3.22,
-        "ig_reels_video_view_total_time_sec": 2039.98
+        "ig_reels_avg_watch_time_sec": 3.23,
+        "ig_reels_video_view_total_time_sec": 2068.85
       }
     },
     {
@@ -129,14 +186,14 @@
       "like_count": 8,
       "comments_count": 5,
       "insights": {
-        "views": 138,
-        "reach": 103,
+        "views": 139,
+        "reach": 104,
         "saved": 0,
         "shares": 0,
         "likes": 8,
         "comments": 5,
-        "ig_reels_avg_watch_time_sec": 4.26,
-        "ig_reels_video_view_total_time_sec": 476.68
+        "ig_reels_avg_watch_time_sec": 4.3,
+        "ig_reels_video_view_total_time_sec": 486.05
       }
     },
     {
@@ -148,14 +205,14 @@
       "like_count": 11,
       "comments_count": 1,
       "insights": {
-        "views": 185,
-        "reach": 159,
+        "views": 187,
+        "reach": 161,
         "saved": 0,
         "shares": 0,
         "likes": 11,
         "comments": 1,
-        "ig_reels_avg_watch_time_sec": 4.51,
-        "ig_reels_video_view_total_time_sec": 739.47
+        "ig_reels_avg_watch_time_sec": 4.46,
+        "ig_reels_video_view_total_time_sec": 740.56
       }
     },
     {
@@ -224,14 +281,14 @@
       "like_count": 21,
       "comments_count": 0,
       "insights": {
-        "views": 351,
-        "reach": 264,
+        "views": 354,
+        "reach": 270,
         "saved": 0,
         "shares": 0,
         "likes": 21,
         "comments": 0,
         "ig_reels_avg_watch_time_sec": 2.99,
-        "ig_reels_video_view_total_time_sec": 811.12
+        "ig_reels_video_view_total_time_sec": 815.31
       }
     },
     {
@@ -243,7 +300,7 @@
       "like_count": 15,
       "comments_count": 0,
       "insights": {
-        "views": 245,
+        "views": 246,
         "reach": 181,
         "saved": 0,
         "shares": 0,
@@ -262,14 +319,14 @@
       "like_count": 27,
       "comments_count": 5,
       "insights": {
-        "views": 3495,
-        "reach": 2049,
+        "views": 3501,
+        "reach": 2055,
         "saved": 0,
         "shares": 6,
         "likes": 27,
         "comments": 5,
         "ig_reels_avg_watch_time_sec": 2.71,
-        "ig_reels_video_view_total_time_sec": 7542.71
+        "ig_reels_video_view_total_time_sec": 7563.69
       }
     },
     {
@@ -281,14 +338,14 @@
       "like_count": 159,
       "comments_count": 32,
       "insights": {
-        "views": 8353,
-        "reach": 5947,
+        "views": 8355,
+        "reach": 5952,
         "saved": 4,
         "shares": 5,
         "likes": 159,
         "comments": 32,
         "ig_reels_avg_watch_time_sec": 6.79,
-        "ig_reels_video_view_total_time_sec": 46249.85
+        "ig_reels_video_view_total_time_sec": 46259.58
       }
     },
     {
@@ -300,8 +357,8 @@
       "like_count": 39,
       "comments_count": 2,
       "insights": {
-        "views": 1836,
-        "reach": 867,
+        "views": 1837,
+        "reach": 869,
         "saved": 0,
         "shares": 3,
         "likes": 39,
@@ -317,14 +374,14 @@
       "like_count": 47,
       "comments_count": 16,
       "insights": {
-        "views": 3767,
+        "views": 3768,
         "reach": 2234,
         "saved": 3,
         "shares": 31,
         "likes": 47,
         "comments": 16,
         "ig_reels_avg_watch_time_sec": 5.58,
-        "ig_reels_video_view_total_time_sec": 17902.34
+        "ig_reels_video_view_total_time_sec": 17902.95
       }
     },
     {
@@ -336,67 +393,14 @@
       "like_count": 52,
       "comments_count": 3,
       "insights": {
-        "views": 4131,
+        "views": 4133,
         "reach": 2460,
         "saved": 1,
         "shares": 9,
         "likes": 52,
         "comments": 3,
-        "ig_reels_avg_watch_time_sec": 4.39,
-        "ig_reels_video_view_total_time_sec": 15831.25
-      }
-    },
-    {
-      "timestamp": "2026-05-24T06:36:54+0000",
-      "media_type": "IMAGE",
-      "media_product_type": "FEED",
-      "permalink": "https://www.instagram.com/p/DYtimNNx-g2/",
-      "caption_preview": "POV: Global leaders bhi ab Mithila ka taste ignore nahi kar paa rahe 😌✨",
-      "like_count": 33,
-      "comments_count": 4,
-      "insights": {
-        "views": 1437,
-        "reach": 832,
-        "saved": 1,
-        "shares": 3,
-        "likes": 33,
-        "comments": 4
-      }
-    },
-    {
-      "timestamp": "2026-04-24T04:56:42+0000",
-      "media_type": "IMAGE",
-      "media_product_type": "FEED",
-      "permalink": "https://www.instagram.com/p/DXgHIwukdsF/",
-      "caption_preview": "Healthy snacks ka sawaal… aur jawab sirf ek 😌",
-      "like_count": 27,
-      "comments_count": 0,
-      "insights": {
-        "views": 3452,
-        "reach": 2319,
-        "saved": 1,
-        "shares": 4,
-        "likes": 27,
-        "comments": 0
-      }
-    },
-    {
-      "timestamp": "2026-04-13T03:17:11+0000",
-      "media_type": "VIDEO",
-      "media_product_type": "REELS",
-      "permalink": "https://www.instagram.com/reel/DXDnLplkcBj/",
-      "caption_preview": "Unhealthy or Healthy? Choice is your! ✌🏻",
-      "like_count": 66,
-      "comments_count": 14,
-      "insights": {
-        "views": 5521,
-        "reach": 3466,
-        "saved": 0,
-        "shares": 11,
-        "likes": 66,
-        "comments": 14,
-        "ig_reels_avg_watch_time_sec": 7.45,
-        "ig_reels_video_view_total_time_sec": 33469.16
+        "ig_reels_avg_watch_time_sec": 4.4,
+        "ig_reels_video_view_total_time_sec": 15856.42
       }
     }
   ]
