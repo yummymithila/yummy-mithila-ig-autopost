@@ -1,15 +1,17 @@
 {
-  "slot": "story_eve",
-  "mode": "story",
-  "headline": "Christmas Eve Magic",
-  "media_rel_path": "published/christmas_story_eve.mp4",
-  "cover_rel_path": "published/christmas_story_eve.jpg",
-  "caption": "Twinkling lights, warm hugs & Christmas Eve magic ✨🎄\n\nWishing you the coziest evening!\n— Team Yummy Mithila ❤️\n\n#ChristmasEve #MerryChristmas #HolidayMagic #YummyMithila\n\nVideos by Coverr (coverr.co)",
-  "duration": 16.6,
-  "vo_provider": "gemini-2.5-flash-preview-tts:Puck (single-shot)",
+  "slot": "reel_christmas",
+  "mode": "post",
+  "headline": "Merry Christmas from Yummy Mithila",
+  "media_rel_path": "published/christmas_reel.mp4",
+  "cover_rel_path": "published/christmas_reel_cover.jpg",
+  "caption": "Merry Christmas from our family to yours! 🎄✨\n\nWishing you twinkling lights, loud laughter, warm hugs, and memories that stay long after the tree comes down.\n\nWith love, Team Yummy Mithila ❤️\n\n#MerryChristmas #Christmas2026 #SeasonGreetings #HolidayCheer #YummyMithila\n\nVideos by Coverr (coverr.co)",
+  "duration": 37.1,
+  "vo_provider": "studio-neural:hi-IN-SwaraNeural",
   "stock_ids": [
-    "coverr-vid:ZwUbUp2vT7",
-    "unsplash-img:h3j6VN5JckM"
+    "coverr-vid:89v0t7T9Tc",
+    "unsplash-img:NHIL0GjiJ9Q",
+    "unsplash-img:7BpuzmcxlHU",
+    "coverr-vid:WYAJhNnN0Z"
   ],
-  "date": "2026-12-24"
+  "date": "2026-12-25"
 }
