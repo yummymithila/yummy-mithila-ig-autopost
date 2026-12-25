@@ -1,17 +1,15 @@
 {
-  "slot": "reel_christmas",
-  "mode": "post",
-  "headline": "Merry Christmas from Yummy Mithila",
-  "media_rel_path": "published/christmas_reel.mp4",
-  "cover_rel_path": "published/christmas_reel_cover.jpg",
-  "caption": "Merry Christmas from our family to yours! 🎄✨\n\nWishing you twinkling lights, loud laughter, warm hugs, and memories that stay long after the tree comes down.\n\nWith love, Team Yummy Mithila ❤️\n\n#MerryChristmas #Christmas2026 #SeasonGreetings #HolidayCheer #YummyMithila\n\nVideos by Coverr (coverr.co)",
-  "duration": 37.1,
-  "vo_provider": "studio-neural:hi-IN-SwaraNeural",
+  "slot": "story_day",
+  "mode": "story",
+  "headline": "Merry Christmas Wishes",
+  "media_rel_path": "published/christmas_story_day.mp4",
+  "cover_rel_path": "published/christmas_story_day.jpg",
+  "caption": "Merry Christmas from our family to yours! 🎄✨\nWishing you warmth, laughter, and cozy moments all season long.\n\n#MerryChristmas #SeasonGreetings #YummyMithila\n\nVideos by Coverr (coverr.co)",
+  "duration": 20.0,
+  "vo_provider": "studio-neural:hi-IN-MadhurNeural",
   "stock_ids": [
-    "coverr-vid:89v0t7T9Tc",
-    "unsplash-img:NHIL0GjiJ9Q",
-    "unsplash-img:7BpuzmcxlHU",
-    "coverr-vid:WYAJhNnN0Z"
+    "coverr-vid:0GSlN4eDyW",
+    "unsplash-img:7c8UuVYHHBw"
   ],
   "date": "2026-12-25"
 }
