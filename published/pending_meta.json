@@ -1,20 +1,17 @@
 {
-  "date": "2026-12-24",
-  "mode": "post",
-  "day_number": 12,
-  "image": "ym_pack_21.jpg",
-  "model_image": "ym_pack_01.png",
-  "music": "indian_and_world/01_saffron_and_silk.mp3",
+  "date": "2026-12-25",
+  "mode": "story",
+  "image": "ym_pack_24.jpg",
+  "music": "indian_and_world/05 Dancing Fit.mp3",
   "music_genre": "indian_and_world",
-  "theme": "Espresso Bronze & Mint",
-  "headline": "Beat 4 PM Office Slump Naturally",
-  "caption": "Stop blaming work for 4 PM sleepiness! Refined-flour biscuits spike blood sugar and trigger the crash. Switch to low-glycemic roasted makhana for clean focus till 7 PM.\n\nSearch 'Yummy Mithila' on Flipkart and tag your office desk buddy!\n\nComment MAKHANA (or your favourite flavour) and we'll DM you all 4 direct Flipkart links!\n\n#YummyMithila #MakhanaBenefits #HealthySnacking #RoastedMakhana #FoxNuts #GuiltFreeSnacking #MithilaTaste #IndianSuperfood #HealthySnacksIndia #BuyOnFlipkart\n\nVideos by Coverr (coverr.co)",
+  "theme": "Terracotta Split",
+  "headline": "Choose Better Cooking Oils",
+  "caption": "",
   "is_video": true,
-  "media_rel_path": "published/latest_post.mp4",
-  "cover_rel_path": "published/latest_post.jpg",
+  "media_rel_path": "published/latest_story.mp4",
   "stock_ids": [
-    "coverr-vid:cMuGKUGlcZ",
-    "unsplash-img:Ftejqt7xHDw"
+    "unsplash-img:Q6CtNsjdDOY"
   ],
-  "vo_provider": "gemini-2.5-flash-preview-tts:Aoede (single-shot)"
+  "vo_provider": "gemini-2.5-flash-preview-tts:Puck (single-shot)",
+  "vo_error": null
 }
