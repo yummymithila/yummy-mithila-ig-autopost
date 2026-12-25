@@ -339,6 +339,13 @@
       "headline": "Christmas Eve Magic",
       "ig_media_id": "18152641822567089",
       "vo_provider": "gemini-2.5-flash-preview-tts:Puck (single-shot)"
+    },
+    {
+      "date": "2026-12-25",
+      "theme": "Christmas Special (story_day)",
+      "headline": "Merry Christmas Wishes",
+      "ig_media_id": "18125034950000338",
+      "vo_provider": "studio-neural:hi-IN-MadhurNeural"
     }
   ],
   "used_stock_urls": [
