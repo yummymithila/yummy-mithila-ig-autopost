@@ -1,16 +1,16 @@
 {
-  "date": "2026-12-25",
+  "date": "2026-12-26",
   "mode": "story",
-  "image": "ym_pack_24.jpg",
-  "music": "indian_and_world/05 Dancing Fit.mp3",
-  "music_genre": "indian_and_world",
-  "theme": "Terracotta Split",
-  "headline": "Choose Better Cooking Oils",
+  "image": "ym_pack_01.png",
+  "music": "funk_and_groove/24 Cherry on Top.mp3",
+  "music_genre": "funk_and_groove",
+  "theme": "Royal Indigo Pop",
+  "headline": "Skip The Sugar Rollercoaster",
   "caption": "",
   "is_video": true,
   "media_rel_path": "published/latest_story.mp4",
   "stock_ids": [
-    "unsplash-img:Q6CtNsjdDOY"
+    "unsplash-img:HyHw8mVBR9I"
   ],
   "vo_provider": "gemini-2.5-flash-preview-tts:Puck (single-shot)",
   "vo_error": null
