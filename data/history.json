@@ -379,6 +379,17 @@
       "theme": "Royal Indigo Pop",
       "headline": "Skip The Sugar Rollercoaster",
       "ig_media_id": "18405565570201450"
+    },
+    {
+      "date": "2026-12-26",
+      "day_number": null,
+      "image": "ym_pack_21.jpg",
+      "model_image": null,
+      "music": "lofi_and_chill/13 Sleepy Cat.mp3",
+      "music_genre": "lofi_and_chill",
+      "theme": "Botanical Journal",
+      "headline": "One Clean Snack For All",
+      "ig_media_id": "17893251624691117"
     }
   ],
   "used_stock_urls": [
@@ -416,6 +427,7 @@
     "unsplash-img:HyHw8mVBR9I",
     "unsplash-img:ab9TGOltBTE",
     "unsplash-img:60OjWX9_gU0",
-    "unsplash-img:jAUXnzY2DkM"
+    "unsplash-img:jAUXnzY2DkM",
+    "unsplash-img:fiEtzBz4K1Y"
   ]
 }
