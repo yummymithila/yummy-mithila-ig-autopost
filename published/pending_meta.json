@@ -1,21 +1,17 @@
 {
   "date": "2026-12-26",
-  "mode": "post",
-  "day_number": 14,
+  "mode": "story",
   "image": "ym_pack_21.jpg",
-  "model_image": "ym_model_02.jpg",
-  "music": "happy_and_upbeat/09 Feeling Happy.mp3",
-  "music_genre": "happy_and_upbeat",
-  "theme": "Deep Terracotta & Cream",
-  "headline": "Clean Kids Tiffin Snack Upgrade",
-  "caption": "Stop packing oily chips in kids' tiffin! Excess salt and palm oil dull kids' appetite for real meals. Homemade olive-oil roasted makhana gives fun crunch with real nutrition.\n\nSearch 'Yummy Mithila' on Flipkart—Minty Salted, Cream & Onion, Tomato Twist & Fiery Peri!\n\nComment MAKHANA (or your favourite flavour) and we'll DM you all 4 direct Flipkart links!\n\n#YummyMithila #MakhanaBenefits #HealthySnacking #RoastedMakhana #FoxNuts #GuiltFreeSnacking #MithilaTaste #IndianSuperfood #HealthySnacksIndia #BuyOnFlipkart",
+  "music": "lofi_and_chill/13 Sleepy Cat.mp3",
+  "music_genre": "lofi_and_chill",
+  "theme": "Botanical Journal",
+  "headline": "One Clean Snack For All",
+  "caption": "",
   "is_video": true,
-  "media_rel_path": "published/latest_post.mp4",
-  "cover_rel_path": "published/latest_post.jpg",
+  "media_rel_path": "published/latest_story.mp4",
   "stock_ids": [
-    "unsplash-img:ab9TGOltBTE",
-    "unsplash-img:60OjWX9_gU0",
-    "unsplash-img:jAUXnzY2DkM"
+    "unsplash-img:fiEtzBz4K1Y"
   ],
-  "vo_provider": "gemini-2.5-flash-preview-tts:Aoede (single-shot)"
+  "vo_provider": "studio-neural:hi-IN-MadhurNeural",
+  "vo_error": null
 }
