@@ -357,6 +357,17 @@
       "theme": "Terracotta Split",
       "headline": "Choose Better Cooking Oils",
       "ig_media_id": "18087079781373375"
+    },
+    {
+      "date": "2026-12-26",
+      "day_number": null,
+      "image": "ym_pack_01.png",
+      "model_image": null,
+      "music": "funk_and_groove/24 Cherry on Top.mp3",
+      "music_genre": "funk_and_groove",
+      "theme": "Royal Indigo Pop",
+      "headline": "Skip The Sugar Rollercoaster",
+      "ig_media_id": "18405565570201450"
     }
   ],
   "used_stock_urls": [
@@ -390,6 +401,7 @@
     "coverr-vid:2YB75xfXv9",
     "coverr-vid:cMuGKUGlcZ",
     "unsplash-img:Ftejqt7xHDw",
-    "unsplash-img:Q6CtNsjdDOY"
+    "unsplash-img:Q6CtNsjdDOY",
+    "unsplash-img:HyHw8mVBR9I"
   ]
 }
