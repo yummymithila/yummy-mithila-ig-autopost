@@ -127,6 +127,17 @@
       "headline": "Merry Christmas from Yummy Mithila",
       "ig_media_id": "18146316403619669",
       "vo_provider": "studio-neural:hi-IN-SwaraNeural"
+    },
+    {
+      "date": "2026-12-26",
+      "day_number": 14,
+      "image": "ym_pack_21.jpg",
+      "model_image": "ym_model_02.jpg",
+      "music": "happy_and_upbeat/09 Feeling Happy.mp3",
+      "music_genre": "happy_and_upbeat",
+      "theme": "Deep Terracotta & Cream",
+      "headline": "Clean Kids Tiffin Snack Upgrade",
+      "ig_media_id": "18404308657161479"
     }
   ],
   "stories": [
@@ -402,6 +413,9 @@
     "coverr-vid:cMuGKUGlcZ",
     "unsplash-img:Ftejqt7xHDw",
     "unsplash-img:Q6CtNsjdDOY",
-    "unsplash-img:HyHw8mVBR9I"
+    "unsplash-img:HyHw8mVBR9I",
+    "unsplash-img:ab9TGOltBTE",
+    "unsplash-img:60OjWX9_gU0",
+    "unsplash-img:jAUXnzY2DkM"
   ]
 }
