@@ -44,6 +44,7 @@
     "bmV3X2lnX2RtX2l0ZAW06MTpJR01lc3NhZA2VJRDoxNzg0MTQ3NTMzODY2MDU3NjozNDAyODIzNjY4NDE3MTAzMDEyNDQyNTkyMTQ1MTA3NjIyMzQyNTk6MzMxMjk0NDg1Njc3ODM1NjA3ODA1MDY1NTcxMzQ2Njc3NzYZD",
     "bmV3X2lnX2RtX2l0ZAW06MTpJR01lc3NhZA2VJRDoxNzg0MTQ3NTMzODY2MDU3NjozNDAyODIzNjY4NDE3MTAzMDEyNDQyNTkyNzIzNzMzMjM2NzA3MDQ6MzMwMjI5NDg1ODQ5NTkyNTYxMzk1NDc4NzU3Mzk2OTcxNTIZD",
     "bmV3X2lnX2RtX2l0ZAW06MTpJR01lc3NhZA2VJRDoxNzg0MTQ3NTMzODY2MDU3NjozNDAyODIzNjY4NDE3MTAzMDEyNDQyNTkzMTU5OTc3MjkxOTg4MzY6MzMxNTAxOTYyMTA3NTE0MTM5NDUyMDU3MTc4MTk0NTc1MzYZD",
+    "bmV3X2lnX2RtX2l0ZAW06MTpJR01lc3NhZA2VJRDoxNzg0MTQ3NTMzODY2MDU3NjozNDAyODIzNjY4NDE3MTAzMDEyNDQyNTkzMzY1NDUxMjA0MzUzNjI6MzMxNzYwODI3MjE0MzM1MTIwNjYxODUwMDMyODY5MjEyMTYZD",
     "bmV3X2lnX2RtX2l0ZAW06MTpJR01lc3NhZA2VJRDoxNzg0MTQ3NTMzODY2MDU3NjozNDAyODIzNjY4NDE3MTAzMDEyNDQyNjAxMjQ0ODk4NDY4Njk0MTU6MzI5NDc0MDgwNTMwNzI2MjEzMTI5MDA2NTc1Njk1OTUzOTIZD",
     "bmV3X2lnX2RtX2l0ZAW06MTpJR01lc3NhZA2VJRDoxNzg0MTQ3NTMzODY2MDU3NjozNDAyODIzNjY4NDE3MTAzMDEyNDQyNjAyNTk5NTAxNDI4ODM0MDg6MzMxNjE2MzU1NDYzNTA2ODQ1ODczNjQ1NjMwODA0NDU5NTIZD",
     "bmV3X2lnX2RtX2l0ZAW06MTpJR01lc3NhZA2VJRDoxNzg0MTQ3NTMzODY2MDU3NjozNDAyODIzNjY4NDE3MTAzMDEyNDQyNjE1MDA1MjQ1MzgwNzc4ODk6MzI5MTI3ODc5OTQzMjUxMzU0MTY5MDk5NDQ1OTg4MjI5MTIZD",
@@ -66,8 +67,10 @@
     "bmV3X2lnX2RtX2l0ZAW06MTpJR01lc3NhZA2VJRDoxNzg0MTQ3NTMzODY2MDU3NjozNDAyODIzNjY4NDE3MTAzMDEyNDQyNzYwMzU5MDM1MTU1OTgyNjU6MzMxNTQ3MDUxODMyNzI1NTYzMTU1NDk2OTQyMzQxOTgwMTYZD",
     "bmV3X2lnX2RtX2l0ZAW06MTpJR01lc3NhZA2VJRDoxNzg0MTQ3NTMzODY2MDU3NjozNDAyODIzNjY4NDE3MTAzMDEyNDQyNzYwNjA5OTYxMjE1OTgyNjU6MzI4NTE5ODczNzI5NjYzNTM0MjMzMDU5ODUwMDIzMDc1ODQZD"
   ],
-  "last_checked_utc": "2026-12-28T16:56:57.673700+00:00",
-  "last_notes": [],
+  "last_checked_utc": "2026-12-28T17:40:15.487504+00:00",
+  "last_notes": [
+    "RECENT dm blocked by Meta window (makhananutri): 17841475338660576/messages HTTP 400 (code=10, subcode=2534022): (#10) This message is sent outside of allowed window. | me/messages HTTP 400 (code=100, subcode=33): Unsupported post request. Object with ID 'me' does not exist, cannot be loaded due to missing permissions, or does not support this operation. Please read the Graph API documentation at https://developers.facebook.com/docs/graph-api"
+  ],
   "public_reply_ids": [
     "17868587139646731",
     "17910145101287547",
@@ -103,13 +106,6 @@
     "18616234504047746"
   ],
   "last_dm_debug": [
-    {
-      "status": "SKIP_RECENT_WINDOW",
-      "kind": "dm",
-      "user": "ritik._.anand",
-      "time": "2026-12-22T08:50:11+0000",
-      "detail": "17841475338660576/messages HTTP 400 (code=10, subcode=2534022): (#10) This message is sent outside of allowed window. | me/messages HTTP 400 (code=100, subcode=33): Unsupported post request. Object with ID 'me' does not exist, cannot be loaded due to missing permissions, or does not support this operation. Please read the Graph API documentation at https://developers.facebook.com/docs/graph-api"
-    },
     {
       "status": "SKIP_RECENT_WINDOW",
       "kind": "dm",
@@ -157,6 +153,13 @@
       "kind": "dm",
       "user": "ritik._.anand",
       "time": "2026-12-28T12:13:38+0000",
+      "detail": "17841475338660576/messages HTTP 400 (code=10, subcode=2534022): (#10) This message is sent outside of allowed window. | me/messages HTTP 400 (code=100, subcode=33): Unsupported post request. Object with ID 'me' does not exist, cannot be loaded due to missing permissions, or does not support this operation. Please read the Graph API documentation at https://developers.facebook.com/docs/graph-api"
+    },
+    {
+      "status": "SKIP_RECENT_WINDOW",
+      "kind": "dm",
+      "user": "makhananutri",
+      "time": "2026-12-28T17:30:48+0000",
       "detail": "17841475338660576/messages HTTP 400 (code=10, subcode=2534022): (#10) This message is sent outside of allowed window. | me/messages HTTP 400 (code=100, subcode=33): Unsupported post request. Object with ID 'me' does not exist, cannot be loaded due to missing permissions, or does not support this operation. Please read the Graph API documentation at https://developers.facebook.com/docs/graph-api"
     }
   ]
