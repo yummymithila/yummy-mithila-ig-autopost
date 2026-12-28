@@ -423,6 +423,17 @@
       "theme": "Terracotta Split",
       "headline": "Keep Night Snacks Light",
       "ig_media_id": "18119603354141758"
+    },
+    {
+      "date": "2026-12-28",
+      "day_number": null,
+      "image": "ym_jar_09.jpg",
+      "model_image": null,
+      "music": "happy_and_upbeat/12 I'm Hungry.mp3",
+      "music_genre": "happy_and_upbeat",
+      "theme": "Royal Indigo Pop",
+      "headline": "Read The Back Of The Pack",
+      "ig_media_id": "17902044585415329"
     }
   ],
   "used_stock_urls": [
@@ -466,6 +477,7 @@
     "unsplash-img:4ckTrPZzPgk",
     "unsplash-img:mgQY3Fru0vU",
     "unsplash-img:jeSymagK5Tw",
-    "unsplash-img:JvMt4fFgta4"
+    "unsplash-img:JvMt4fFgta4",
+    "unsplash-img:dXGl11H1Kbg"
   ]
 }
