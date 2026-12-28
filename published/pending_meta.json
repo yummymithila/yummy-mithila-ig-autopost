@@ -1,17 +1,21 @@
 {
   "date": "2026-12-28",
-  "mode": "story",
-  "image": "ym_jar_09.jpg",
-  "music": "happy_and_upbeat/12 I'm Hungry.mp3",
-  "music_genre": "happy_and_upbeat",
-  "theme": "Royal Indigo Pop",
-  "headline": "Read The Back Of The Pack",
-  "caption": "",
+  "mode": "post",
+  "day_number": 16,
+  "image": "ym_pack_12.jpg",
+  "model_image": "ym_pack_01.png",
+  "music": "reels_beats/20 House Vibez.mp3",
+  "music_genre": "reels_beats",
+  "theme": "Espresso Bronze & Mint",
+  "headline": "Palm Oil Trap In Packaged Snacks",
+  "caption": "Stop buying snacks before flipping the pack! Most supermarket chips & bhujia use refined palm oil. Olive-oil roasted makhana gives you zero trans fat, antioxidants, and clean crunch.\n\nSearch 'Yummy Mithila' on Flipkart for 100% homemade olive-oil roasted makhana!\n\nComment MAKHANA (or your favourite flavour) and we'll DM you all 4 direct Flipkart links!\n\n#YummyMithila #MakhanaBenefits #HealthySnacking #RoastedMakhana #FoxNuts #GuiltFreeSnacking #MithilaTaste #IndianSuperfood #HealthySnacksIndia #BuyOnFlipkart",
   "is_video": true,
-  "media_rel_path": "published/latest_story.mp4",
+  "media_rel_path": "published/latest_post.mp4",
+  "cover_rel_path": "published/latest_post.jpg",
   "stock_ids": [
-    "unsplash-img:dXGl11H1Kbg"
+    "unsplash-img:ZouNrDx0JaU",
+    "unsplash-img:Fji510XHh4c",
+    "unsplash-img:aokmHy-3l2M"
   ],
-  "vo_provider": "studio-neural:hi-IN-MadhurNeural",
-  "vo_error": null
+  "vo_provider": "gemini-2.5-flash-preview-tts:Aoede (single-shot)"
 }
