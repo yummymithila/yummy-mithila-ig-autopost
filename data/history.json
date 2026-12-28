@@ -445,6 +445,17 @@
       "theme": "Royal Indigo Pop",
       "headline": "Read The Back Of The Pack",
       "ig_media_id": "17902044585415329"
+    },
+    {
+      "date": "2026-12-28",
+      "day_number": null,
+      "image": "ym_pack_12.jpg",
+      "model_image": null,
+      "music": "lofi_and_chill/15 Serene View.mp3",
+      "music_genre": "lofi_and_chill",
+      "theme": "Botanical Journal",
+      "headline": "Be Kind To Your Gut",
+      "ig_media_id": "18120600572024315"
     }
   ],
   "used_stock_urls": [
@@ -492,6 +503,7 @@
     "unsplash-img:dXGl11H1Kbg",
     "unsplash-img:ZouNrDx0JaU",
     "unsplash-img:Fji510XHh4c",
-    "unsplash-img:aokmHy-3l2M"
+    "unsplash-img:aokmHy-3l2M",
+    "unsplash-img:0p1iYK3ep-I"
   ]
 }
