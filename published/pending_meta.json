@@ -1,17 +1,17 @@
 {
-  "date": "2026-12-27",
+  "date": "2026-12-28",
   "mode": "story",
-  "image": "ym_pack_07.jpg",
-  "music": "lofi_and_chill/14 Sweet September.mp3",
-  "music_genre": "lofi_and_chill",
-  "theme": "Terracotta Split",
-  "headline": "Keep Night Snacks Light",
+  "image": "ym_jar_09.jpg",
+  "music": "happy_and_upbeat/12 I'm Hungry.mp3",
+  "music_genre": "happy_and_upbeat",
+  "theme": "Royal Indigo Pop",
+  "headline": "Read The Back Of The Pack",
   "caption": "",
   "is_video": true,
   "media_rel_path": "published/latest_story.mp4",
   "stock_ids": [
-    "unsplash-img:JvMt4fFgta4"
+    "unsplash-img:dXGl11H1Kbg"
   ],
-  "vo_provider": "gemini-2.5-flash-preview-tts:Puck (single-shot)",
+  "vo_provider": "studio-neural:hi-IN-MadhurNeural",
   "vo_error": null
 }
