@@ -59,6 +59,21 @@
         "coverr-vid:wfhcuZSkDe"
       ],
       "ig_media_id": "18508183417107125"
+    },
+    {
+      "date": "2026-12-29",
+      "script_id": "en_copycat_brands",
+      "lang": "en",
+      "palette": "terracotta_cream",
+      "image": "ym_pack_21.jpg",
+      "vo_provider": "gemini-2.5-flash-preview-tts:Aoede (single-shot)",
+      "used_stock_ids": [
+        "coverr-vid:joq7AcVco0",
+        "unsplash-img:FKPZb9_ql_g",
+        "unsplash-img:NvZuKy9mV3A",
+        "unsplash-img:ETqK4jBdXR8"
+      ],
+      "ig_media_id": "17919476496588834"
     }
   ],
   "used_stock_ids": [
@@ -77,6 +92,10 @@
     "unsplash-img:OMP05ZliGvY",
     "coverr-vid:AxSHgGwKa4",
     "unsplash-img:Pqt1yIF-Fw0",
-    "coverr-vid:wfhcuZSkDe"
+    "coverr-vid:wfhcuZSkDe",
+    "coverr-vid:joq7AcVco0",
+    "unsplash-img:FKPZb9_ql_g",
+    "unsplash-img:NvZuKy9mV3A",
+    "unsplash-img:ETqK4jBdXR8"
   ]
 }
