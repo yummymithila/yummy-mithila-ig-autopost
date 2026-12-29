@@ -1,0 +1,129 @@
+name: New Year 2027 Campaign (One-Time Only — Dec 31 & Jan 1 IST)
+
+on:
+  schedule:
+    # One-time campaign: Dec 31, 2026 & Jan 1, 2027 (starts 45 min early to absorb queue lag)
+    # Thu 2026-12-31 11:00 AM IST (05:30 UTC) -> 10:15 AM IST (04:45 UTC)
+    - cron: "45 4 31 12 *"
+    # Thu 2026-12-31 8:30 PM IST (15:00 UTC) -> 7:45 PM IST (14:15 UTC)
+    - cron: "15 14 31 12 *"
+    # Fri 2027-01-01 9:00 AM IST (03:30 UTC) -> 8:15 AM IST (02:45 UTC)
+    - cron: "45 2 1 1 *"
+    # Fri 2027-01-01 11:00 AM IST (05:30 UTC) -> 10:15 AM IST (04:45 UTC)
+    - cron: "45 4 1 1 *"
+    # Fri 2027-01-01 6:00 PM IST (12:30 UTC) -> 5:15 PM IST (11:45 UTC)
+    - cron: "45 11 1 1 *"
+  workflow_dispatch:
+    inputs:
+      slot:
+        description: "Slot to run (auto, story_nye_morning, story_nye_evening, reel_newyear_morning, story_newyear_morning, reel_newyear_swap)"
+        required: false
+        default: "story_nye_morning"
+      publish_now:
+        description: "Skip waiting for target IST time and publish immediately"
+        required: false
+        type: boolean
+        default: false
+
+concurrency:
+  group: yummy-mithila-newyear-2027
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  newyear-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: One-time 2026-12-31 / 2027-01-01 guard
+        id: guard
+        run: |
+          IST_DATE=$(TZ=Asia/Kolkata date +"%Y-%m-%d")
+          EVENT="${{ github.event_name }}"
+          if [ "$EVENT" = "schedule" ] && [ "$IST_DATE" != "2026-12-31" ] && [ "$IST_DATE" != "2027-01-01" ]; then
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "New Year 2027 campaign already ended (IST date is $IST_DATE); skipping permanently."
+            exit 0
+          fi
+          echo "run=true" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Python
+        if: steps.guard.outputs.run == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        if: steps.guard.outputs.run == 'true'
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg libraqm-dev
+          pip install -r requirements.txt
+          pip install --upgrade edge-tts
+
+      - name: Check if slot already published
+        if: steps.guard.outputs.run == 'true'
+        id: dedup
+        run: |
+          SLOT="${{ github.event_name == 'schedule' && 'auto' || inputs.slot }}"
+          FORCE="${{ (github.event_name == 'workflow_dispatch' && inputs.publish_now) && '--force' || '' }}"
+          if python scripts/new_year_media.py --slot "$SLOT" --check-only $FORCE; then
+            echo "proceed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "proceed=false" >> "$GITHUB_OUTPUT"
+            echo "Slot already published or out of campaign window — skipping."
+          fi
+
+      - name: Render New Year video (STRICT Gemini Aoede/Puck voice lock)
+        if: steps.guard.outputs.run == 'true' && steps.dedup.outputs.proceed == 'true'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          COVERR_API_KEY: ${{ secrets.COVERR_API_KEY }}
+          UNSPLASH_ACCESS_KEY: ${{ secrets.UNSPLASH_ACCESS_KEY }}
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+          STRICT_GEMINI_TTS: "1"
+        run: |
+          SLOT="${{ github.event_name == 'schedule' && 'auto' || inputs.slot }}"
+          python scripts/new_year_media.py --slot "$SLOT" --prepare-only
+
+      - name: Host generated New Year media on GitHub (zero Cloudinary)
+        if: steps.guard.outputs.run == 'true' && steps.dedup.outputs.proceed == 'true'
+        run: |
+          git config user.name "Yummy Mithila Bot"
+          git config user.email "bot@yummymithila.com"
+          git add published/
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: render new year 2027 campaign media"
+            git pull --rebase origin main
+            git push
+          fi
+
+      - name: Wait until exact IST publish window
+        if: steps.guard.outputs.run == 'true' && steps.dedup.outputs.proceed == 'true'
+        run: |
+          SLOT="${{ github.event_name == 'schedule' && 'auto' || inputs.slot }}"
+          NO_WAIT="${{ inputs.publish_now && '--no-wait' || '' }}"
+          python scripts/new_year_media.py --slot "$SLOT" --wait-only $NO_WAIT
+
+      - name: Publish New Year media to Instagram (@yummymithila)
+        if: steps.guard.outputs.run == 'true' && steps.dedup.outputs.proceed == 'true'
+        env:
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_ACCOUNT_ID: ${{ secrets.IG_ACCOUNT_ID }}
+        run: |
+          SLOT="${{ github.event_name == 'schedule' && 'auto' || inputs.slot }}"
+          python scripts/new_year_media.py --slot "$SLOT" --publish-only
+
+      - name: Save campaign history
+        if: steps.guard.outputs.run == 'true' && steps.dedup.outputs.proceed == 'true'
+        run: |
+          git add data/history.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: update new year 2027 campaign history"
+            git pull --rebase origin main
+            git push
+          fi

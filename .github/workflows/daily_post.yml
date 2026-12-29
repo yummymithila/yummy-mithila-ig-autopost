@@ -37,7 +37,19 @@ jobs:
           pip install -r requirements.txt
           pip install --upgrade edge-tts
 
+      - name: Skip regular 6 PM reel on New Year Day (replaced by New Year habit swap reel)
+        id: ny_gate
+        run: |
+          IST_DATE=$(TZ=Asia/Kolkata date +"%Y-%m-%d")
+          if [ "$IST_DATE" = "2027-01-01" ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "New Year 6 PM Reel replaces regular daily Reel — skipping regular run."
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Generate animated Post
+        if: steps.ny_gate.outputs.skip != 'true'
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           COVERR_API_KEY: ${{ secrets.COVERR_API_KEY }}
@@ -46,6 +58,7 @@ jobs:
         run: python scripts/main.py --mode post --prepare-only
 
       - name: Host generated media on GitHub (zero Cloudinary)
+        if: steps.ny_gate.outputs.skip != 'true'
         run: |
           git config user.name "Yummy Mithila Bot"
           git config user.email "bot@yummymithila.com"
@@ -57,6 +70,7 @@ jobs:
           fi
 
       - name: Wait until exact 6:00 PM IST publish window
+        if: steps.ny_gate.outputs.skip != 'true'
         env:
           SKIP_IF_POSTED_TODAY: ${{ (github.event_name == 'schedule' || inputs.target_ist != '') && '1' || '0' }}
         run: |
@@ -64,6 +78,7 @@ jobs:
           python scripts/wait_until_ist.py --mode post --target "$TARGET" --lead-seconds 45
 
       - name: Publish Post to Instagram (@yummymithila)
+        if: steps.ny_gate.outputs.skip != 'true'
         env:
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
           IG_ACCOUNT_ID: ${{ secrets.IG_ACCOUNT_ID }}
@@ -71,6 +86,7 @@ jobs:
         run: python scripts/main.py --mode post --publish-only
 
       - name: Save 7-day non-repeat history
+        if: steps.ny_gate.outputs.skip != 'true'
         run: |
           git add data/history.json published/
           if ! git diff --cached --quiet; then

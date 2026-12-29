@@ -39,7 +39,7 @@ jobs:
           pip install -r requirements.txt
           pip install --upgrade edge-tts
 
-      - name: Skip regular 11 AM story on Christmas Day (replaced by Christmas story)
+      - name: Skip regular stories replaced by holiday campaigns
         id: xmas_gate
         run: |
           IST_NOW=$(TZ=Asia/Kolkata date +"%Y-%m-%d %H")
@@ -48,6 +48,12 @@ jobs:
           if [ "$DATE_PART" = "2026-12-25" ] && [ "$HOUR_PART" -lt 15 ]; then
             echo "skip=true" >> "$GITHUB_OUTPUT"
             echo "Christmas 11 AM story replaces regular morning story — skipping regular run."
+          elif [ "$DATE_PART" = "2026-12-31" ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "NYE 11 AM & 8:30 PM stories replace regular stories — skipping regular run."
+          elif [ "$DATE_PART" = "2027-01-01" ] && [ "$HOUR_PART" -lt 15 ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "New Year 11 AM story replaces regular morning story — skipping regular run."
           else
             echo "skip=false" >> "$GITHUB_OUTPUT"
           fi

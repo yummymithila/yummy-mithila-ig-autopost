@@ -388,8 +388,12 @@ def generate_scene_voiceovers(
                     paced_clips.append(paced)
                 scene_clips = paced_clips
 
-    # Tier 3: Studio-mastered neural fallback (locked gender — never silently swap male/female voices!)
+    # Tier 3: Studio-mastered neural fallback (disabled when STRICT_GEMINI_TTS=1; locked gender!)
     if not scene_clips:
+        if os.environ.get("STRICT_GEMINI_TTS", "0").strip() == "1":
+            raise RuntimeError(
+                f"STRICT_GEMINI_TTS=1: Gemini TTS ({gemini_voice}) failed across all models; refusing robotic edge-tts fallback."
+            )
         voice_candidates = [voice]
         last_err = None
         for v_try in voice_candidates:
