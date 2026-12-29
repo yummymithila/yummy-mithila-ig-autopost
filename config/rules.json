@@ -24,7 +24,15 @@
     "model_images": [
       "ym_pack_01.png",
       "ym_model_02.jpg",
-      "ym_pack_24.jpg"
+      "ym_pack_24.jpg",
+      "ym_model_peri_6612.jpg",
+      "ym_model_peri_6613.jpg",
+      "ym_model_peri_6614.jpg",
+      "ym_model_peri_6615.jpg",
+      "ym_model_peri_6618.jpg",
+      "ym_model_peri_6619.jpg",
+      "ym_model_peri_6620.jpg",
+      "ym_model_peri_6623.jpg"
     ],
     "branded_jar_images": [
       "ym_pack_02.jpg",
@@ -35,7 +43,8 @@
       "ym_pack_18.jpg",
       "ym_pack_21.jpg",
       "ym_jar_08.jpg",
-      "ym_jar_09.jpg"
+      "ym_jar_09.jpg",
+      "ym_model_peri_6622.jpg"
     ],
     "voiceover": {
       "enabled": true,

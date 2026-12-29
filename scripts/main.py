@@ -261,8 +261,29 @@ def prepare(mode: str, dry_run: bool = False, skip_if_posted_today: bool = False
                     "scene2_fried_snacks.jpg",
                     "scene3_roasted_makhana.jpg",
                 ]
+                cons_broll_dir = os.path.join(ROOT, "assets", "broll", "consumer")
+                local_cons_clips = (
+                    sorted(
+                        os.path.join(cons_broll_dir, f)
+                        for f in os.listdir(cons_broll_dir)
+                        if not f.startswith(".") and f.lower().endswith(".mp4")
+                    )
+                    if os.path.isdir(cons_broll_dir)
+                    else []
+                )
                 stock_media = {}
                 for i_s, fb_name in enumerate(stock_fallbacks):
+                    # Use authentic local Yummy Mithila slow-mo / Flipkart packing B-roll on Scene 3 (product reveal)
+                    if i_s == 2 and local_cons_clips:
+                        pick_lp = random.choice(local_cons_clips)
+                        res_m = {
+                            "type": "video",
+                            "path": pick_lp,
+                            "source_id": f"local-cons:{os.path.basename(pick_lp)}",
+                        }
+                        stock_media[f"scene{i_s + 1}"] = res_m
+                        new_stock_ids.append(res_m["source_id"])
+                        continue
                     sc_i = reel_script["scenes"][i_s]
                     q = sc_i.get("video_query") or sc_i.get("stock_query", "")
                     vid_out = os.path.join(vo_tmp, f"broll_s{i_s + 1}.mp4")
@@ -370,15 +391,35 @@ def prepare(mode: str, dry_run: bool = False, skip_if_posted_today: bool = False
         with tempfile.TemporaryDirectory() as st_tmp:
             used_stock_urls = set(history.get("used_stock_urls", []))
             st_q = copy_data.get("video_query") or copy_data.get("stock_query", "healthy snack bowl")
-            st_media = fetch_scene_media(
-                query=st_q,
-                video_out=os.path.join(st_tmp, "story_broll.mp4"),
-                photo_out=os.path.join(st_tmp, "story_stock.jpg"),
-                used_urls=used_stock_urls,
-                prefer_video=True,
-                allow_wikimedia=False,
-                fallback_filename="scene3_roasted_makhana.jpg",
+            story_idx_check = len(history.get("stories", []))
+            cons_broll_dir = os.path.join(ROOT, "assets", "broll", "consumer")
+            local_cons_clips = (
+                sorted(
+                    os.path.join(cons_broll_dir, f)
+                    for f in os.listdir(cons_broll_dir)
+                    if not f.startswith(".") and f.lower().endswith(".mp4")
+                )
+                if os.path.isdir(cons_broll_dir)
+                else []
             )
+            # Alternate Stories between authentic Yummy Mithila consumer B-roll videos and royalty-free stock media
+            if local_cons_clips and (story_idx_check % 2 == 0):
+                pick_st_lp = local_cons_clips[story_idx_check % len(local_cons_clips)]
+                st_media = {
+                    "type": "video",
+                    "path": pick_st_lp,
+                    "source_id": f"local-cons:{os.path.basename(pick_st_lp)}",
+                }
+            else:
+                st_media = fetch_scene_media(
+                    query=st_q,
+                    video_out=os.path.join(st_tmp, "story_broll.mp4"),
+                    photo_out=os.path.join(st_tmp, "story_stock.jpg"),
+                    used_urls=used_stock_urls,
+                    prefer_video=True,
+                    allow_wikimedia=False,
+                    fallback_filename="scene3_roasted_makhana.jpg",
+                )
             if st_media.get("source_id"):
                 story_stock_ids.append(st_media["source_id"])
             default_vo_beats = [

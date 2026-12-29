@@ -552,11 +552,41 @@ def _draw_brand_bar(canvas: Image.Image, kicker: str, pal: dict, is_hi: bool, gl
     _draw_mixed(draw, (SAFE_RIGHT - pw + 20, y + (19 if is_hi else 20)), kicker, k_hi, "Nunito-Bold.ttf", 22, pal["accent_fg"])
 
 
+DIST_BROLL_DIR = os.path.join(ROOT, "assets", "broll", "distributor")
+
+
+def _list_local_broll(folder: str) -> list[str]:
+    if not os.path.isdir(folder):
+        return []
+    return sorted(
+        os.path.join(folder, f)
+        for f in os.listdir(folder)
+        if not f.startswith(".") and f.lower().endswith(".mp4")
+    )
+
+
 def _fetch_all_scene_media(script: dict, work_dir: str, used_urls: set[str]) -> tuple[dict, list[str]]:
-    """Fetch royalty-free MP4 video (Coverr) or HD portrait photo (Unsplash/Wikimedia) for each scene."""
+    """Use real Yummy Mithila bulk/labelling/dispatch B-roll from assets/broll/distributor/ paired with royalty-free stock."""
     media_map = {}
     used_coverr = []
+    local_clips = _list_local_broll(DIST_BROLL_DIR)
+    random.shuffle(local_clips)
+    # Assign real local distributor B-roll to s1 (hook) and s4 (CTA/proof), rotating through all clips in distributor/
+    local_slots = {}
+    if local_clips:
+        local_slots["s1"] = local_clips[0]
+        if len(local_clips) > 1:
+            local_slots["s4"] = local_clips[1]
+        if len(local_clips) > 2:
+            local_slots["s3"] = local_clips[2]
+
     for key in ("s1", "s2", "s3", "s4"):
+        if key in local_slots:
+            lp = local_slots[key]
+            got = {"type": "video", "path": lp, "source_id": f"local-dist:{os.path.basename(lp)}"}
+            media_map[key] = got
+            print(f"[distributor_reel] Media {key}: local-video -> {os.path.basename(lp)}")
+            continue
         queries = script.get("media_queries", {}).get(key, [])
         got = {"type": "image", "path": None, "source_id": None}
         for q in queries:
