@@ -1,19 +1,19 @@
 {
-  "date": "2026-12-24",
-  "script_id": "hi_late_supply",
-  "lang": "hi",
-  "palette": "forest_gold",
-  "image": "ym_pack_06.jpg",
-  "duration": 43.8,
-  "vo_provider": "studio-neural:hi-IN-SwaraNeural",
+  "date": "2026-12-29",
+  "script_id": "en_copycat_brands",
+  "lang": "en",
+  "palette": "terracotta_cream",
+  "image": "ym_pack_21.jpg",
+  "duration": 31.18,
+  "vo_provider": "gemini-2.5-flash-preview-tts:Aoede (single-shot)",
   "vo_error": null,
   "used_stock_ids": [
-    "unsplash-img:OMP05ZliGvY",
-    "coverr-vid:AxSHgGwKa4",
-    "unsplash-img:Pqt1yIF-Fw0",
-    "coverr-vid:wfhcuZSkDe"
+    "coverr-vid:joq7AcVco0",
+    "unsplash-img:FKPZb9_ql_g",
+    "unsplash-img:NvZuKy9mV3A",
+    "unsplash-img:ETqK4jBdXR8"
   ],
-  "caption": "FMCG डिस्ट्रीब्यूटर्स की तलाश है जो लेट सप्लाई और हर बार बदलते स्वाद से परेशान हैं।\n\nYummy Mithila के साथ पाएं दरभंगा (बिहार) से सीधी, छोटे बैच की ताज़ा रोस्टेड मखाना सप्लाई — कम MOQ और आकर्षक डिस्ट्रीब्यूटर मार्जिन के साथ।\n\nडिस्ट्रीब्यूटर किट और बल्क प्राइसिंग के लिए संपर्क करें:\nव्हाट्सऐप / कॉल: +91 77399 21122\nईमेल: ritik@yummymithila.com | hello.yummymithila@gmail.com\nवेबसाइट: www.yummymithila.com\n\n#YummyMithila #RoastedMakhana #FMCGIndia #DistributorsWanted #HealthySnacking #MakeInIndia #Darbhanga #BiharBusiness #B2BIndia\n\nVideo B-roll: Coverr (coverr.co)",
+  "caption": "Looking for FMCG distributors ready to offer something genuinely different on every retail shelf.\n\nYummy Mithila Roasted Makhana stands out in 4 bold flavours — Minty Salted, Cream & Onion, Tomato Twist, and Fiery Peri. Olive-oil roasted, zero preservatives, low MOQ, and healthy margins.\n\nConnect with us for our distributor kit & bulk pricing:\nWhatsApp / Call: +91 77399 21122\nEmail: ritik@yummymithila.com | hello.yummymithila@gmail.com\nWebsite: www.yummymithila.com\n\n#YummyMithila #RoastedMakhana #FMCGIndia #DistributorsWanted #HealthySnacking #MakeInIndia #Darbhanga #B2BIndia #SuperStockist\n\nVideo B-roll: Coverr (coverr.co)",
   "media_rel_path": "published/latest_distributor_reel.mp4",
   "cover_rel_path": "published/latest_distributor_reel_cover.jpg"
 }
