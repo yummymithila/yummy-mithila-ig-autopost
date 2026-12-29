@@ -456,6 +456,17 @@
       "theme": "Botanical Journal",
       "headline": "Be Kind To Your Gut",
       "ig_media_id": "18120600572024315"
+    },
+    {
+      "date": "2026-12-29",
+      "day_number": null,
+      "image": "ym_pack_15.jpg",
+      "model_image": null,
+      "music": "lofi_and_chill/16 Lo-Fi 02.mp3",
+      "music_genre": "lofi_and_chill",
+      "theme": "Cinema Gold",
+      "headline": "Keep Healthy Snacks Visible",
+      "ig_media_id": "18139456939685916"
     }
   ],
   "used_stock_urls": [
@@ -504,6 +515,7 @@
     "unsplash-img:ZouNrDx0JaU",
     "unsplash-img:Fji510XHh4c",
     "unsplash-img:aokmHy-3l2M",
-    "unsplash-img:0p1iYK3ep-I"
+    "unsplash-img:0p1iYK3ep-I",
+    "coverr-vid:QIimDRjtBp"
   ]
 }
