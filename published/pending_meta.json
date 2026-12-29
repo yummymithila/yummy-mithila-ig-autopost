@@ -1,16 +1,16 @@
 {
-  "date": "2026-12-28",
+  "date": "2026-12-29",
   "mode": "story",
-  "image": "ym_pack_12.jpg",
-  "music": "lofi_and_chill/15 Serene View.mp3",
+  "image": "ym_pack_15.jpg",
+  "music": "lofi_and_chill/16 Lo-Fi 02.mp3",
   "music_genre": "lofi_and_chill",
-  "theme": "Botanical Journal",
-  "headline": "Be Kind To Your Gut",
+  "theme": "Cinema Gold",
+  "headline": "Keep Healthy Snacks Visible",
   "caption": "",
   "is_video": true,
   "media_rel_path": "published/latest_story.mp4",
   "stock_ids": [
-    "unsplash-img:0p1iYK3ep-I"
+    "coverr-vid:QIimDRjtBp"
   ],
   "vo_provider": "gemini-2.5-flash-preview-tts:Puck (single-shot)",
   "vo_error": null
