@@ -515,6 +515,7 @@ def publish(mode: str, skip_if_posted_today: bool = False) -> None:
         "music_genre": meta.get("music_genre"),
         "theme": meta["theme"],
         "headline": meta["headline"],
+        "vo_provider": meta.get("vo_provider"),
         "ig_media_id": ig_media_id,
     })
     if meta.get("stock_ids"):

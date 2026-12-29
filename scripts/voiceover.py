@@ -112,20 +112,22 @@ def _call_gemini_tts_model(
                 print(f"[voiceover] {model_name} returned empty audio (attempt {attempt + 1})")
             elif resp.status_code in (429, 500, 502, 503, 504):
                 body_lower = resp.text.lower()
+                snippet = resp.text[:220].replace("\n", " ")
                 # If daily quota is exhausted on this model, jump straight to next Gemini model
                 if resp.status_code == 429 and ("perday" in body_lower or "daily" in body_lower or "rpd" in body_lower):
-                    print(f"[voiceover] {model_name} daily quota hit; trying next Gemini TTS model...")
+                    print(f"[voiceover] {model_name} daily quota hit ({snippet}); trying next Gemini TTS model...")
                     return False
                 wait_s = backoff_waits[min(attempt, len(backoff_waits) - 1)]
                 print(
                     f"[voiceover] {model_name} HTTP {resp.status_code} "
-                    f"(attempt {attempt + 1}/{max_attempts}), retrying in {wait_s}s..."
+                    f"(attempt {attempt + 1}/{max_attempts}), retrying in {wait_s}s... [{snippet}]"
                 )
                 if attempt < max_attempts - 1:
                     time.sleep(wait_s)
                     continue
             else:
-                print(f"[voiceover] {model_name} HTTP {resp.status_code}; skipping model.")
+                snippet = resp.text[:220].replace("\n", " ")
+                print(f"[voiceover] {model_name} HTTP {resp.status_code}; skipping model. [{snippet}]")
                 return False
         except Exception as e:
             wait_s = backoff_waits[min(attempt, len(backoff_waits) - 1)]
@@ -246,6 +248,13 @@ def _split_single_shot_audio(
     return clips
 
 
+def _is_primarily_english(lines: list[str]) -> bool:
+    joined = " ".join(lines)
+    deva = len(re.findall(r"[\u0900-\u097F]", joined))
+    latin = len(re.findall(r"[A-Za-z]", joined))
+    return latin > deva * 2
+
+
 def _synthesize_single_shot_gemini(
     spoken_lines: list[str],
     work_dir: str,
@@ -257,13 +266,16 @@ def _synthesize_single_shot_gemini(
     Returns (list_of_scene_wavs, provider_label) or (None, None) if all Gemini models fail.
     """
     cleaned_lines = [_normalize_brand_pronunciation(ln) for ln in spoken_lines]
+    is_en = _is_primarily_english(cleaned_lines)
+    lang_label = "Indian English" if is_en else "Hindi"
     joined_script = "\n\n...\n\n".join(cleaned_lines)
     prompt = (
-        f"Speak the following Hindi script in a {style_note}. "
-        f"Pronounce 'यमी मिथिला' smoothly in one neutral flow as a normal brand name "
-        f"without emphasizing or stretching 'यमी'. "
-        f"Leave a clean 0.6-second natural pause between each paragraph. "
-        f"Say ONLY the Hindi lines (never read dots or symbols):\n\n{joined_script}"
+        f"Speak the following {lang_label} script in a {style_note}. "
+        f"Sound completely human, warm, and natural — never rushed or robotic. "
+        f"Pronounce 'यमी मिथिला' / 'Yummy Mithila' smoothly in one neutral flow as a normal brand name "
+        f"without emphasizing or stretching 'Yummy'. "
+        f"Leave a clear, full 1.0-second silent pause between each paragraph. "
+        f"Say ONLY the spoken lines (never read dots, ellipses, or symbols):\n\n{joined_script}"
     )
 
     master_wav = os.path.join(work_dir, "vo_gemini_master.wav")
@@ -376,14 +388,13 @@ def generate_scene_voiceovers(
                     paced_clips.append(paced)
                 scene_clips = paced_clips
 
-    # Tier 3: Studio-mastered neural fallback (retries + alternate Hindi voice so voiceover NEVER silently drops)
+    # Tier 3: Studio-mastered neural fallback (locked gender — never silently swap male/female voices!)
     if not scene_clips:
-        alt_voice = "hi-IN-SwaraNeural" if "madhur" in voice.lower() else "hi-IN-MadhurNeural"
-        voice_candidates = [voice, alt_voice]
+        voice_candidates = [voice]
         last_err = None
         for v_try in voice_candidates:
             is_male = "madhur" in v_try.lower()
-            rate = "+0%"
+            rate = "-2%"
             pitch = "+0Hz"
             try:
                 tmp_clips = []
