@@ -160,6 +160,17 @@
       "theme": "Espresso Bronze & Mint",
       "headline": "Palm Oil Trap In Packaged Snacks",
       "ig_media_id": "18127146713279413"
+    },
+    {
+      "date": "2026-12-29",
+      "day_number": 17,
+      "image": "ym_pack_02.jpg",
+      "model_image": "ym_model_02.jpg",
+      "music": "indian_and_world/02 Indian Meditations.mp3",
+      "music_genre": "indian_and_world",
+      "theme": "Midnight Forest & Gold",
+      "headline": "Natural Calcium Source Beyond Milk",
+      "ig_media_id": "18107468012048170"
     }
   ],
   "stories": [
@@ -516,6 +527,9 @@
     "unsplash-img:Fji510XHh4c",
     "unsplash-img:aokmHy-3l2M",
     "unsplash-img:0p1iYK3ep-I",
-    "coverr-vid:QIimDRjtBp"
+    "coverr-vid:QIimDRjtBp",
+    "unsplash-img:1SPu0KT-Ejg",
+    "unsplash-img:kYyLSDIbfsY",
+    "unsplash-img:lNbrYw4aggU"
   ]
 }
