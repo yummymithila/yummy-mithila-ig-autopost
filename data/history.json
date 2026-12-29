@@ -478,6 +478,18 @@
       "theme": "Cinema Gold",
       "headline": "Keep Healthy Snacks Visible",
       "ig_media_id": "18139456939685916"
+    },
+    {
+      "date": "2026-12-29",
+      "day_number": null,
+      "image": "ym_pack_02.jpg",
+      "model_image": null,
+      "music": "reels_beats/19 House 02.mp3",
+      "music_genre": "reels_beats",
+      "theme": "Terracotta Split",
+      "headline": "Swap Oily Couch Snacks",
+      "vo_provider": "gemini-2.5-flash-preview-tts:Puck (single-shot)",
+      "ig_media_id": "18140274320306834"
     }
   ],
   "used_stock_urls": [
@@ -530,6 +542,7 @@
     "coverr-vid:QIimDRjtBp",
     "unsplash-img:1SPu0KT-Ejg",
     "unsplash-img:kYyLSDIbfsY",
-    "unsplash-img:lNbrYw4aggU"
+    "unsplash-img:lNbrYw4aggU",
+    "unsplash-img:Fmx8-OSgdBQ"
   ]
 }
