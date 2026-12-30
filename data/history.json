@@ -171,6 +171,18 @@
       "theme": "Midnight Forest & Gold",
       "headline": "Natural Calcium Source Beyond Milk",
       "ig_media_id": "18107468012048170"
+    },
+    {
+      "date": "2026-12-30",
+      "day_number": 18,
+      "image": "ym_model_peri_6622.jpg",
+      "model_image": "ym_model_peri_6614.jpg",
+      "music": "lofi_and_chill/17 Lo-Fi 04.mp3",
+      "music_genre": "lofi_and_chill",
+      "theme": "Deep Terracotta & Cream",
+      "headline": "Beat 4 PM Office Slump Naturally",
+      "vo_provider": "gemini-2.5-flash-preview-tts:Aoede (single-shot)",
+      "ig_media_id": "18141462982734049"
     }
   ],
   "stories": [
@@ -556,6 +568,9 @@
     "unsplash-img:kYyLSDIbfsY",
     "unsplash-img:lNbrYw4aggU",
     "unsplash-img:Fmx8-OSgdBQ",
-    "unsplash-img:f58LVIGs6lY"
+    "unsplash-img:f58LVIGs6lY",
+    "unsplash-img:9pemXvf5vxs",
+    "unsplash-img:yTyZ2EGWDo8",
+    "local-cons:cons_cheers_slowmo.mp4"
   ]
 }
