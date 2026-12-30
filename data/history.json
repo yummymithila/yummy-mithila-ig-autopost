@@ -514,6 +514,18 @@
       "headline": "Add Plant Protein Early",
       "vo_provider": "gemini-2.5-flash-preview-tts:Puck (single-shot)",
       "ig_media_id": "18175499419467930"
+    },
+    {
+      "date": "2026-12-30",
+      "day_number": null,
+      "image": "ym_model_peri_6613.jpg",
+      "model_image": null,
+      "music": "happy_and_upbeat/11 Summer's Here.mp3",
+      "music_genre": "happy_and_upbeat",
+      "theme": "Full-Bleed Forest Gold",
+      "headline": "Swap Oily Couch Snacks",
+      "vo_provider": "gemini-2.5-flash-preview-tts:Puck (single-shot)",
+      "ig_media_id": "18125299453951929"
     }
   ],
   "used_stock_urls": [
@@ -571,6 +583,7 @@
     "unsplash-img:f58LVIGs6lY",
     "unsplash-img:9pemXvf5vxs",
     "unsplash-img:yTyZ2EGWDo8",
-    "local-cons:cons_cheers_slowmo.mp4"
+    "local-cons:cons_cheers_slowmo.mp4",
+    "local-cons:cons_labelling_strips.mp4"
   ]
 }
