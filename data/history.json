@@ -490,6 +490,18 @@
       "headline": "Swap Oily Couch Snacks",
       "vo_provider": "gemini-2.5-flash-preview-tts:Puck (single-shot)",
       "ig_media_id": "18140274320306834"
+    },
+    {
+      "date": "2026-12-30",
+      "day_number": null,
+      "image": "ym_model_peri_6623.jpg",
+      "model_image": null,
+      "music": "reels_beats/23 Feast From The East.mp3",
+      "music_genre": "reels_beats",
+      "theme": "Royal Indigo Pop",
+      "headline": "Add Plant Protein Early",
+      "vo_provider": "gemini-2.5-flash-preview-tts:Puck (single-shot)",
+      "ig_media_id": "18175499419467930"
     }
   ],
   "used_stock_urls": [
@@ -543,6 +555,7 @@
     "unsplash-img:1SPu0KT-Ejg",
     "unsplash-img:kYyLSDIbfsY",
     "unsplash-img:lNbrYw4aggU",
-    "unsplash-img:Fmx8-OSgdBQ"
+    "unsplash-img:Fmx8-OSgdBQ",
+    "unsplash-img:f58LVIGs6lY"
   ]
 }
