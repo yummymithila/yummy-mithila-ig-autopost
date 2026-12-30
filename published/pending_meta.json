@@ -1,16 +1,16 @@
 {
-  "date": "2026-12-29",
+  "date": "2026-12-30",
   "mode": "story",
-  "image": "ym_pack_02.jpg",
-  "music": "reels_beats/19 House 02.mp3",
+  "image": "ym_model_peri_6623.jpg",
+  "music": "reels_beats/23 Feast From The East.mp3",
   "music_genre": "reels_beats",
-  "theme": "Terracotta Split",
-  "headline": "Swap Oily Couch Snacks",
+  "theme": "Royal Indigo Pop",
+  "headline": "Add Plant Protein Early",
   "caption": "",
   "is_video": true,
   "media_rel_path": "published/latest_story.mp4",
   "stock_ids": [
-    "unsplash-img:Fmx8-OSgdBQ"
+    "unsplash-img:f58LVIGs6lY"
   ],
   "vo_provider": "gemini-2.5-flash-preview-tts:Puck (single-shot)",
   "vo_error": null
