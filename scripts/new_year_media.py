@@ -611,117 +611,38 @@ def _prepare_logo(max_size: int = 86) -> Image.Image | None:
     return logo
 
 
-def _prepare_portrait_frame(img_path: str, w: int, h: int, zoom: float = 1.0) -> Image.Image:
-    pad = 22
-    canvas = Image.new("RGBA", (w + pad * 2, h + pad * 2), (0, 0, 0, 0))
-    ImageDraw.Draw(canvas).rounded_rectangle((pad, pad + 8, pad + w, pad + h + 8), radius=38, fill=(0, 0, 0, 115))
-    canvas = canvas.filter(ImageFilter.GaussianBlur(13))
-
+def _render_fullbleed_photo(img_path: str, zoom: float = 1.0, y_bias: float = 0.14) -> Image.Image:
+    """Full-bleed 1080x1920 edge-to-edge crop keeping faces & jars centered and unobstructed."""
     src = ImageOps.exif_transpose(Image.open(img_path)).convert("RGB")
     iw, ih = src.size
-    tr, ir = w / h, iw / ih
+    tr, ir = W / H, iw / ih
     nw, nh = (int(ih * tr), ih) if ir > tr else (iw, int(iw / tr))
     zw, zh = max(10, int(nw / zoom)), max(10, int(nh / zoom))
     left = (iw - zw) // 2
-    top = max(0, min(ih - zh, int((ih - zh) * 0.14)))
-    crop = src.crop((left, top, left + zw, top + zh)).resize((w, h), Image.Resampling.LANCZOS).convert("RGBA")
-
-    mask = Image.new("L", (w, h), 0)
-    ImageDraw.Draw(mask).rounded_rectangle((0, 0, w, h), radius=36, fill=255)
-    canvas.paste(crop, (pad, pad), mask)
-    ImageDraw.Draw(canvas).rounded_rectangle((pad, pad, pad + w, pad + h), radius=36, outline=GOLD + (242,), width=5)
-    return canvas
+    top = max(0, min(ih - zh, int((ih - zh) * y_bias)))
+    return src.crop((left, top, left + zw, top + zh)).resize((W, H), Image.Resampling.LANCZOS).convert("RGBA")
 
 
 def _draw_subtle_brand_bar(ov: Image.Image, logo: Image.Image | None, badge: str) -> None:
     d = ImageDraw.Draw(ov)
     y = SAFE_TOP
-    d.rounded_rectangle((SAFE_LEFT, y, SAFE_LEFT + 306, y + 74), radius=37, fill=(14, 18, 28, 165), outline=GOLD + (185,), width=2)
+    d.rounded_rectangle((SAFE_LEFT, y, SAFE_LEFT + 306, y + 66), radius=33, fill=(14, 18, 28, 152), outline=GOLD + (175,), width=2)
     if logo:
-        ov.alpha_composite(logo, (SAFE_LEFT + 12, y + (74 - logo.height) // 2))
-    _draw_mixed(d, SAFE_LEFT + 82, y + 20, "Yummy Mithila", 26, CREAM, latin_font="FredokaOne-Regular.ttf", shadow=True)
+        ov.alpha_composite(logo, (SAFE_LEFT + 10, y + (66 - logo.height) // 2))
+    _draw_mixed(d, SAFE_LEFT + 76, y + 17, "Yummy Mithila", 25, CREAM, latin_font="FredokaOne-Regular.ttf", shadow=True)
 
-    bsz = _fit_size(d, badge, 260, 20, 15)
-    bw = int(_measure_mixed(d, badge, bsz)) + 40
+    bsz = _fit_size(d, badge, 260, 19, 15)
+    bw = int(_measure_mixed(d, badge, bsz)) + 36
     bx = SAFE_RIGHT - bw
-    d.rounded_rectangle((bx, y + 11, SAFE_RIGHT, y + 63), radius=26, fill=NAVY_DEEP + (225,), outline=GOLD_BRIGHT + (220,), width=2)
-    _draw_mixed(d, bx + bw / 2, y + 23, badge, bsz, GOLD_BRIGHT, anchor_center=True)
+    d.rounded_rectangle((bx, y + 8, SAFE_RIGHT, y + 58), radius=25, fill=NAVY_DEEP + (215,), outline=GOLD_BRIGHT + (215,), width=2)
+    _draw_mixed(d, bx + bw / 2, y + 20, badge, bsz, GOLD_BRIGHT, anchor_center=True)
 
 
-def _draw_scrim(base: Image.Image, top_a: int = 100, bottom_a: int = 165) -> Image.Image:
+def _draw_scrim(base: Image.Image, top_a: int = 24, bottom_a: int = 244) -> Image.Image:
+    """Bottom-only gradient scrim: keeps faces, jars, and center frame (y=0..1040) 100% clear."""
     grad = Image.new("RGBA", (1, H), (0, 0, 0, 0))
     gp = grad.load()
-    for y in range(H):
-        if y < 480:
-            a = int(top_a * (1.0 - y / 480))
-        elif y > 1020:
-            a = int(bottom_a * min(1.0, (y - 1020) / 560))
-        else:
-            a = 18
-        gp[0, y] = (10, 12, 22, a)
-    return Image.alpha_composite(base, grad.resize((W, H), Image.Resampling.BILINEAR))
-
-
-def _draw_glass_lower_third(ov: Image.Image, title: str, sub: str, p_in: float, y_base: int = 1135) -> None:
-    d = ImageDraw.Draw(ov)
-    dy = int((1 - p_in) * 38)
-    lines = title.split("\n")
-    ty = y_base + dy
-    h_box = 100 + len(lines) * 68
-    d.rounded_rectangle(
-        (SAFE_LEFT + 12, ty - 22, SAFE_RIGHT - 12, ty + h_box),
-        radius=34,
-        fill=(12, 16, 28, int(148 * p_in)),
-        outline=GOLD + (int(125 * p_in),),
-        width=2,
-    )
-    for line in lines:
-        tsz = _fit_size(d, line, SAFE_W - 76, 62, 36, latin_font="FredokaOne-Regular.ttf")
-        _draw_mixed(d, SAFE_CX, ty, line, tsz, GOLD_BRIGHT + (int(255 * p_in),), latin_font="FredokaOne-Regular.ttf", anchor_center=True, shadow=True)
-        ty += int(tsz * 1.18)
-    lw = int(112 * p_in)
-    if lw > 8:
-        d.line([(SAFE_CX - lw, ty + 10), (SAFE_CX + lw, ty + 10)], fill=GOLD + (int(205 * p_in),), width=3)
-    ssz = _fit_size(d, sub, SAFE_W - 76, 28, 20)
-    _draw_mixed(d, SAFE_CX, ty + 28, sub, ssz, CREAM + (int(245 * p_in),), anchor_center=True, shadow=True)
-
-
-def _draw_crest_finale(ov: Image.Image, logo: Image.Image | None, t: float, p_in: float) -> None:
-    d = ImageDraw.Draw(ov)
-    cy = int(760 + (1 - p_in) * 44)
-    r_outer = 232 + int(8 * math.sin(t * 2.4))
-    d.ellipse((SAFE_CX - r_outer - 28, cy - r_outer - 28, SAFE_CX + r_outer + 28, cy + r_outer + 28), fill=GOLD + (40,))
-    d.ellipse((SAFE_CX - r_outer, cy - r_outer, SAFE_CX + r_outer, cy + r_outer), fill=(12, 18, 36, int(222 * p_in)), outline=GOLD_BRIGHT + (int(242 * p_in),), width=5)
-    d.ellipse((SAFE_CX - r_outer + 18, cy - r_outer + 18, SAFE_CX + r_outer - 18, cy + r_outer - 18), outline=GOLD + (int(120 * p_in),), width=2)
-    for k in range(16):
-        ang = t * 0.45 + k * (2 * math.pi / 16)
-        px = SAFE_CX + math.cos(ang) * (r_outer + 1)
-        py = cy + math.sin(ang) * (r_outer + 1)
-        col = GOLD_BRIGHT if k % 2 == 0 else CHAMPAGNE
-        d.ellipse((px - 6, py - 6, px + 6, py + 6), fill=col + (int(235 * p_in),))
-
-    if logo:
-        ov.alpha_composite(logo, (SAFE_CX - logo.width // 2, cy - 135))
-    _draw_mixed(d, SAFE_CX, cy + 4, "Yummy Mithila", 48, GOLD_BRIGHT, latin_font="FredokaOne-Regular.ttf", anchor_center=True, shadow=True)
-    _draw_mixed(d, SAFE_CX, cy + 72, "Cheers to 2027", 25, CREAM, anchor_center=True)
-    _draw_mixed(d, SAFE_CX, cy + 114, "Happy New Year!", 28, GOLD, latin_font="FredokaOne-Regular.ttf", anchor_center=True)
-
-
-def _render_newyear_cover(hero_path: str, badge: str, title: str, sub: str, out_path: str, logo_sm: Image.Image | None) -> None:
-    """High-CTR full-bleed cover with the New Year model portrait BIG, bright, and unobstructed."""
-    src = ImageOps.exif_transpose(Image.open(hero_path)).convert("RGB")
-    iw, ih = src.size
-    tr, ir = W / H, iw / ih
-    nw, nh = (int(ih * tr), ih) if ir > tr else (iw, int(iw / tr))
-    zoom = 1.06
-    zw, zh = max(10, int(nw / zoom)), max(10, int(nh / zoom))
-    left = (iw - zw) // 2
-    top = max(0, min(ih - zh, int((ih - zh) * 0.14)))
-    base = src.crop((left, top, left + zw, top + zh)).resize((W, H), Image.Resampling.LANCZOS).convert("RGBA")
-
-    grad = Image.new("RGBA", (1, H), (0, 0, 0, 0))
-    gp = grad.load()
-    stops = [(0.0, 24), (0.40, 10), (0.52, 86), (0.66, 202), (0.84, 234), (1.0, 246)]
+    stops = [(0.0, top_a), (0.14, 0), (0.56, 0), (0.64, 128), (0.78, 224), (1.0, bottom_a)]
     for y in range(H):
         yf = y / max(1, H - 1)
         alpha = stops[-1][1]
@@ -731,34 +652,66 @@ def _render_newyear_cover(hero_path: str, badge: str, title: str, sub: str, out_
             if y0 <= yf <= y1:
                 alpha = int(a0 + (a1 - a0) * ((yf - y0) / max(1e-6, y1 - y0)))
                 break
-        gp[0, y] = (10, 14, 24, alpha)
-    canvas = Image.alpha_composite(base, grad.resize((W, H), Image.Resampling.BILINEAR))
+        gp[0, y] = (10, 12, 22, alpha)
+    return Image.alpha_composite(base, grad.resize((W, H), Image.Resampling.BILINEAR))
+
+
+def _draw_glass_lower_third(ov: Image.Image, title: str, sub: str, p_in: float, y_base: int = 1235) -> None:
+    """Compact bottom safe-zone dock (strictly y>=1215) so upper/mid frame stays 100% unobstructed."""
+    d = ImageDraw.Draw(ov)
+    dy = int((1 - p_in) * 26)
+    lines = title.split("\n")
+    ty = y_base + dy
+    for line in lines:
+        tsz = _fit_size(d, line, SAFE_W - 44, 54, 34, latin_font="FredokaOne-Regular.ttf")
+        _draw_mixed(d, SAFE_CX, ty, line, tsz, GOLD_BRIGHT + (int(255 * p_in),), latin_font="FredokaOne-Regular.ttf", anchor_center=True, shadow=True)
+        ty += int(tsz * 1.14)
+    lw = int(96 * p_in)
+    if lw > 8:
+        d.line([(SAFE_CX - lw, ty + 8), (SAFE_CX + lw, ty + 8)], fill=GOLD + (int(205 * p_in),), width=3)
+    ssz = _fit_size(d, sub, SAFE_W - 44, 26, 19)
+    _draw_mixed(d, SAFE_CX, ty + 22, sub, ssz, CREAM + (int(248 * p_in),), anchor_center=True, shadow=True)
+
+
+def _draw_crest_finale(ov: Image.Image, logo: Image.Image | None, t: float, p_in: float) -> None:
+    """Compact brand handle pill inside the bottom safe zone — never covers the hero face or jar."""
+    d = ImageDraw.Draw(ov)
+    py = int(1412 + (1 - p_in) * 18)
+    pw, ph = 330, 50
+    d.rounded_rectangle((SAFE_CX - pw // 2, py, SAFE_CX + pw // 2, py + ph), radius=25, fill=(12, 18, 36, int(218 * p_in)), outline=GOLD_BRIGHT + (int(225 * p_in),), width=2)
+    _draw_mixed(d, SAFE_CX, py + 11, "@yummymithila • 2027", 23, GOLD_BRIGHT + (int(255 * p_in),), anchor_center=True)
+
+
+def _render_newyear_cover(hero_path: str, badge: str, title: str, sub: str, out_path: str, logo_sm: Image.Image | None) -> None:
+    """High-CTR full-bleed cover with the New Year model portrait BIG, bright, and unobstructed."""
+    base = _render_fullbleed_photo(hero_path, zoom=1.04, y_bias=0.14)
+    canvas = _draw_scrim(base, top_a=22, bottom_a=248)
     d = ImageDraw.Draw(canvas)
 
-    bsz = _fit_size(d, badge, 420, 24, 18)
-    bw = int(_measure_mixed(d, badge, bsz)) + 44
+    bsz = _fit_size(d, badge, 420, 22, 17)
+    bw = int(_measure_mixed(d, badge, bsz)) + 40
     bx = (W - bw) // 2
-    by = 924
-    d.rounded_rectangle((bx, by, bx + bw, by + 50), radius=25, fill=NAVY_DEEP + (235,), outline=GOLD_BRIGHT + (225,), width=2)
-    _draw_mixed(d, W / 2, by + 11, badge, bsz, GOLD_BRIGHT, anchor_center=True)
+    by = 1118
+    d.rounded_rectangle((bx, by, bx + bw, by + 46), radius=23, fill=NAVY_DEEP + (232,), outline=GOLD_BRIGHT + (225,), width=2)
+    _draw_mixed(d, W / 2, by + 10, badge, bsz, GOLD_BRIGHT, anchor_center=True)
 
-    ty = 1002
+    ty = 1184
     for line in title.split("\n"):
-        tsz = _fit_size(d, line, 900, 84, 48, latin_font="FredokaOne-Regular.ttf")
+        tsz = _fit_size(d, line, 900, 74, 44, latin_font="FredokaOne-Regular.ttf")
         _draw_mixed(d, W / 2, ty, line, tsz, GOLD_BRIGHT, latin_font="FredokaOne-Regular.ttf", anchor_center=True, shadow=True)
-        ty += int(tsz * 1.15)
+        ty += int(tsz * 1.12)
 
-    ssz = _fit_size(d, sub, 820, 30, 22)
-    _draw_mixed(d, W / 2, ty + 16, sub, ssz, CREAM, anchor_center=True, shadow=True)
+    ssz = _fit_size(d, sub, 820, 28, 20)
+    _draw_mixed(d, W / 2, ty + 12, sub, ssz, CREAM, anchor_center=True, shadow=True)
 
     if logo_sm:
         lx = (W - logo_sm.width) // 2 - 118
-        ly = 1300
+        ly = 1360
         d.ellipse((lx - 4, ly - 4, lx + logo_sm.width + 4, ly + logo_sm.height + 4), fill=CREAM + (245,))
         canvas.alpha_composite(logo_sm, (lx, ly))
-        _draw_mixed(d, lx + logo_sm.width + 16, ly + 12, "@yummymithila", 28, CREAM, shadow=True)
+        _draw_mixed(d, lx + logo_sm.width + 16, ly + 12, "@yummymithila", 26, CREAM, shadow=True)
     else:
-        _draw_mixed(d, W / 2, 1308, "@yummymithila", 28, CREAM, anchor_center=True, shadow=True)
+        _draw_mixed(d, W / 2, 1368, "@yummymithila", 26, CREAM, anchor_center=True, shadow=True)
 
     canvas.convert("RGB").save(out_path, "JPEG", quality=93)
 
@@ -857,7 +810,16 @@ def render_newyear_story(slot_key: str) -> dict:
                 alpha = (fi - (mid - fade_f // 2)) / max(1, fade_f)
                 base = Image.blend(im0, Image.open(broll_clips[1][fi]).convert("RGBA"), alpha)
 
-            base = _draw_scrim(base, top_a=100, bottom_a=165)
+            if fi < b1_end:
+                base = _draw_scrim(base, top_a=24, bottom_a=242)
+            elif fi < b2_end:
+                lf = fi - b1_end
+                span = max(1, b2_end - b1_end)
+                zoom = 1.0 + 0.08 * (lf / span)
+                base = _draw_scrim(_render_fullbleed_photo(hero_path, zoom=zoom, y_bias=0.14), top_a=24, bottom_a=242)
+            else:
+                base = _draw_scrim(base, top_a=24, bottom_a=244)
+
             ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
             _draw_bokeh(ov, bokeh, t)
             _draw_confetti(ov, confetti, t)
@@ -866,25 +828,16 @@ def render_newyear_story(slot_key: str) -> dict:
 
             if fi < b1_end:
                 p = _ease_out(fi / max(1, int(FPS * 0.85)))
-                _draw_glass_lower_third(ov, beats[0]["title"], beats[0]["sub"], p, y_base=690)
+                _draw_glass_lower_third(ov, beats[0]["title"], beats[0]["sub"], p, y_base=1235)
             elif fi < b2_end:
                 lf = fi - b1_end
-                span = max(1, b2_end - b1_end)
                 p = _ease_out(lf / max(1, int(FPS * 0.70)))
-                zoom = 1.0 + 0.10 * (lf / span)
-                bob = math.sin(t * 2.1) * 9
-                card = _prepare_portrait_frame(hero_path, 520, 590, zoom=zoom)
-                cy_pos = int(410 + (1 - p) * 52 + bob)
-                hd = ImageDraw.Draw(ov)
-                hr = 268 + int(14 * math.sin(t * 2.8))
-                hd.ellipse((SAFE_CX - hr, cy_pos + card.height // 2 - hr, SAFE_CX + hr, cy_pos + card.height // 2 + hr), fill=GOLD + (32,), outline=GOLD_BRIGHT + (115,), width=3)
-                ov.alpha_composite(card, (SAFE_CX - card.width // 2, cy_pos))
-                _draw_glass_lower_third(ov, beats[1]["title"], beats[1]["sub"], p, y_base=1105)
+                _draw_glass_lower_third(ov, beats[1]["title"], beats[1]["sub"], p, y_base=1235)
             else:
                 lf = fi - b2_end
                 p = _ease_out(lf / max(1, int(FPS * 0.75)))
+                _draw_glass_lower_third(ov, beats[2]["title"], beats[2]["sub"], p, y_base=1235)
                 _draw_crest_finale(ov, logo_lg, t, p)
-                _draw_glass_lower_third(ov, beats[2]["title"], beats[2]["sub"], p, y_base=1145)
 
             Image.alpha_composite(base, ov).convert("RGB").save(os.path.join(frames_dir, f"frame_{fi:04d}.jpg"), "JPEG", quality=90)
 
@@ -961,7 +914,21 @@ def render_newyear_reel(slot_key: str) -> dict:
                 lt = lf / FPS
                 gt = global_fi / FPS
                 p = _ease_out(lt / 0.65)
-                base = _draw_scrim(Image.open(sc_frames[lf]).convert("RGBA"), top_a=100, bottom_a=165)
+                mode = sc["mode"]
+                if mode == "morning_portrait":
+                    zoom = 1.0 + 0.08 * (lf / max(1, n_frames))
+                    raw_bg = _render_fullbleed_photo(os.path.join(PACKAGING_DIR, cfg["hero_img"]), zoom=zoom, y_bias=0.14)
+                elif mode == "dual_showcase":
+                    half = max(1, n_frames // 2)
+                    if lf < half:
+                        zoom = 1.0 + 0.07 * (lf / half)
+                        raw_bg = _render_fullbleed_photo(os.path.join(PACKAGING_DIR, cfg["hero_img_2"]), zoom=zoom, y_bias=0.14)
+                    else:
+                        zoom = 1.0 + 0.07 * ((lf - half) / max(1, n_frames - half))
+                        raw_bg = _render_fullbleed_photo(os.path.join(PACKAGING_DIR, cfg["hero_jar"]), zoom=zoom, y_bias=0.35)
+                else:
+                    raw_bg = Image.open(sc_frames[lf]).convert("RGBA")
+                base = _draw_scrim(raw_bg, top_a=24, bottom_a=244)
 
                 ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
                 _draw_bokeh(ov, bokeh, gt)
@@ -969,29 +936,9 @@ def render_newyear_reel(slot_key: str) -> dict:
                 _draw_sparkles(ov, sparkles, gt)
                 _draw_subtle_brand_bar(ov, logo_sm, sc["badge"])
 
-                mode = sc["mode"]
-                if mode == "full_broll":
-                    _draw_glass_lower_third(ov, sc["title"], sc["sub"], p, y_base=690)
-                elif mode == "morning_portrait":
-                    zoom = 1.0 + 0.10 * (lf / max(1, n_frames))
-                    card_p = _prepare_portrait_frame(os.path.join(PACKAGING_DIR, cfg["hero_img"]), 505, 575, zoom=zoom)
-                    sy_pos = int(405 + (1 - p) * 52 + math.sin(gt * 2.1) * 9)
-                    hd = ImageDraw.Draw(ov)
-                    hr = 262 + int(12 * math.sin(gt * 2.8))
-                    hd.ellipse((SAFE_CX - hr, sy_pos + card_p.height // 2 - hr, SAFE_CX + hr, sy_pos + card_p.height // 2 + hr), fill=GOLD + (32,), outline=GOLD_BRIGHT + (110,), width=3)
-                    ov.alpha_composite(card_p, (SAFE_CX - card_p.width // 2, sy_pos))
-                    _draw_glass_lower_third(ov, sc["title"], sc["sub"], p, y_base=1105)
-                elif mode == "dual_showcase":
-                    zoom = 1.0 + 0.08 * (lf / max(1, n_frames))
-                    c1 = _prepare_portrait_frame(os.path.join(PACKAGING_DIR, cfg["hero_img_2"]), 375, 445, zoom=zoom)
-                    c2 = _prepare_portrait_frame(os.path.join(PACKAGING_DIR, cfg["hero_jar"]), 355, 445, zoom=zoom)
-                    y_off = int((1 - p) * 52)
-                    ov.alpha_composite(c1, (SAFE_LEFT - 8, int(430 + math.sin(gt * 2.2) * 8 + y_off)))
-                    ov.alpha_composite(c2, (SAFE_RIGHT - c2.width + 8, int(475 + math.sin(gt * 2.2 + 1.1) * 8 + y_off)))
-                    _draw_glass_lower_third(ov, sc["title"], sc["sub"], p, y_base=1105)
-                else:
+                _draw_glass_lower_third(ov, sc["title"], sc["sub"], p, y_base=1235)
+                if mode not in ("full_broll", "morning_portrait", "dual_showcase"):
                     _draw_crest_finale(ov, logo_lg, gt, p)
-                    _draw_glass_lower_third(ov, sc["title"], sc["sub"], p, y_base=1145)
 
                 Image.alpha_composite(base, ov).convert("RGB").save(os.path.join(frames_dir, f"frame_{global_fi:04d}.jpg"), "JPEG", quality=90)
                 global_fi += 1

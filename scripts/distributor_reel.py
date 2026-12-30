@@ -698,11 +698,11 @@ def _render_video(
     jmask = Image.new("L", (jw, jh), 0)
     ImageDraw.Draw(jmask).rounded_rectangle([0, 0, jw - 1, jh - 1], radius=56, fill=255)
 
-    # Balanced scrims: let royalty-free video B-roll stay vivid while keeping text razor-sharp
-    scrim_hook = _make_vertical_scrim(W, H, pal["scrim"], [(0.0, 90), (0.24, 55), (0.44, 125), (0.66, 200), (1.0, 235)])
-    scrim_prob = _make_vertical_scrim(W, H, pal["scrim"], [(0.0, 110), (0.26, 85), (0.52, 165), (0.78, 220), (1.0, 240)])
-    scrim_sol = _make_vertical_scrim(W, H, pal["scrim"], [(0.0, 115), (0.35, 125), (0.65, 195), (1.0, 238)])
-    scrim_cta = _make_vertical_scrim(W, H, pal["scrim"], [(0.0, 110), (0.28, 95), (0.56, 185), (1.0, 238)])
+    # Bottom-only scrims: 0% opacity from y=0..1040 so faces, hands, jars & cartons stay 100% clear!
+    scrim_hook = _make_vertical_scrim(W, H, pal["scrim"], [(0.0, 22), (0.14, 0), (0.56, 0), (0.64, 136), (0.78, 226), (1.0, 248)])
+    scrim_prob = scrim_hook
+    scrim_sol = scrim_hook
+    scrim_cta = scrim_hook
 
     _render_cover(script, jar_path, pal, logo_sm, OUT_COVER, model_path=model_path)
 
@@ -728,9 +728,8 @@ def _render_video(
                     continue
                 except Exception:
                     pass
-            # Clean fallback: blurred jar photo tinted with brand palette
             raw_j = ImageOps.exif_transpose(Image.open(jar_path)).convert("RGB")
-            scene_stills[s_idx] = _crop_cover(raw_j, W, H, zoom=1.2).filter(ImageFilter.GaussianBlur(28))
+            scene_stills[s_idx] = _crop_cover(raw_j, W, H, zoom=1.0, y_bias=0.35)
 
         def _get_bg(s_idx: int, lt: float, sc_dur: float, blur: bool = False) -> Image.Image:
             frames = scene_broll.get(s_idx)
@@ -738,10 +737,8 @@ def _render_video(
                 fidx = min(len(frames) - 1, int(lt * fps) % len(frames))
                 im = Image.open(frames[fidx]).convert("RGB")
             else:
-                zoom = 1.02 + 0.08 * (lt / max(0.1, sc_dur))
-                im = _crop_cover(scene_stills[s_idx], W, H, zoom=zoom, y_bias=0.40)
-            if blur:
-                im = im.filter(ImageFilter.GaussianBlur(10))
+                zoom = 1.0 + 0.05 * (lt / max(0.1, sc_dur))
+                im = _crop_cover(scene_stills[s_idx], W, H, zoom=zoom, y_bias=0.26)
             return im.convert("RGBA")
 
         def render_frame(t: float) -> Image.Image:
@@ -755,139 +752,89 @@ def _render_video(
             sc_dur = max(0.1, float(win["duration"]))
             g_prog = t / max(0.1, total_dur)
 
-            # ── SCENE 1: Hook (content-matched moving B-roll + bold 3-line hook) ──
+            # ── SCENE 1: Full-bleed Hook (compact bottom dock, 0% text on faces/jars!) ──
             if sc_idx == 0:
                 canvas = _get_bg(0, lt, sc_dur)
                 canvas.alpha_composite(scrim_hook, (0, 0))
                 _draw_brand_bar(canvas, script["kicker"], pal, is_hi, g_prog, logo_sm)
                 d = ImageDraw.Draw(canvas)
 
-                p = _prog(lt, 0.0, 0.35)
-                y = 660 + int(34 * (1 - p))
-                for i, line in enumerate(script["hook_title"]):
-                    lp = _prog(lt, i * 0.14, 0.32)
-                    oy = int(20 * (1 - lp))
-                    sz = _fit_mixed_size(line, h_font_name, "Nunito-Bold.ttf", SAFE_W, 96, 54)
-                    col = pal["accent"] if i == 1 else pal["ink"]
-                    _draw_mixed(d, (SAFE_LEFT, y + oy), line, h_font_name, "Nunito-Bold.ttf", sz, col, shadow=True)
-                    y += 126
-
-                bar_p = _prog(lt, 0.32, 0.30)
-                d.rounded_rectangle([SAFE_LEFT, y + 18, SAFE_LEFT + int(160 * bar_p), y + 32], radius=7, fill=pal["accent"])
-
-                sub_p = _prog(lt, 0.42, 0.32)
-                if sub_p > 0.04:
-                    sy = y + 66 + int(14 * (1 - sub_p))
-                    tag_txt = "रोस्टेड मखाना" if is_hi else "Roasted Makhana"
-                    tw = _measure_mixed(d, tag_txt, b_font_name, "Nunito-Bold.ttf", 36)
-                    d.rounded_rectangle([SAFE_LEFT, sy, SAFE_LEFT + tw + 44, sy + 64], radius=32, fill=pal["card"])
-                    _draw_mixed(d, (SAFE_LEFT + 22, sy + (11 if is_hi else 13)), tag_txt, b_font_name, "Nunito-Bold.ttf", 36, pal["accent"])
-                    hsz = _fit_mixed_size(script["hook_sub"], b_font_name, "Nunito-Bold.ttf", SAFE_W, 34, 24)
-                    _draw_mixed(d, (SAFE_LEFT, sy + 88), script["hook_sub"], b_font_name, "Nunito-Bold.ttf", hsz, pal["ink"], dot_fill=pal["accent"], shadow=True)
+                p = _prog(lt, 0.0, 0.30)
+                oy = int(16 * (1 - p))
+                hook_line = " ".join(script["hook_title"])
+                hsz = _fit_mixed_size(hook_line, h_font_name, "Nunito-Bold.ttf", SAFE_W, 56, 34)
+                _draw_mixed(d, (SAFE_LEFT, 1218 + oy), hook_line, h_font_name, "Nunito-Bold.ttf", hsz, pal["ink"], shadow=True)
+                sub_t = ("रोस्टेड मखाना  •  " if is_hi else "Roasted Makhana  •  ") + script["hook_sub"]
+                ssz = _fit_mixed_size(sub_t, b_font_name, "Nunito-Bold.ttf", SAFE_W, 28, 20)
+                _draw_mixed(d, (SAFE_LEFT, 1304 + oy), sub_t, b_font_name, "Nunito-Bold.ttf", ssz, pal["accent"], dot_fill=pal["accent"], shadow=True)
                 return canvas.convert("RGB")
 
-            # ── SCENE 2: Distributor Problem (B-roll + crisp red-cross pain-point cards) ──
+            # ── SCENE 2: Full-bleed Problem (compact bottom dock) ──
             if sc_idx == 1:
                 canvas = _get_bg(1, lt, sc_dur)
                 canvas.alpha_composite(scrim_prob, (0, 0))
                 _draw_brand_bar(canvas, script["kicker"], pal, is_hi, g_prog, logo_sm)
                 d = ImageDraw.Draw(canvas)
 
-                y = 430
-                for i, line in enumerate(script["prob_title"]):
-                    lp = _prog(lt, i * 0.12, 0.28)
-                    oy = int(20 * (1 - lp))
-                    sz = _fit_mixed_size(line, h_font_name, "Nunito-Bold.ttf", SAFE_W, 84, 50)
-                    _draw_mixed(d, (SAFE_LEFT, y + oy), line, h_font_name, "Nunito-Bold.ttf", sz, pal["accent"] if i == 2 else pal["ink"], shadow=True)
-                    y += 110
-
-                cy = y + 58
-                for idx_c, (ct, cs) in enumerate(script["prob_cards"]):
-                    cp = _prog(lt, 0.35 + idx_c * 0.32, 0.32)
-                    if cp > 0.04:
-                        oy = int(24 * (1 - cp))
-                        d.rounded_rectangle(
-                            [SAFE_LEFT, cy + oy, SAFE_RIGHT, cy + oy + 148],
-                            radius=28,
-                            fill=pal["card"],
-                            outline=pal["bad"] + (190,),
-                            width=3,
-                        )
-                        _draw_vector_cross(d, SAFE_LEFT + 46, cy + oy + 74, 14, pal["bad"], width=6)
-                        tsz = _fit_mixed_size(ct, b_font_name, "Nunito-Bold.ttf", SAFE_W - 110, 36, 26)
-                        ssz = _fit_mixed_size(cs, b_font_name, "Nunito-Bold.ttf", SAFE_W - 110, 26, 20)
-                        _draw_mixed(d, (SAFE_LEFT + 88, cy + oy + 26), ct, b_font_name, "Nunito-Bold.ttf", tsz, pal["ink"])
-                        _draw_mixed(d, (SAFE_LEFT + 88, cy + oy + 80), cs, b_font_name, "Nunito-Bold.ttf", ssz, pal["muted"], dot_fill=pal["accent"])
-                    cy += 174
+                p = _prog(lt, 0.0, 0.30)
+                oy = int(16 * (1 - p))
+                prob_line = " ".join(script["prob_title"])
+                psz = _fit_mixed_size(prob_line, h_font_name, "Nunito-Bold.ttf", SAFE_W, 52, 32)
+                _draw_mixed(d, (SAFE_LEFT, 1216 + oy), prob_line, h_font_name, "Nunito-Bold.ttf", psz, pal["accent"], shadow=True)
+                pc0 = script["prob_cards"][0][0]
+                pc1 = script["prob_cards"][1][0] if len(script["prob_cards"]) > 1 else ""
+                sub_p = f"{pc0}  •  {pc1}" if pc1 else pc0
+                ssz = _fit_mixed_size(sub_p, b_font_name, "Nunito-Bold.ttf", SAFE_W, 28, 20)
+                _draw_mixed(d, (SAFE_LEFT, 1300 + oy), sub_p, b_font_name, "Nunito-Bold.ttf", ssz, pal["ink"], dot_fill=pal["bad"], shadow=True)
                 return canvas.convert("RGB")
 
-            # ── SCENE 3: Solution — Real Uncropped Jar + 3 Distributor Benefit Cards ──
+            # ── SCENE 3: Full-bleed Solution (NO rounded inset jar box, NO blur!) ──
             if sc_idx == 2:
-                canvas = _get_bg(2, lt, sc_dur, blur=True)
+                hero_src = model_path if (model_path and os.path.exists(model_path)) else jar_path
+                raw_s3 = ImageOps.exif_transpose(Image.open(hero_src)).convert("RGB")
+                zoom = 1.0 + 0.05 * (lt / sc_dur)
+                canvas = _crop_cover(raw_s3, W, H, zoom=zoom, y_bias=0.14 if model_path else 0.40).convert("RGBA")
                 canvas.alpha_composite(scrim_sol, (0, 0))
                 _draw_brand_bar(canvas, script["kicker"], pal, is_hi, g_prog, logo_sm)
-
-                jp = _prog(lt, 0.05, 0.42)
-                jx = (W - jw) // 2
-                jy = 382 + int(20 * (1 - jp))
-                sh = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-                sh.paste(Image.new("RGBA", (jw, jh), pal["accent"] + (255,)), (jx + 16, jy + 16), jmask)
-                canvas = Image.alpha_composite(canvas, sh)
-                canvas.paste(jar_fit, (jx, jy), jmask)
                 d = ImageDraw.Draw(canvas)
 
-                pt = script["pitch_title"]
-                psz = _fit_mixed_size(pt, h_font_name, "Nunito-Bold.ttf", SAFE_W, 74, 46)
-                _draw_mixed_centered(d, 962, pt, h_font_name, "Nunito-Bold.ttf", psz, pal["ink"], shadow=True)
-
-                by = 1054
-                for idx_b, (bt, bs) in enumerate(script["pitch_benefits"]):
-                    bp = _prog(lt, 0.28 + idx_b * 0.28, 0.30)
-                    if bp > 0.04:
-                        oy = int(20 * (1 - bp))
-                        d.rounded_rectangle([SAFE_LEFT, by + oy, SAFE_RIGHT, by + oy + 114], radius=24, fill=pal["card"])
-                        d.ellipse([SAFE_LEFT + 26, by + oy + 36, SAFE_LEFT + 76, by + oy + 86], fill=pal["accent"])
-                        _draw_vector_check(d, SAFE_LEFT + 51, by + oy + 61, 12, pal["accent_fg"], width=5)
-                        tsz = _fit_mixed_size(bt, b_font_name, "Nunito-Bold.ttf", SAFE_W - 120, 34, 24)
-                        ssz = _fit_mixed_size(bs, b_font_name, "Nunito-Bold.ttf", SAFE_W - 120, 25, 20)
-                        _draw_mixed(d, (SAFE_LEFT + 98, by + oy + 20), bt, b_font_name, "Nunito-Bold.ttf", tsz, pal["ink"])
-                        _draw_mixed(d, (SAFE_LEFT + 98, by + oy + 68), bs, b_font_name, "Nunito-Bold.ttf", ssz, pal["muted"], dot_fill=pal["accent"])
-                    by += 130
+                p = _prog(lt, 0.0, 0.32)
+                oy = int(16 * (1 - p))
+                pt = f"Yummy Mithila  •  {script['pitch_title']}"
+                psz = _fit_mixed_size(pt, h_font_name, "Nunito-Bold.ttf", SAFE_W, 48, 30)
+                _draw_mixed(d, (SAFE_LEFT, 1216 + oy), pt, h_font_name, "Nunito-Bold.ttf", psz, pal["ink"], dot_fill=pal["accent"], shadow=True)
+                b_txt = "  •  ".join(bt for bt, _ in script["pitch_benefits"][:3])
+                bsz = _fit_mixed_size(b_txt, b_font_name, "Nunito-Bold.ttf", SAFE_W, 26, 18)
+                _draw_mixed(d, (SAFE_LEFT, 1296 + oy), b_txt, b_font_name, "Nunito-Bold.ttf", bsz, pal["accent"], dot_fill=pal["ink"], shadow=True)
                 return canvas.convert("RGB")
 
-            # ── SCENE 4: Proof + Highlighted Contact CTA over Partnership B-roll ──
+            # ── SCENE 4: Full-bleed Proof + Sleek Bottom Contact Pills (zero face overlap!) ──
             canvas = _get_bg(3, lt, sc_dur)
             canvas.alpha_composite(scrim_cta, (0, 0))
             _draw_brand_bar(canvas, script["kicker"], pal, is_hi, g_prog, logo_sm)
             d = ImageDraw.Draw(canvas)
 
-            y = 435
-            for i, line in enumerate(script["cta_title"]):
-                lp = _prog(lt, i * 0.14, 0.30)
-                oy = int(20 * (1 - lp))
-                csz = _fit_mixed_size(line, h_font_name, "Nunito-Bold.ttf", SAFE_W, 84, 50)
-                _draw_mixed(d, (SAFE_LEFT, y + oy), line, h_font_name, "Nunito-Bold.ttf", csz, pal["accent"] if i == 1 else pal["ink"], shadow=True)
-                y += 110
+            p = _prog(lt, 0.0, 0.30)
+            oy = int(16 * (1 - p))
+            cta_line = " ".join(script["cta_title"]) + "  •  FSSAI & GST"
+            csz = _fit_mixed_size(cta_line, h_font_name, "Nunito-Bold.ttf", SAFE_W, 38, 24)
+            _draw_mixed(d, (SAFE_LEFT, 1200 + oy), cta_line, h_font_name, "Nunito-Bold.ttf", csz, pal["ink"], dot_fill=pal["accent"], shadow=True)
 
-            d.text((SAFE_LEFT, y + 26), "FSSAI  ·  GST  ·  Flipkart  ·  Amazon", font=f_badge, fill=pal["muted"])
+            pill_gap = 14
+            pw_wa = 408
+            pw_em = SAFE_W - pw_wa - pill_gap
+            py_bar = 1278 + oy
+            d.rounded_rectangle([SAFE_LEFT, py_bar, SAFE_LEFT + pw_wa, py_bar + 92], radius=22, fill=pal["wa_bg"])
+            _draw_mixed(d, (SAFE_LEFT + 22, py_bar + 12), "WHATSAPP / CALL", "Nunito-Bold.ttf", "Nunito-Bold.ttf", 16, pal["wa_fg"])
+            d.text((SAFE_LEFT + 22, py_bar + 38), WHATSAPP_DISPLAY, font=_load_font("Nunito-Bold.ttf", 34), fill=pal["wa_fg"])
 
-            cy = y + 106
-            # WhatsApp / Call prominent card
-            wp = _prog(lt, 0.25, 0.32)
-            oy_w = int(22 * (1 - wp))
-            d.rounded_rectangle([SAFE_LEFT, cy + oy_w, SAFE_RIGHT, cy + oy_w + 172], radius=34, fill=pal["wa_bg"])
-            _draw_mixed(d, (SAFE_LEFT + 44, cy + oy_w + 26), "व्हाट्सऐप / कॉल" if is_hi else "WHATSAPP / CALL", b_font_name, "Nunito-Bold.ttf", 22, pal["wa_fg"])
-            d.text((SAFE_LEFT + 44, cy + oy_w + 72), WHATSAPP_DISPLAY, font=f_phone, fill=pal["wa_fg"])
+            ex = SAFE_LEFT + pw_wa + pill_gap
+            d.rounded_rectangle([ex, py_bar, ex + pw_em, py_bar + 92], radius=22, fill=pal["em_bg"])
+            _draw_mixed(d, (ex + 22, py_bar + 12), "EMAIL", "Nunito-Bold.ttf", "Nunito-Bold.ttf", 16, pal["accent"])
+            f_em_sm = _fit_font("Quicksand-Bold.ttf", EMAIL_DISPLAY, pw_em - 36, 26, 18)
+            d.text((ex + 22, py_bar + 42), EMAIL_DISPLAY, font=f_em_sm, fill=pal["em_fg"])
 
-            cy += 204
-            ep = _prog(lt, 0.42, 0.32)
-            oy_e = int(22 * (1 - ep))
-            d.rounded_rectangle([SAFE_LEFT, cy + oy_e, SAFE_RIGHT, cy + oy_e + 162], radius=34, fill=pal["em_bg"])
-            _draw_mixed(d, (SAFE_LEFT + 44, cy + oy_e + 26), "ईमेल" if is_hi else "EMAIL", b_font_name, "Nunito-Bold.ttf", 22, pal["accent"])
-            d.text((SAFE_LEFT + 44, cy + oy_e + 76), EMAIL_DISPLAY, font=f_email, fill=pal["em_fg"])
-
-            _draw_mixed(d, (SAFE_LEFT, cy + 206), "www.yummymithila.com", "Quicksand-Bold.ttf", "Quicksand-Bold.ttf", 34, pal["ink"], shadow=True)
-            _draw_mixed(d, (SAFE_LEFT, cy + 262), "Darbhanga, Bihar  ·  Pan-India Supply", "Nunito-Bold.ttf", "Nunito-Bold.ttf", 23, pal["muted"], dot_fill=pal["accent"], shadow=True)
+            _draw_mixed(d, (SAFE_LEFT, 1396 + oy), "www.yummymithila.com  •  Darbhanga, Bihar", "Quicksand-Bold.ttf", "Quicksand-Bold.ttf", 24, pal["muted"], dot_fill=pal["accent"], shadow=True)
             return canvas.convert("RGB")
 
         for idx in range(total_frames):

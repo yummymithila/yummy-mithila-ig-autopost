@@ -43,6 +43,7 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           COVERR_API_KEY: ${{ secrets.COVERR_API_KEY }}
           UNSPLASH_ACCESS_KEY: ${{ secrets.UNSPLASH_ACCESS_KEY }}
+          STRICT_GEMINI_TTS: "1"
         run: |
           LANG_ARG="${{ inputs.lang || 'auto' }}"
           python scripts/distributor_reel.py --prepare-only --lang "$LANG_ARG"
