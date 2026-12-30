@@ -797,43 +797,48 @@ Return ONLY valid JSON:
             if is_morning
             else "evening wind-down, guilt-free TV/post-dinner snacking, digestion, or family snack habit"
         )
-        prompt = f"""You are a senior social media copywriter for "{rules['brand']['name']}" ({rules['brand']['handle']}), an authentic Indian brand selling healthy, homemade, olive-oil roasted makhana on Flipkart.
+        prompt = f"""You write sharp, human, scroll-stopping Instagram Stories for "{rules['brand']['name']}" ({rules['brand']['handle']}), selling olive-oil roasted Mithila makhana on Flipkart.
 
-Create a COMPLETELY FRESH, high-converting Instagram Story for today's {slot_label} slot (focus: {slot_vibe}).
-Marketing Arc (NO fake polls, NO A/B boxes, NO hard-selling in Beat 1!):
-- Beat 1 (Pure Curiosity Hook): Ask ONE sharp, relatable everyday snacking question WITHOUT naming "makhana" or your brand yet. Spark curiosity with `hook_subnote` (e.g. a surprising everyday habit gap).
-- Beat 2 (Position Makhana & Benefits): Show why roasted makhana beats deep-fried/sugary alternatives (`headline`, `habit_tip`, and 3 crisp `benefit_chips`).
-- Beat 3 (Yummy Mithila Proof): Introduce Yummy Mithila naturally — 100% homemade, olive-oil roasted, zero preservatives.
-- Beat 4 (Warm Soft CTA): Clean Flipkart invitation + effortless DM reply prompt.
+Write ONE tight, conversational Story for today's {slot_label} slot (focus: {slot_vibe}).
+Voice & Style (CRITICAL):
+- Sound like a smart, warm Indian friend talking straight to camera — NEVER like a TV ad, nutrition textbook, or robotic script.
+- Keep EVERY voiceover line SHORT, crisp, and punchy (6-9 spoken words max per beat). Zero fluff, zero filler.
+- BANNED robotic openers: "आज की हेल्दी आदत", "आज की स्मार्ट आदत", "क्या आप जानते हैं", "Nutrition fact:", "Did you know?".
+- NEVER repeat the exact same boilerplate CTA across days — make Beat 4 feel natural and specific to this Story's topic.
+
+Story Arc (4 tight beats, NO fake polls, NO brand in Beat 1):
+- Beat 1 (Relatable Hook): Call out an everyday snacking habit or honest question WITHOUT naming makhana or the brand.
+- Beat 2 (Better Swap): Contrast the usual fried/sugary snack with light roasted makhana (`headline`, `habit_tip`, 3 short `benefit_chips`).
+- Beat 3 (Yummy Mithila): Natural, grounded mention — homemade feel, olive-oil roasted, zero preservatives.
+- Beat 4 (Easy Reply CTA): Short invitation to reply for direct Flipkart links (no pushy infomercial language).
 
 Rules:
-- Pick a fresh daily healthy food habit or nutrition check suited to {slot_label} that is DIFFERENT from all recent headlines: {recent_str}.
-- Every field MUST be freshly written for this exact topic—never reuse generic lines.
-- In `beat_voiceovers_hi`, ALWAYS write "यमी मिथिला" (never "यम्मी मिथिला") so it is pronounced smoothly.
+- Topic must be DIFFERENT from recent headlines: {recent_str}.
+- In `beat_voiceovers_hi`, ALWAYS write "यमी मिथिला" (never "यम्मी मिथिला") for clean Gemini TTS pronunciation.
 - Never make medical cure claims and never mention AI.
 - Pick the best background music genre from:
 {genre_guide}
 
 Return ONLY valid JSON:
 {{
-  "eyebrow": "2-3 UPPERCASE WORDS (e.g. HONEST QUESTION or SNACK CHECK)",
-  "poll_question": "Short relatable hook question WITHOUT naming makhana (max 42 chars)",
-  "hook_subnote": "Sharp 1-line curiosity insight (max 68 chars, no hard sell)",
-  "hook_cue": "Short teaser arrow line (max 46 chars)",
-  "headline": "Why makhana wins — 3-5 punchy words (max 28 chars)",
-  "habit_tip": "1 crisp sentence positioning roasted makhana benefits over fried snacks (max 110 chars)",
+  "eyebrow": "2-3 UPPERCASE WORDS",
+  "poll_question": "Punchy relatable hook WITHOUT naming makhana (max 38 chars)",
+  "hook_subnote": "Sharp 1-line curiosity gap (max 56 chars)",
+  "hook_cue": "Short teaser line (max 36 chars)",
+  "headline": "3-4 punchy words (max 26 chars)",
+  "habit_tip": "1 short, direct sentence (max 88 chars)",
   "benefit_chips": ["2-word benefit", "2-word benefit", "2-word benefit"],
-  "photo_caption": "2-4 word lowercase photo caption",
-  "stock_query": "2-4 word clean Unsplash/Coverr photo query (tea, desk, healthy bowl, herbs — NOT 'makhana')",
-  "cta_headline_1": "2-3 words (e.g. Upgrade Your)",
-  "cta_headline_2": "2-3 words (e.g. Daily Snack Shelf)",
+  "photo_caption": "2-3 word lowercase caption",
+  "stock_query": "2-4 word human/lifestyle photo query (NOT 'makhana')",
+  "cta_headline_1": "2 words",
+  "cta_headline_2": "2-3 words",
   "beat_voiceovers_hi": [
-    "10-13 words Devanagari Hindi relatable curiosity question (do NOT mention Yummy Mithila yet)",
-    "11-14 words Devanagari Hindi positioning roasted makhana & its benefits over fried snacks",
-    "11-14 words Devanagari Hindi introducing यमी मिथिला homemade olive-oil roasted makhana",
-    "11-14 words Devanagari Hindi warm Flipkart CTA + reply anything below for direct links"
+    "6-9 words Devanagari Hindi punchy hook (NO brand/makhana yet)",
+    "7-10 words Devanagari Hindi sharp swap + benefit (NO 'आज की हेल्दी आदत')",
+    "7-10 words Devanagari Hindi natural mention of यमी मिथिला olive-oil roasted makhana",
+    "7-10 words Devanagari Hindi fresh, natural Flipkart + DM reply CTA"
   ],
-  "cta_text": "Buy Healthy Makhana on Flipkart",
+  "cta_text": "Order on Flipkart",
   "music_genre": "one exact genre key"
 }}"""
 
@@ -863,14 +868,6 @@ Return ONLY valid JSON:
     chosen = dict(random.choice(unused or FALLBACK_POSTS))
     chosen["music_genre"] = infer_music_genre(chosen, rules)
     chosen["full_caption"] = _build_full_post_caption(chosen["caption"], rules)
-    sc2 = chosen["scenes"][2]
-    sc2.setdefault("compare_bad_header", "CHIPS / NAMKEEN")
-    sc2.setdefault("compare_rows", [
-        ["Calories", "~530 kcal", "~347 kcal"],
-        ["Oil", "Palm Oil", "Olive Oil"],
-        ["Protein", "Low (~6g)", "~9.7g Plant"],
-    ])
-    sc2.setdefault("save_prompt", "Save & share with your chai partner")
     return chosen
 
 
@@ -890,25 +887,30 @@ def generate_reel_script(rules: dict, recent_headlines: list[str]) -> dict:
         for k, v in rules.get("music_rules", {}).get("genres", {}).items()
     )
 
-    prompt = f"""You are a top Indian health, nutrition & e-commerce Instagram Reels strategist for "{rules['brand']['name']}" ({rules['brand']['handle']}), selling 100% homemade, olive-oil roasted Mithila makhana on Flipkart.
+    prompt = f"""You write punchy, human, high-retention Instagram Reels for "{rules['brand']['name']}" ({rules['brand']['handle']}), selling olive-oil roasted Mithila makhana on Flipkart.
 
-Your goal is TWO things: **genuine audience engagement (earned saves & shares)** AND **sales on Flipkart**.
+Create a TIGHT 5-scene Reel script (~16-20 seconds at a natural 1.0x speaking pace) for today's 6 PM Reel.
 
-Create a tight, high-retention 5-scene Reel script (~20-24 seconds at a natural 1.0x speaking pace) for today's 6 PM Reel.
+Voice & Editing Rules (CRITICAL):
+- Sound like a sharp, relatable Indian creator talking to one friend — NEVER a TV ad, doctor lecture, or textbook.
+- Every `voiceover_hi` line must be SHORT and easy to speak in one breath (6-9 words max per scene, no comma-chained run-on sentences).
+- BANNED openers: "Nutrition fact:", "Food label fact:", "Parenting tip:", "Did you know?", "क्या आप जानते हैं", "आज की हेल्दी आदत".
+- Vary the Scene 5 CTA wording every single day — never use a robotic copy-paste ad line.
+- Keep `compare_rows` super compact (1-2 short words per cell) so they fit neatly inside bottom-edge chips without covering visuals.
 
-Required Story Arc:
-- Scene 1 (SURPRISING CALLOUT HOOK — 6-8 words MAX): Stop the scroll IMMEDIATELY in the first 2 seconds with a bold, surprising callout or binary debate — e.g. "STOP eating this at 5 PM!" / "शाम 5 बजे ये खाना बंद करो!", "Never pack this in kids' tiffin!", "Stop blaming dinner for bloating!", "Flip this packet before buying!". NEVER open with textbook phrases like "Nutrition fact:", "Food label fact:", "Parenting tip:", or "Did you know?". NEVER mention the brand in Scene 1.
-- Scene 2 (The Problem Fact — 8-10 words MAX): Expose the unhealthy everyday snack mistake with 2 concrete, eye-opening nutrition facts.
-- Scene 3 (Saveable Side-by-Side Comparison — 10-12 words MAX): Give a crisp 3-row visual comparison (`compare_rows`: Metric, Bad Snack, Roasted Makhana) — e.g. Calories, Oil, Protein — that viewers want to screenshot, save, and share with family/friends.
-- Scene 4 (Brand Integration — 7-9 words MAX): Introduce Yummy Mithila naturally as the clean, small-batch, olive-oil roasted solution (zero preservatives).
-- Scene 5 (Comment-First CTA — 7-9 words MAX): Ask viewers to comment "MAKHANA" (or their favourite flavour) to get all 4 direct Flipkart links in DM immediately, plus a punchy share prompt.
+Required 5-Scene Arc:
+- Scene 1 (Scroll-Stop Hook — 5-7 words MAX): Direct, surprising callout or relatable tension (e.g. "शाम 5 बजे ये बंद करो!", "ये गलती रोज़ करते हो!"). NO brand name.
+- Scene 2 (The Real Catch — 6-8 words MAX): Expose why the usual snack feels heavy with 2 concrete nutrition facts.
+- Scene 3 (Quick Comparison — 7-9 words MAX): 3-row visual swap (`compare_rows`: Metric, Bad Snack, Makhana) — Calories, Oil, Protein.
+- Scene 4 (Yummy Mithila Proof — 6-8 words MAX): Natural mention of small-batch, olive-oil roasted, zero-preservative taste.
+- Scene 5 (Natural Comment CTA — 6-8 words MAX): Fresh flavour question or comment "MAKHANA" for direct Flipkart DM links.
 
 Strict Script & Media Rules:
-- `voiceover_hi`: **DEVANAGARI HINDI ONLY** for natural pronunciation in Gemini TTS (Aoede). ALWAYS write the brand name as "यमी मिथिला" (never "यम्मी मिथिला").
+- `voiceover_hi`: **DEVANAGARI HINDI ONLY** for Gemini TTS (Aoede). ALWAYS write "यमी मिथिला" (never "यम्मी मिथिला").
 - `subtitle_en`: **ROMANISED HINGLISH ONLY** (zero Devanagari!) matching `voiceover_hi` word-for-word 1-to-1 for karaoke sync.
-- `video_query` (Scenes 1, 2, 3): Clean 2-4 word generic English query for Pexels/Pixabay/Coverr royalty-free video B-roll that ALWAYS features **real humans and real-world settings** (e.g., "indian woman drinking chai", "person eating crispy snack", "friends laughing sharing snacks", "family kitchen evening tea", "office worker coffee break"). NEVER use faceless macro/object-only food queries, and NEVER mention any brand names!
-- `cover_line1` & `cover_line2`: Big, high-CTR curiosity-gap cover headline (2-3 words each, MAX 16 chars per line) designed to make Explore-page scrollers tap immediately.
-- Do NOT repeat or closely paraphrase any of these recent topics: {recent_str}
+- `video_query` (Scenes 1, 2, 3): Clean 2-4 word generic English query for Pexels/Pixabay/Coverr B-roll with **real humans and real settings** (e.g. "indian woman drinking chai", "friends laughing sharing snacks", "office worker coffee break"). Never faceless macro-only queries or brand names.
+- `cover_line1` & `cover_line2`: Bold curiosity-gap cover headline (2-3 words each, MAX 16 chars per line).
+- Do NOT repeat or closely paraphrase recent topics: {recent_str}
 - Never make medical cure claims and never mention AI.
 - Pick the best matching background music genre from:
 {genre_guide}
