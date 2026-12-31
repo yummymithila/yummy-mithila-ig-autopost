@@ -212,8 +212,21 @@ def prepare(mode: str, dry_run: bool = False, skip_if_posted_today: bool = False
 
     no_repeat_days = rules["rules"].get("no_repeat_image_days", 7)
     no_repeat_music_days = rules["rules"].get("no_repeat_music_days", 7)
+    no_repeat_topic_days = int(rules["rules"].get("no_repeat_topic_days", 14))
     bucket = "posts" if mode == "post" else "stories"
-    recent_headlines = [e.get("headline", "") for e in history.get(bucket, [])[-14:]]
+    topic_cutoff = (datetime.datetime.now(IST) - datetime.timedelta(days=no_repeat_topic_days)).date()
+    recent_headlines = []
+    for e in history.get(bucket, []):
+        hl = (e.get("headline") or "").strip()
+        if not hl:
+            continue
+        try:
+            dt = datetime.date.fromisoformat(e.get("date", ""))
+            if dt >= topic_cutoff:
+                recent_headlines.append(hl)
+        except Exception:
+            pass
+    # Keep chronological order (oldest -> newest) so LRU always picks the oldest topic if all were used
 
     has_ffmpeg = shutil.which("ffmpeg") is not None
     vo_cfg = rules["rules"].get("voiceover", {})

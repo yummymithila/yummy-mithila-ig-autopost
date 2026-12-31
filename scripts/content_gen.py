@@ -697,6 +697,758 @@ FALLBACK_REELS = [
             },
         ],
     },
+    {
+        "headline": "Movie Night Butter Popcorn Swap",
+        "music_genre": "funk_and_groove",
+        "first_comment": "Weekend movie night — team Spicy Peri Peri 🔥 ya team Classic Salted?",
+        "caption": "Movie night bowl finishes before the interval, right? Heavy buttered snacks leave you thirsty and sluggish.\n\nRitik & Rashmi switched to olive-oil roasted makhana — same loud crunch, zero oily fingers! Comment MAKHANA for direct Flipkart links (Minty Salted, Fiery Peri, Cream & Onion, Tomato Twist & more).",
+        "scenes": [
+            {
+                "tag": "MOVIE NIGHT",
+                "line1": "MOVIE NIGHT BOWL",
+                "line2": "KHATAM TOO FAST?",
+                "save_cue": "One swap that feels way lighter",
+                "video_query": "couple watching movie home laughing",
+                "stock_query": "couple watching movie cozy",
+                "voiceover_hi": "मूवी शुरू होते ही बाउल खत्म हो जाता है क्या?",
+                "subtitle_en": "Movie shuru hote hi bowl khatam ho jata hai kya?"
+            },
+            {
+                "tag": "THE HEAVY CATCH",
+                "eyebrow": "WHY YOU FEEL THIRSTY LATER",
+                "bad_label": "BUTTERED MOVIE SNACKS",
+                "problem_facts": [
+                    [
+                        "High Butter & Salt",
+                        "Leaves you thirsty & bloated"
+                    ],
+                    [
+                        "Refined Oil Coat",
+                        "Greasy fingers on your remote"
+                    ]
+                ],
+                "video_query": "friends watching tv sofa evening",
+                "stock_query": "friends couch night movie",
+                "voiceover_hi": "ज़्यादा बटर और नमक रात भर प्यास और भारीपन देते हैं।",
+                "subtitle_en": "Zyada butter aur namak raat bhar pyaas aur bharipan dete hain."
+            },
+            {
+                "tag": "QUICK SWAP",
+                "headline": "LIGHTER CRUNCH WINS",
+                "compare_bad_header": "FRIED SNACKS",
+                "compare_rows": [
+                    [
+                        "Oil",
+                        "Butter/Palm",
+                        "Olive Oil"
+                    ],
+                    [
+                        "Feel",
+                        "Heavy",
+                        "Light"
+                    ],
+                    [
+                        "Fingers",
+                        "Greasy",
+                        "Clean"
+                    ]
+                ],
+                "save_prompt": "Save for Friday movie night",
+                "tips": [
+                    [
+                        "Zero Greasy Fingers",
+                        "Clean crunch all movie long"
+                    ],
+                    [
+                        "Olive-Oil Roasted",
+                        "Light, crisp, never deep-fried"
+                    ],
+                    [
+                        "Steady Satiety",
+                        "Fiber keeps cravings calm"
+                    ]
+                ],
+                "video_query": "friends laughing sharing snacks",
+                "stock_query": "friends laughing sofa",
+                "voiceover_hi": "रोस्टेड मखाना देता है वही क्रंच, बिना भारीपन या चिकने हाथों के।",
+                "subtitle_en": "Roasted makhana deta hai wahi crunch, bina bharipan ya chikne hathon ke."
+            },
+            {
+                "tag": "FROM DARBHANGA",
+                "brand_headline": "Yummy Mithila Roasted Makhana",
+                "badges": [
+                    "Small Batch",
+                    "Olive Oil Roasted",
+                    "Zero Preservatives"
+                ],
+                "voiceover_hi": "हम दोनों का मूवी नाइट फेवरेट है यमी मिथिला का फायरी पेरी।",
+                "subtitle_en": "Hum dono ka movie night favourite hai Yummy Mithila ka Fiery Peri."
+            },
+            {
+                "comment_cta": "Fiery Peri or Minty Salted?",
+                "voiceover_hi": "कमेंट में मखाना लिखो और डायरेक्ट फ्लिपकार्ट लिंक डीएम में पाओ!",
+                "subtitle_en": "Comment mein MAKHANA likho aur direct Flipkart link DM mein pao!"
+            }
+        ]
+    },
+    {
+        "headline": "Road Trip Travel Snack Fix",
+        "music_genre": "happy_and_upbeat",
+        "first_comment": "Long drive pe aapke bag mein sabse pehle kaun sa snack jata hai? 🚗",
+        "caption": "Tired of buying stale highway chips? Keep a lightweight jar of olive-oil roasted makhana in your car door.\n\nNo messy crumbs, zero palm oil — just crisp Mithila makhana in flavours like Tomato Twist & Minty Salted.",
+        "scenes": [
+            {
+                "tag": "TRAVEL HACK",
+                "line1": "HIGHWAY CHIPS?",
+                "line2": "SKIP THAT STOP.",
+                "save_cue": "Cleaner crunch for long drives",
+                "video_query": "couple road trip car smiling",
+                "stock_query": "friends car trip happy",
+                "voiceover_hi": "रोड ट्रिप पर हर बार वही बासी चिप्स लेते हो?",
+                "subtitle_en": "Road trip par har baar wahi baasi chips lete ho?"
+            },
+            {
+                "tag": "TRAVEL TRAP",
+                "eyebrow": "WHAT HAPPENS ON LONG DRIVES",
+                "bad_label": "HIGHWAY PACKETS",
+                "problem_facts": [
+                    [
+                        "Oily & Heavy",
+                        "Makes car rides feel sluggish"
+                    ],
+                    [
+                        "Crushed Crumbs",
+                        "Messy seats in minutes"
+                    ]
+                ],
+                "video_query": "car window highway sunny drive",
+                "stock_query": "road trip coffee car",
+                "voiceover_hi": "तले हुए पैकेट सफर में आलस और कार में गंदगी फैलाते हैं।",
+                "subtitle_en": "Tale hue packet safar mein aalas aur car mein gandagi failate hain."
+            },
+            {
+                "tag": "PACK SMART",
+                "headline": "JAR > OPEN PACKET",
+                "compare_bad_header": "PACKETS",
+                "compare_rows": [
+                    [
+                        "Pack",
+                        "Crushes",
+                        "Airtight Jar"
+                    ],
+                    [
+                        "Oil",
+                        "Palm Oil",
+                        "Olive Oil"
+                    ],
+                    [
+                        "Energy",
+                        "Sluggish",
+                        "Light"
+                    ]
+                ],
+                "save_prompt": "Send to your road-trip buddy",
+                "tips": [
+                    [
+                        "Resealable Jar",
+                        "Stays crispy for hours"
+                    ],
+                    [
+                        "No Oily Steering",
+                        "Clean roasted snacking"
+                    ],
+                    [
+                        "Light Digestion",
+                        "No heaviness in traffic"
+                    ]
+                ],
+                "video_query": "couple laughing outdoors travel",
+                "stock_query": "travel backpack coffee",
+                "voiceover_hi": "कार में रखो रोस्टेड मखाना जार — क्रंची, हल्का और बिल्कुल मेस फ्री।",
+                "subtitle_en": "Car mein rakho roasted makhana jar — crunchy, halka aur mess free."
+            },
+            {
+                "tag": "HUMARA PACKING",
+                "brand_headline": "Yummy Mithila Roasted Makhana",
+                "badges": [
+                    "Airtight Jars",
+                    "Olive Oil Roasted",
+                    "Zero Preservatives"
+                ],
+                "voiceover_hi": "दरभंगा से सीधे पैक होता है यमी मिथिला का फ्रेश मखाना जार।",
+                "subtitle_en": "Darbhanga se seedhe pack hota hai Yummy Mithila ka fresh makhana jar."
+            },
+            {
+                "comment_cta": "Where is your next trip?",
+                "voiceover_hi": "कमेंट में अपनी अगली ट्रिप बताओ और लिंक के लिए मखाना लिखो!",
+                "subtitle_en": "Comment mein apni agli trip batao aur link ke liye MAKHANA likho!"
+            }
+        ]
+    },
+    {
+        "headline": "Chai Time Biscuit Reality Check",
+        "music_genre": "lofi_and_chill",
+        "first_comment": "Honest confession: chai ke saath 2 biscuits bola tha… kitne kha jaate ho? 😅",
+        "caption": "Two biscuits with chai always turn into six. Refined maida + palm oil quietly add up every single day.\n\nTry pairing your evening chai with crunchy Minty Salted or Cream & Onion roasted makhana instead!",
+        "scenes": [
+            {
+                "tag": "CHAI CHECK",
+                "line1": "2 BISCUITS WITH",
+                "line2": "CHAI? REALLY?",
+                "save_cue": "The daily habit nobody counts",
+                "video_query": "indian woman drinking morning chai",
+                "stock_query": "masala chai cup warm",
+                "voiceover_hi": "चाय के साथ दो बिस्किट कब छह बन जाते हैं, पता चला?",
+                "subtitle_en": "Chai ke saath do biscuit kab chhah ban jate hain, pata chala?"
+            },
+            {
+                "tag": "DAILY BUILDUP",
+                "eyebrow": "EVERYDAY CHAI HABIT",
+                "bad_label": "SWEET BISCUITS",
+                "problem_facts": [
+                    [
+                        "Maida + Palm Oil",
+                        "Zero real nutrition per bite"
+                    ],
+                    [
+                        "Hidden Sugar",
+                        "Cravings return in 1 hour"
+                    ]
+                ],
+                "video_query": "pouring tea cup home kitchen",
+                "stock_query": "tea biscuits kitchen table",
+                "voiceover_hi": "मैदा, चीनी और पाम ऑयल रोज़ सुबह चुपचाप जमा होते हैं।",
+                "subtitle_en": "Maida, cheeni aur palm oil roz subah chupchap jama hote hain."
+            },
+            {
+                "tag": "BETTER PAIRING",
+                "headline": "CHAI + ROASTED CRUNCH",
+                "compare_bad_header": "BISCUITS",
+                "compare_rows": [
+                    [
+                        "Base",
+                        "Maida",
+                        "Whole Makhana"
+                    ],
+                    [
+                        "Sugar",
+                        "High",
+                        "Zero Added"
+                    ],
+                    [
+                        "Crunch",
+                        "Soft",
+                        "Crisp"
+                    ]
+                ],
+                "save_prompt": "Tag your chai partner",
+                "tips": [
+                    [
+                        "Zero Maida",
+                        "Whole lotus seeds only"
+                    ],
+                    [
+                        "Savory Crunch",
+                        "Balances warm sweet chai"
+                    ],
+                    [
+                        "High Fiber",
+                        "Satisfies in one bowl"
+                    ]
+                ],
+                "video_query": "friends sipping tea smiling",
+                "stock_query": "indian tea cozy evening",
+                "voiceover_hi": "चाय के साथ रोस्टेड मखाना रखो — मैदा ज़ीरो और क्रंच पूरा।",
+                "subtitle_en": "Chai ke saath roasted makhana rakho — maida zero aur crunch poora."
+            },
+            {
+                "tag": "HOME KITCHEN",
+                "brand_headline": "Yummy Mithila Roasted Makhana",
+                "badges": [
+                    "No Palm Oil",
+                    "Olive Oil Roasted",
+                    "Zero Preservatives"
+                ],
+                "voiceover_hi": "यमी मिथिला का मिंटी सॉल्टेड अदरक चाय के साथ कमाल लगता है।",
+                "subtitle_en": "Yummy Mithila ka Minty Salted adrak chai ke saath kamaal lagta hai."
+            },
+            {
+                "comment_cta": "Adrak chai or black coffee?",
+                "voiceover_hi": "मखाना कमेंट करो, हम डायरेक्ट फ्लिपकार्ट लिंक भेज देंगे!",
+                "subtitle_en": "MAKHANA comment karo, hum direct Flipkart link bhej denge!"
+            }
+        ]
+    },
+    {
+        "headline": "Sunday Guest Hosting Snack Idea",
+        "music_genre": "indian_and_world",
+        "first_comment": "Mehmaan aane par ghar mein sabse pehle kaun si katori khaali hoti hai? 👇",
+        "caption": "Same oily namkeen bowl for guests every Sunday? Serve tangy Tomato Twist & Minty Salted roasted makhana and watch guests ask where you got it from!",
+        "scenes": [
+            {
+                "tag": "HOSTING IDEA",
+                "line1": "SAME NAMKEEN",
+                "line2": "FOR GUESTS AGAIN?",
+                "save_cue": "Upgrade your Sunday serving bowl",
+                "video_query": "indian family laughing living room",
+                "stock_query": "friends gathering home tea",
+                "voiceover_hi": "मेहमानों के लिए हर बार वही पुरानी नमकीन रखते हो?",
+                "subtitle_en": "Mehmanon ke liye har baar wahi purani namkeen rakhte ho?"
+            },
+            {
+                "tag": "THE BORING PLATE",
+                "eyebrow": "WHAT GUESTS ACTUALLY LEAVE",
+                "bad_label": "OILY MIXTURES",
+                "problem_facts": [
+                    [
+                        "Too Heavy",
+                        "Spoils lunch or dinner appetite"
+                    ],
+                    [
+                        "Sticky Oil",
+                        "Not great for elders or kids"
+                    ]
+                ],
+                "video_query": "family talking dining table tea",
+                "stock_query": "tea tray living room",
+                "voiceover_hi": "भारी तली नमकीन बच्चे और बड़े दोनों ज़्यादा नहीं खा पाते।",
+                "subtitle_en": "Bhari tali namkeen bacche aur bade dono zyada nahi kha pate."
+            },
+            {
+                "tag": "FRESH BOWL",
+                "headline": "SERVE IT LIGHT",
+                "compare_bad_header": "NAMKEEN",
+                "compare_rows": [
+                    [
+                        "Oil",
+                        "Deep-Fried",
+                        "Olive Oil"
+                    ],
+                    [
+                        "Taste",
+                        "Same Old",
+                        "Bold Spices"
+                    ],
+                    [
+                        "Digest",
+                        "Heavy",
+                        "Light"
+                    ]
+                ],
+                "save_prompt": "Save for your next gathering",
+                "tips": [
+                    [
+                        "Kid & Elder Friendly",
+                        "Light, non-greasy crunch"
+                    ],
+                    [
+                        "Bold Flavours",
+                        "Tomato Twist to Fiery Peri"
+                    ],
+                    [
+                        "Instant Serve",
+                        "Open jar, pour & smile"
+                    ]
+                ],
+                "video_query": "smiling friends sharing bowl",
+                "stock_query": "warm kitchen family hospitality",
+                "voiceover_hi": "रोस्टेड मखाना रखो — हल्का, चटपटा और हर उम्र के लिए परफेक्ट।",
+                "subtitle_en": "Roasted makhana rakho — halka, chatpata aur har umar ke liye perfect."
+            },
+            {
+                "tag": "MITHILA LOVE",
+                "brand_headline": "Yummy Mithila Roasted Makhana",
+                "badges": [
+                    "Guest Favourite",
+                    "Olive Oil Roasted",
+                    "Zero Preservatives"
+                ],
+                "voiceover_hi": "यमी मिथिला के फ्लेवर्स देखकर मेहमान खुद लिंक पूछने लगेंगे।",
+                "subtitle_en": "Yummy Mithila ke flavours dekhkar mehman khud link puchhne lagenge."
+            },
+            {
+                "comment_cta": "Which flavour for your guests?",
+                "voiceover_hi": "नीचे मखाना कमेंट करो और तुरंत फ्लिपकार्ट लिंक डीएम में पाओ!",
+                "subtitle_en": "Neeche MAKHANA comment karo aur turant Flipkart link DM mein pao!"
+            }
+        ]
+    },
+    {
+        "headline": "Exam Study Late-Night Fuel",
+        "music_genre": "lofi_and_chill",
+        "first_comment": "Late-night study ya deadline work — aapka secret survival snack kya hai? ☕",
+        "caption": "Pulling a late study or work session? Heavy fried chips make you sleepy faster. Keep crunchy roasted makhana on your table for light, steady focus.",
+        "scenes": [
+            {
+                "tag": "STUDY FOCUS",
+                "line1": "STUDYING LATE?",
+                "line2": "DITCH HEAVY CHIPS.",
+                "save_cue": "Stay alert without the oil crash",
+                "video_query": "student studying laptop night desk",
+                "stock_query": "desk lamp notebook study",
+                "voiceover_hi": "देर रात पढ़ाई में नींद भारी चिप्स से आती है।",
+                "subtitle_en": "Der raat padhai mein neend bhari chips se aati hai."
+            },
+            {
+                "tag": "THE CRASH",
+                "eyebrow": "DEADLINE MISTAKE",
+                "bad_label": "FRIED STUDY SNACKS",
+                "problem_facts": [
+                    [
+                        "Oil Fog",
+                        "Slows focus within 30 minutes"
+                    ],
+                    [
+                        "Sugar Crash",
+                        "Instant drowsiness at desk"
+                    ]
+                ],
+                "video_query": "tired person working laptop night",
+                "stock_query": "late night coffee desk",
+                "voiceover_hi": "तले स्नैक्स दिमाग को सुस्त करते हैं, फोकस तुरंत गिरता है।",
+                "subtitle_en": "Tale snacks dimag ko sust karte hain, focus turant girta hai."
+            },
+            {
+                "tag": "CLEAN FUEL",
+                "headline": "CRUNCH & FOCUS",
+                "compare_bad_header": "CHIPS",
+                "compare_rows": [
+                    [
+                        "GI",
+                        "High Spike",
+                        "Low GI"
+                    ],
+                    [
+                        "Feel",
+                        "Drowsy",
+                        "Alert"
+                    ],
+                    [
+                        "Mess",
+                        "Oily Keys",
+                        "Clean"
+                    ]
+                ],
+                "save_prompt": "Send to a student friend",
+                "tips": [
+                    [
+                        "Clean Keyboard",
+                        "Zero greasy residue"
+                    ],
+                    [
+                        "Steady Energy",
+                        "Low-GI lotus seeds"
+                    ],
+                    [
+                        "Calm Focus",
+                        "Rich in magnesium"
+                    ]
+                ],
+                "video_query": "focused student writing notes smiling",
+                "stock_query": "study desk morning light",
+                "voiceover_hi": "रोस्टेड मखाना रखो — हाथ भी साफ, और फोकस भी शार्प।",
+                "subtitle_en": "Roasted makhana rakho — haath bhi saaf, aur focus bhi sharp."
+            },
+            {
+                "tag": "FROM OUR KITCHEN",
+                "brand_headline": "Yummy Mithila Roasted Makhana",
+                "badges": [
+                    "Zero Maida",
+                    "Olive Oil Roasted",
+                    "Zero Preservatives"
+                ],
+                "voiceover_hi": "यमी मिथिला का क्रीम एंड अनियन लेट-नाइट स्टडी पार्टनर है।",
+                "subtitle_en": "Yummy Mithila ka Cream and Onion late-night study partner hai."
+            },
+            {
+                "comment_cta": "Night owl or early bird?",
+                "voiceover_hi": "कमेंट में मखाना लिखो और सीधे फ्लिपकार्ट लिंक ले लो!",
+                "subtitle_en": "Comment mein MAKHANA likho aur seedhe Flipkart link le lo!"
+            }
+        ]
+    },
+    {
+        "headline": "Why Real Darbhanga Makhana Tastes Different",
+        "music_genre": "indian_and_world",
+        "first_comment": "Aapne kabhi fresh Darbhanga makhana try kiya hai? Yes ya abhi baaki hai? 🙌",
+        "caption": "Not all makhana tastes the same! Fresh Mithila fox nuts from Darbhanga pop big, roast evenly in olive oil, and stay crisp without chemical preservatives.",
+        "scenes": [
+            {
+                "tag": "MITHILA ROOTS",
+                "line1": "EVERY MAKHANA",
+                "line2": "ISN'T THE SAME.",
+                "save_cue": "What makes Darbhanga makhana special",
+                "video_query": "indian couple smiling kitchen home",
+                "stock_query": "indian spices wooden kitchen",
+                "voiceover_hi": "क्या हर पैकेट वाला मखाना एक जैसा लगता है?",
+                "subtitle_en": "Kya har packet wala makhana ek jaisa lagta hai?"
+            },
+            {
+                "tag": "THE DIFFERENCE",
+                "eyebrow": "SMALL VS BIG POP",
+                "bad_label": "CHEWY MASS STOCK",
+                "problem_facts": [
+                    [
+                        "Tiny Rubber Pop",
+                        "Old warehouse storage"
+                    ],
+                    [
+                        "Heavy Seasoning",
+                        "Covers bland quality"
+                    ]
+                ],
+                "video_query": "cooking indian kitchen warm light",
+                "stock_query": "rustic indian spice bowls",
+                "voiceover_hi": "पुराना स्टॉक सख्त और चबाने जैसा हो जाता है।",
+                "subtitle_en": "Purana stock sakht aur chabane jaisa ho jata hai."
+            },
+            {
+                "tag": "ORIGIN MATTERS",
+                "headline": "FRESH MITHILA CROP",
+                "compare_bad_header": "GENERIC",
+                "compare_rows": [
+                    [
+                        "Texture",
+                        "Chewy",
+                        "Airy Crisp"
+                    ],
+                    [
+                        "Oil",
+                        "Palm Oil",
+                        "Olive Oil"
+                    ],
+                    [
+                        "Batch",
+                        "Bulk Old",
+                        "Small Fresh"
+                    ]
+                ],
+                "save_prompt": "Save if you love real Mithila food",
+                "tips": [
+                    [
+                        "Big Airy Pop",
+                        "Light melt-in-mouth crunch"
+                    ],
+                    [
+                        "Even Olive Oil",
+                        "No oily bottom pool"
+                    ],
+                    [
+                        "Real Spices",
+                        "Clean kitchen blends"
+                    ]
+                ],
+                "video_query": "person smiling holding kitchen jar",
+                "stock_query": "indian kitchen smiling host",
+                "voiceover_hi": "ताज़ा दरभंगा मखाना हल्का, फूला और बिल्कुल क्रिस्पी रोस्ट होता है।",
+                "subtitle_en": "Taza Darbhanga makhana halka, phoola aur bilkul crispy roast hota hai."
+            },
+            {
+                "tag": "RITIK & RASHMI",
+                "brand_headline": "Yummy Mithila Roasted Makhana",
+                "badges": [
+                    "Darbhanga Origin",
+                    "Olive Oil Roasted",
+                    "Zero Preservatives"
+                ],
+                "voiceover_hi": "यही असली स्वाद हम यमी मिथिला के हर जार में पैक करते हैं।",
+                "subtitle_en": "Yahi asli swad hum Yummy Mithila ke har jar mein pack karte hain."
+            },
+            {
+                "comment_cta": "Ever visited Mithila / Darbhanga?",
+                "voiceover_hi": "मखाना कमेंट करो, डायरेक्ट फ्लिपकार्ट लिंक तुरंत डीएम में पाओ!",
+                "subtitle_en": "MAKHANA comment karo, direct Flipkart link turant DM mein pao!"
+            }
+        ]
+    },
+    {
+        "headline": "Pre-Dinner Hunger Control Trick",
+        "music_genre": "happy_and_upbeat",
+        "first_comment": "Dinner se pehle 7 baje wali bhookh mein aap kya khaate ho? Honest answer! 👇",
+        "caption": "Eating dinner way too late and starving at 7 PM? A small handful of roasted makhana bridges the gap without ruining your meal or adding fried oil.",
+        "scenes": [
+            {
+                "tag": "7 PM HUNGER",
+                "line1": "STARVING BEFORE",
+                "line2": "DINNER TIME?",
+                "save_cue": "A light bridge that works",
+                "video_query": "woman cooking dinner evening kitchen",
+                "stock_query": "evening kitchen warm lamp",
+                "voiceover_hi": "डिनर से पहले सात बजे तेज़ भूख लग जाती है?",
+                "subtitle_en": "Dinner se pehle saat baje tez bhookh lag jati hai?"
+            },
+            {
+                "tag": "THE OVEREAT TRAP",
+                "eyebrow": "WHAT RUINS DINNER",
+                "bad_label": "PRE-DINNER FRIED SNACK",
+                "problem_facts": [
+                    [
+                        "Spoils Appetite",
+                        "Heavy oil sits before meals"
+                    ],
+                    [
+                        "Extra Calories",
+                        "Two dinners in one evening"
+                    ]
+                ],
+                "video_query": "family kitchen evening prep",
+                "stock_query": "indian dinner prep kitchen",
+                "voiceover_hi": "तले स्नैक्स से डिनर के पहले ही पेट भारी हो जाता है।",
+                "subtitle_en": "Tale snacks se dinner ke pehle hi pet bhari ho jata hai."
+            },
+            {
+                "tag": "SMART BRIDGE",
+                "headline": "JUST ONE HANDFUL",
+                "compare_bad_header": "FRIED",
+                "compare_rows": [
+                    [
+                        "Feel",
+                        "Stuffed",
+                        "Balanced"
+                    ],
+                    [
+                        "Fiber",
+                        "Very Low",
+                        "High"
+                    ],
+                    [
+                        "Oil",
+                        "Heavy",
+                        "Olive Oil"
+                    ]
+                ],
+                "save_prompt": "Save this 7 PM habit",
+                "tips": [
+                    [
+                        "Calms Cravings",
+                        "Zero overeating at dinner"
+                    ],
+                    [
+                        "Fiber Rich",
+                        "Light lasting fullness"
+                    ],
+                    [
+                        "Ready In 5 Sec",
+                        "Open jar, grab handful"
+                    ]
+                ],
+                "video_query": "smiling person kitchen evening tea",
+                "stock_query": "healthy evening snack kitchen",
+                "voiceover_hi": "बस एक मुट्ठी रोस्टेड मखाना लो — भूख शांत, डिनर भी परफेक्ट।",
+                "subtitle_en": "Bas ek mutthi roasted makhana lo — bhookh shant, dinner bhi perfect."
+            },
+            {
+                "tag": "ZERO JUNK",
+                "brand_headline": "Yummy Mithila Roasted Makhana",
+                "badges": [
+                    "Light Crunch",
+                    "Olive Oil Roasted",
+                    "Zero Preservatives"
+                ],
+                "voiceover_hi": "यमी मिथिला का टोमेटो ट्विस्ट शाम की भूख का सबसे हल्का साथी।",
+                "subtitle_en": "Yummy Mithila ka Tomato Twist shaam ki bhookh ka sabse halka sathi."
+            },
+            {
+                "comment_cta": "Early dinner or late dinner?",
+                "voiceover_hi": "लिंक चाहिए तो नीचे मखाना लिखो, डीएम में तुरंत मिलेगा!",
+                "subtitle_en": "Link chahiye toh neeche MAKHANA likho, DM mein turant milega!"
+            }
+        ]
+    },
+    {
+        "headline": "Rainy Day Crunchy Swap Without Oil",
+        "music_genre": "happy_and_upbeat",
+        "first_comment": "Baarish + chai ke saath pakode ya spicy roasted makhana? Sach batao! 🌧️",
+        "caption": "Craving crisp chatpata crunch on a breezy evening without standing over hot oil? Fiery Peri and Tomato Twist roasted makhana hit the exact same spice spot — in 10 seconds flat!",
+        "scenes": [
+            {
+                "tag": "CRAVING FIX",
+                "line1": "CHATPATA CRUNCH",
+                "line2": "ZERO HOT OIL.",
+                "save_cue": "10-second spicy evening solution",
+                "video_query": "smiling couple drinking tea window",
+                "stock_query": "tea cup rainy window cozy",
+                "voiceover_hi": "चटपटा खाने का मन है, पर तलने का मूड नहीं?",
+                "subtitle_en": "Chatpata khane ka man hai, par talne ka mood nahi?"
+            },
+            {
+                "tag": "FRYING HASSLE",
+                "eyebrow": "MESSY KITCHEN TRAP",
+                "bad_label": "DEEP-FRIED SNACKS",
+                "problem_facts": [
+                    [
+                        "Oil Splatter",
+                        "30 min cooking & cleanup"
+                    ],
+                    [
+                        "Heavy After-Feel",
+                        "Acidic & sluggish evening"
+                    ]
+                ],
+                "video_query": "person cooking indian kitchen stove",
+                "stock_query": "warm tea kitchen evening",
+                "voiceover_hi": "कढ़ाई में तेल और सफाई के चक्कर में मूड खराब होता है।",
+                "subtitle_en": "Kadhai mein tel aur safai ke chakkar mein mood kharab hota hai."
+            },
+            {
+                "tag": "10-SECOND SWAP",
+                "headline": "OPEN. CRUNCH. ENJOY.",
+                "compare_bad_header": "PAKODA/FRIED",
+                "compare_rows": [
+                    [
+                        "Prep",
+                        "30 Mins",
+                        "10 Sec"
+                    ],
+                    [
+                        "Oil",
+                        "Deep-Fried",
+                        "Olive Oil"
+                    ],
+                    [
+                        "Spice",
+                        "Messy",
+                        "Ready"
+                    ]
+                ],
+                "save_prompt": "Share with your snack partner",
+                "tips": [
+                    [
+                        "Instant Chatpata",
+                        "Bold peri-peri & tomato kick"
+                    ],
+                    [
+                        "Zero Cleanup",
+                        "No greasy kadhai needed"
+                    ],
+                    [
+                        "Crispy Always",
+                        "Sealed fresh in jars"
+                    ]
+                ],
+                "video_query": "couple laughing enjoying tea sofa",
+                "stock_query": "cozy home evening tea",
+                "voiceover_hi": "रोस्टेड मखाना खोलो — वही चटपटा मज़ा, दस सेकंड में तैयार।",
+                "subtitle_en": "Roasted makhana kholo — wahi chatpata maza, das second mein taiyar."
+            },
+            {
+                "tag": "YUMMY MITHILA",
+                "brand_headline": "Yummy Mithila Roasted Makhana",
+                "badges": [
+                    "Bold Spices",
+                    "Olive Oil Roasted",
+                    "Zero Preservatives"
+                ],
+                "voiceover_hi": "यमी मिथिला का फायरी पेरी एक बार खाकर हाथ नहीं रुकेगा।",
+                "subtitle_en": "Yummy Mithila ka Fiery Peri ek baar khakar haath nahi rukega."
+            },
+            {
+                "comment_cta": "Pakoda ya Fiery Peri Makhana?",
+                "voiceover_hi": "मखाना कमेंट करो और डायरेक्ट फ्लिपकार्ट लिंक तुरंत पाओ!",
+                "subtitle_en": "MAKHANA comment karo aur direct Flipkart link turant pao!"
+            }
+        ]
+    },
 ]
 
 
@@ -861,7 +1613,14 @@ Return ONLY valid JSON:
     if mode == "story":
         slot_pool = [s for s in FALLBACK_STORIES if s.get("slot") == slot_key] or FALLBACK_STORIES
         unused = [s for s in slot_pool if s["headline"] not in recent_headlines]
-        chosen = json.loads(json.dumps(random.choice(unused or slot_pool)))
+        if unused:
+            chosen = json.loads(json.dumps(random.choice(unused)))
+        else:
+            # Strict LRU: pick the headline seen longest ago (never repeat yesterday/last few days!)
+            all_pool = [s for s in FALLBACK_STORIES if s["headline"] not in recent_headlines] or FALLBACK_STORIES
+            lru_idx = {h: idx for idx, h in enumerate(recent_headlines)}
+            all_pool_sorted = sorted(all_pool, key=lambda s: lru_idx.get(s["headline"], -1))
+            chosen = json.loads(json.dumps(all_pool_sorted[0]))
         chosen["music_genre"] = infer_music_genre(chosen, rules)
         return chosen
 
@@ -987,11 +1746,24 @@ Return ONLY valid JSON:
 }}"""
 
     data = _call_gemini_json(prompt, timeout=45)
+    def _is_too_similar(hl: str, recents: list[str]) -> bool:
+        toks = set(re.findall(r"[a-z0-9]+", (hl or "").lower())) - {"the", "and", "for", "with", "your", "how", "why", "makhana", "snack", "snacks"}
+        if not toks:
+            return False
+        for rh in recents:
+            if (hl or "").strip().lower() == (rh or "").strip().lower():
+                return True
+            rtoks = set(re.findall(r"[a-z0-9]+", (rh or "").lower())) - {"the", "and", "for", "with", "your", "how", "why", "makhana", "snack", "snacks"}
+            if rtoks and len(toks & rtoks) / max(1, min(len(toks), len(rtoks))) >= 0.75:
+                return True
+        return False
+
     if (
         data
         and isinstance(data.get("scenes"), list)
         and len(data["scenes"]) == 5
         and all(s.get("voiceover_hi") for s in data["scenes"])
+        and not _is_too_similar(data.get("headline", ""), recent_headlines)
     ):
         data["music_genre"] = infer_music_genre(data, rules)
         data["full_caption"] = _build_full_post_caption(data.get("caption", ""), rules)
@@ -1005,8 +1777,14 @@ Return ONLY valid JSON:
         sc2.setdefault("save_prompt", "Save & share with your chai partner")
         return data
 
-    unused = [item for item in FALLBACK_REELS if item["headline"] not in recent_headlines]
-    chosen = json.loads(json.dumps(random.choice(unused or FALLBACK_REELS)))
+    # Strict 14-day no-repeat pool + LRU fallback (never repeats a recent topic!)
+    unused = [item for item in FALLBACK_REELS if not _is_too_similar(item["headline"], recent_headlines)]
+    if unused:
+        chosen = json.loads(json.dumps(random.choice(unused)))
+    else:
+        lru_idx = {h: idx for idx, h in enumerate(recent_headlines)}
+        ordered = sorted(FALLBACK_REELS, key=lambda it: lru_idx.get(it["headline"], -1))
+        chosen = json.loads(json.dumps(ordered[0]))
     chosen["music_genre"] = infer_music_genre(chosen, rules)
     chosen["full_caption"] = _build_full_post_caption(chosen["caption"], rules)
     return chosen
