@@ -144,7 +144,7 @@ FALLBACK_STORIES = [
         "headline": "Swap Oily Couch Snacks",
         "habit_tip": "Portion a bowl of crunchy fox nuts before starting your show so you never overeat.",
         "photo_caption": "mindful bowl before screen time",
-        "stock_query": "Bowl of healthy nuts snack",
+        "stock_query": "friends sharing evening tea cozy",
         "cta_headline_1": "Crunch Without",
         "cta_headline_2": "The Evening Guilt",
         "beat_voiceovers_hi": [
@@ -686,7 +686,7 @@ FALLBACK_REELS = [
             {
                 "tag": "MITHILA KE RASOI SE",
                 "brand_headline": "Yummy Mithila Roasted Makhana",
-                "badges": ["100% Homemade", "Zero Preservatives", "4 Yummy Flavours"],
+                "badges": ["100% Homemade", "Zero Preservatives", "Multiple Flavours"],
                 "voiceover_hi": "बच्चों का फेवरेट टोमेटो ट्विस्ट और क्रीम एंड अनियन लाता है यमी मिथिला, सौ प्रतिशत होममेड।",
                 "subtitle_en": "Bacchon ka favourite Tomato Twist aur Cream and Onion lata hai Yummy Mithila, 100% homemade.",
             },
@@ -797,11 +797,12 @@ Return ONLY valid JSON:
             if is_morning
             else "evening wind-down, guilt-free TV/post-dinner snacking, digestion, or family snack habit"
         )
-        prompt = f"""You write sharp, human, scroll-stopping Instagram Stories for "{rules['brand']['name']}" ({rules['brand']['handle']}), selling olive-oil roasted Mithila makhana on Flipkart.
+        prompt = f"""You write sharp, human Instagram Stories for "{rules['brand']['name']}" ({rules['brand']['handle']}) as the founder couple **Ritik & Rashmi** filming real moments from Darbhanga — selling olive-oil roasted Mithila makhana on Flipkart.
 
 Write ONE tight, conversational Story for today's {slot_label} slot (focus: {slot_vibe}).
 Voice & Style (CRITICAL):
-- Sound like a smart, warm Indian friend talking straight to camera — NEVER like a TV ad, nutrition textbook, or robotic script.
+- Sound like **Ritik & Rashmi** talking warmly to a friend — real couple energy, NEVER a TV ad or textbook.
+- NEVER say "only 4 flavours" — name flavours like Minty Salted, Fiery Peri, Cream & Onion, Tomato Twist as examples.
 - Keep EVERY voiceover line SHORT, crisp, and punchy (6-9 spoken words max per beat). Zero fluff, zero filler.
 - BANNED robotic openers: "आज की हेल्दी आदत", "आज की स्मार्ट आदत", "क्या आप जानते हैं", "Nutrition fact:", "Did you know?".
 - NEVER repeat the exact same boilerplate CTA across days — make Beat 4 feel natural and specific to this Story's topic.
@@ -873,7 +874,7 @@ Return ONLY valid JSON:
 
 def _build_full_post_caption(base_caption: str, rules: dict) -> str:
     """Assemble clean Reel/Post caption with comment-for-DM-link CTA + hashtags (no raw URLs)."""
-    cta_line = "Comment MAKHANA (or your favourite flavour) and we'll DM you all 4 direct Flipkart links!"
+    cta_line = "Comment MAKHANA (or your favourite flavour like Minty Salted, Fiery Peri, Cream & Onion, Tomato Twist) and we'll DM you direct Flipkart links!"
     hashtags = " ".join(rules["post"]["hashtags"])
     parts = [p for p in (base_caption.strip(), cta_line, hashtags) if p]
     return "\n\n".join(parts)
@@ -887,12 +888,14 @@ def generate_reel_script(rules: dict, recent_headlines: list[str]) -> dict:
         for k, v in rules.get("music_rules", {}).get("genres", {}).items()
     )
 
-    prompt = f"""You write punchy, human, high-retention Instagram Reels for "{rules['brand']['name']}" ({rules['brand']['handle']}), selling olive-oil roasted Mithila makhana on Flipkart.
+    prompt = f"""You write punchy, heartfelt Instagram Reels for "{rules['brand']['name']}" ({rules['brand']['handle']}) as the founder couple **Ritik & Rashmi** filming and editing from Darbhanga, Bihar — selling olive-oil roasted Mithila makhana on Flipkart.
 
 Create a TIGHT 5-scene Reel script (~16-20 seconds at a natural 1.0x speaking pace) for today's 6 PM Reel.
 
 Voice & Editing Rules (CRITICAL):
-- Sound like a sharp, relatable Indian creator talking to one friend — NEVER a TV ad, doctor lecture, or textbook.
+- Sound like **Ritik & Rashmi** (a real, warm Indian couple sharing everyday snacking habits & packing real orders) talking straight to one friend — NEVER a TV ad, doctor lecture, or corporate script.
+- NEVER say "only 4 flavours" or "all 4 flavours" — mention flavour names (Minty Salted, Fiery Peri, Cream & Onion, Tomato Twist) only as examples.
+- NEVER request stock clips of cashews/kaju, almonds, walnuts, peanuts, or mixed nuts — always use real human scenes (chai time, office desk, laughing friends, packing boxes).
 - Every `voiceover_hi` line must be SHORT and easy to speak in one breath (6-9 words max per scene, no comma-chained run-on sentences).
 - BANNED openers: "Nutrition fact:", "Food label fact:", "Parenting tip:", "Did you know?", "क्या आप जानते हैं", "आज की हेल्दी आदत".
 - Vary the Scene 5 CTA wording every single day — never use a robotic copy-paste ad line.
@@ -918,6 +921,7 @@ Strict Script & Media Rules:
 Return ONLY valid JSON:
 {{
   "headline": "Short unique Reel title (max 40 chars)",
+  "first_comment": "Sharp, relevant 1-line question tied to THIS Reel topic to spark comments (with 1 emoji)",
   "cover_line1": "MAX 16 CHARS HOOK",
   "cover_line2": "MAX 16 CHARS HOOK",
   "cover_sub": "Short curiosity subline (max 38 chars)",

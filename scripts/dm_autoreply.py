@@ -1,10 +1,10 @@
 """
 Automated Instagram Comment (DM + public reply) & Story-Reply DM Sender for @yummymithila.
 - Checks recent Reels/Posts comments:
-    1. Sends a warm Private Reply DM with ALL 4 Flipkart links.
+    1. Sends a warm Private Reply DM with direct Flipkart links.
     2. Posts a short, natural public reply directly under the comment (rotating 4 messages).
 - Checks recent Instagram DM conversations / Story replies (sorted strictly newest-first):
-    1. Sends ALL 4 Flipkart links once per new inbound message/Story reply.
+    1. Sends direct Flipkart links once per new inbound message/Story reply.
     2. Writes exact outcome (SENT / SKIP / FAIL + Meta response) into data/dm_replied.json["last_dm_debug"]
        so Story-reply issues are immediately visible without guessing.
 - Deduplicates every comment_id, public_comment_reply_id & message_id in data/dm_replied.json.
@@ -23,7 +23,7 @@ DISTRIBUTOR_HISTORY_PATH = os.path.join(ROOT, "data", "distributor_history.json"
 
 PUBLIC_COMMENT_REPLIES = [
     "Just sent you the Flipkart links in DM! Please check your inbox.",
-    "Check your DM — we've sent you all 4 direct links!",
+    "Check your DM — we've sent you direct Flipkart links!",
     "Sent the links straight to your inbox! Happy crunching.",
     "We've shared the direct order links in your DM. Check message requests if not visible!",
 ]

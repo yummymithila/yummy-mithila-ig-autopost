@@ -34,10 +34,24 @@ BLOCKED_BRAND_TERMS = (
     "whatsapp", "www.", "grocery", "barcode", "brand", "printed bag",
 )
 
+# Reject irrelevant dry-fruits / generic nuts so stock clips never show kaju, almonds, etc.
+IRRELEVANT_FOOD_TERMS = (
+    "cashew", "kaju", "almond", "badam", "walnut", "akhrot",
+    "pistachio", "pista", "peanut", "moongfali", "groundnut",
+    "mixed nuts", "mix nuts", "assorted nuts", "dry fruit", "dryfruit",
+    "trail mix", "hazelnut", "pecan", "macadamia", "popcorn",
+    "granola", "raisin", "kishmish", "dates ", "khajoor", "chestnut",
+    "pine nut", "pumpkin seed", "sunflower seed", "muesli", "oats bowl",
+)
+
 
 def _is_brand_safe(text: str) -> bool:
     low = (text or "").lower()
-    return not any(term in low for term in BLOCKED_BRAND_TERMS)
+    if any(term in low for term in BLOCKED_BRAND_TERMS):
+        return False
+    if any(term in low for term in IRRELEVANT_FOOD_TERMS):
+        return False
+    return True
 
 
 def _download_file(url: str, out_path: str, min_bytes: int = 25_000, timeout: int = 35) -> bool:

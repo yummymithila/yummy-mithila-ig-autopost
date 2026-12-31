@@ -102,7 +102,7 @@ CARD_POOL_EN = [
         "id": "weak_repeat",
         "kicker": "MAKHANA DISTRIBUTORS",
         "h1_lines": [("No Repeat", False), ("Orders", True), ("Coming?", True)],
-        "h2_lines": ["4 Bold Flavours.", "Family Favourite."],
+        "h2_lines": ["Bold Flavours.", "Family Favourite."],
         "h3_lines": ["Roasted Makhana", "Zero Preservatives"],
         "note_left": "Direct from Mithila",
         "note_right": "Pan-India Bulk Supply",
@@ -191,7 +191,7 @@ CARD_POOL_HI = [
         "id": "hi_weak_repeat",
         "kicker": "मखाना डिस्ट्रीब्यूटर्स",
         "h1_lines": [("रिपीट ऑर्डर", True), ("क्यों नहीं", False), ("आ रहे हैं?", False)],
-        "h2_line1_parts": [("4 ", True), ("Flavours.", True)],
+        "h2_line1_parts": [("Bold ", True), ("Flavours.", True)],
         "h2_line2": "हर परिवार की पसंद.",
         "h3_lines": ["रोस्टेड मखाना", "ज़ीरो प्रिजर्वेटिव्स"],
         "note_left": "सीधे मिथिला से",
@@ -244,7 +244,7 @@ FALLBACK_CAPTIONS_EN = [
         "Looking for FMCG distributors, super stockists, and retail partners across India "
         "to scale Yummy Mithila — small-batch, 100% homemade, olive-oil roasted makhana crafted in Darbhanga, Bihar.\n\n"
         "Most healthy snacks on shelves still rely on palm oil and heavy preservatives. We built a cleaner, "
-        "tastier alternative in 4 crowd-favourite flavours: Minty Salted, Cream & Onion, Tomato Twist, and Fiery Peri.\n\n"
+        "tastier alternative in crowd-favourite flavours like Minty Salted, Cream & Onion, Tomato Twist, and Fiery Peri.\n\n"
         "Why partners work with us:\n"
         "• Low MOQ so you can test your territory without locking cash\n"
         "• Attractive distributor margins built for long-term repeat business\n"
@@ -268,7 +268,7 @@ FALLBACK_CAPTIONS_HI = [
         "FMCG डिस्ट्रीब्यूटर्स, सुपर स्टॉकस्ट्स और रिटेल पार्टनर्स की तलाश है जो अपने शहर में एक तेज़ी से बिकने वाले "
         "हेल्दी स्नैक्स ब्रांड — Yummy Mithila — के साथ जुड़ना चाहते हैं।\n\n"
         "दरभंगा (बिहार) से सीधे आने वाला हमारा 100% होममेड, ऑलिव ऑयल रोस्टेड और ज़ीरो प्रिजर्वेटिव्स मखाना "
-        "4 लोकप्रिय फ्लेवर्स में उपलब्ध है: Minty Salted, Cream & Onion, Tomato Twist और Fiery Peri।\n\n"
+        "Minty Salted, Cream & Onion, Tomato Twist और Fiery Peri जैसे लोकप्रिय फ्लेवर्स में उपलब्ध है: Minty Salted, Cream & Onion, Tomato Twist और Fiery Peri।\n\n"
         "डिस्ट्रीब्यूटर्स हमारे साथ क्यों जुड़ते हैं:\n"
         "• कम MOQ — बिना ज़्यादा पूंजी फंसाए आसानी से शुरुआत\n"
         "• आकर्षक डिस्ट्रीब्यूटर मार्जिन और लगातार रिपीट ऑर्डर\n"
@@ -392,7 +392,7 @@ def generate_distributor_caption(lang: str, card_data: dict) -> str:
 Rules:
 - MUST start the very first line with: "FMCG डिस्ट्रीब्यूटर्स की तलाश है"
 - Address this pain point briefly: {pain_hint}
-- Pitch Yummy Mithila Roasted Makhana (homemade, olive-oil roasted, zero preservatives, 4 flavours, FSSAI/GST/Udyam, live on Flipkart/Amazon).
+- Pitch Yummy Mithila Roasted Makhana (homemade, olive-oil roasted, zero preservatives, popular flavours (Minty Salted, Fiery Peri, Cream & Onion, Tomato Twist & more), FSSAI/GST/Udyam, live on Flipkart/Amazon).
 - Mention LOW MOQ and attractive margins — NEVER state exact margin % or exact MOQ numbers!
 - End by inviting them to connect and become a distributor.
 - Keep it clean, 90-130 words, NO hashtags and NO contact block (those are added automatically)."""
@@ -402,7 +402,7 @@ Rules:
 Rules:
 - MUST start the very first line with: "Looking for FMCG distributors"
 - Address this pain point briefly: {pain_hint}
-- Pitch Yummy Mithila Roasted Makhana (homemade, olive-oil roasted, zero preservatives, 4 flavours: Minty Salted, Cream & Onion, Tomato Twist, Fiery Peri; FSSAI/GST/Udyam registered; live on Flipkart & Amazon).
+- Pitch Yummy Mithila Roasted Makhana (homemade, olive-oil roasted, zero preservatives, flavours like Minty Salted, Cream & Onion, Tomato Twist, Fiery Peri; FSSAI/GST/Udyam registered; live on Flipkart & Amazon).
 - Mention low MOQ and attractive distributor margins — NEVER state exact margin % or exact MOQ numbers!
 - End by inviting them to connect and become a distributor.
 - Keep it clean, 90-130 words, NO hashtags and NO contact block (those are added automatically)."""

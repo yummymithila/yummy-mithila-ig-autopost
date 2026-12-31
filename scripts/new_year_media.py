@@ -534,12 +534,13 @@ def _make_bokeh(count: int = 18, seed: int = 2027) -> list[dict]:
     ]
 
 
-def _make_sparkles(count: int = 28, seed: int = 777) -> list[dict]:
+def _make_sparkles(count: int = 18, seed: int = 777) -> list[dict]:
     rng = random.Random(seed)
     return [
         {
             "x": rng.uniform(SAFE_LEFT + 8, SAFE_RIGHT - 8),
-            "y": rng.uniform(SAFE_TOP + 16, SAFE_BOTTOM - 16),
+            # Keep sparkles strictly in upper margin or lower dock — NEVER over faces or jars!
+            "y": rng.choice([rng.uniform(SAFE_TOP - 80, SAFE_TOP + 90), rng.uniform(1210, 1490)]),
             "size": rng.uniform(10, 26),
             "speed": rng.uniform(2.2, 4.4),
             "phase": rng.uniform(0, 2 * math.pi),
@@ -582,8 +583,11 @@ def _draw_confetti(ov: Image.Image, parts: list[dict], t: float) -> None:
     for p in parts:
         y = (p["y"] + p["vy"] * t) % (H + 30) - 15
         x = (p["x"] + math.sin(t * p["sway_f"] + p["phase"]) * p["sway_a"]) % W
+        # Keep center visual window (faces/jars) completely clear of overlay confetti
+        if 340 < y < 1180 and 130 < x < W - 130:
+            continue
         r = p["r"]
-        d.ellipse((x - r, y - r * 0.7, x + r, y + r * 0.7), fill=p["col"] + (p["alpha"],))
+        d.ellipse((x - r, y - r * 0.7, x + r, y + r * 0.7), fill=p["col"] + (min(175, p["alpha"]),))
 
 
 def _draw_sparkles(ov: Image.Image, sparkles: list[dict], t: float) -> None:

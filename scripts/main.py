@@ -272,16 +272,28 @@ def prepare(mode: str, dry_run: bool = False, skip_if_posted_today: bool = False
                     else []
                 )
                 stock_media = {}
+                used_local_this_reel = set()
+                hook_clips = [c for c in local_cons_clips if not any(k in os.path.basename(c).lower() for k in ("pack", "labelling"))]
+                pack_clips = [c for c in local_cons_clips if any(k in os.path.basename(c).lower() for k in ("pack", "labelling"))]
                 for i_s, fb_name in enumerate(stock_fallbacks):
-                    # Use authentic local Yummy Mithila slow-mo / Flipkart packing B-roll on Scene 3 (product reveal)
-                    if i_s == 2 and local_cons_clips:
-                        pick_lp = random.choice(local_cons_clips)
-                        res_m = {
-                            "type": "video",
-                            "path": pick_lp,
-                            "source_id": f"local-cons:{os.path.basename(pick_lp)}",
-                        }
-                        stock_media[f"scene{i_s + 1}"] = res_m
+                    # Scene 1 ALWAYS starts with authentic local Yummy Mithila human/reaction B-roll!
+                    if i_s == 0 and (hook_clips or local_cons_clips):
+                        pool_s1 = [c for c in (hook_clips or local_cons_clips) if c not in used_local_this_reel] or local_cons_clips
+                        pick_s1 = random.choice(pool_s1)
+                        used_local_this_reel.add(pick_s1)
+                        res_m = {"type": "video", "path": pick_s1, "source_id": f"local-cons:{os.path.basename(pick_s1)}"}
+                        stock_media["scene1"] = res_m
+                        new_stock_ids.append(res_m["source_id"])
+                        continue
+                    # Scene 3 ALWAYS uses a DISTINCT local packing/labelling/brand B-roll (never repeating Scene 1!)
+                    if i_s == 2 and (pack_clips or local_cons_clips):
+                        pool_s3 = [c for c in (pack_clips or local_cons_clips) if c not in used_local_this_reel]
+                        if not pool_s3:
+                            pool_s3 = [c for c in local_cons_clips if c not in used_local_this_reel] or local_cons_clips
+                        pick_s3 = random.choice(pool_s3)
+                        used_local_this_reel.add(pick_s3)
+                        res_m = {"type": "video", "path": pick_s3, "source_id": f"local-cons:{os.path.basename(pick_s3)}"}
+                        stock_media["scene3"] = res_m
                         new_stock_ids.append(res_m["source_id"])
                         continue
                     sc_i = reel_script["scenes"][i_s]
@@ -296,9 +308,10 @@ def prepare(mode: str, dry_run: bool = False, skip_if_posted_today: bool = False
                         prefer_video=True,
                         fallback_filename=fb_name,
                     )
-                    stock_media[f"scene{i_s + 1}"] = res_m
                     if res_m.get("source_id"):
+                        used_stock_urls.add(res_m["source_id"])
                         new_stock_ids.append(res_m["source_id"])
+                    stock_media[f"scene{i_s + 1}"] = res_m
                 vo_data = generate_scene_voiceovers(
                     scenes=reel_script["scenes"],
                     work_dir=vo_tmp,
@@ -338,6 +351,7 @@ def prepare(mode: str, dry_run: bool = False, skip_if_posted_today: bool = False
                 "theme": render_res.get("theme", "Kinetic Editorial Reel (Hindi VO)"),
                 "headline": reel_script["headline"],
                 "caption": reel_caption,
+                "first_comment": (reel_script.get("first_comment") or "").strip(),
                 "is_video": True,
                 "media_rel_path": media_rel.replace("\\", "/"),
                 "cover_rel_path": cover_rel.replace("\\", "/"),
@@ -402,26 +416,52 @@ def prepare(mode: str, dry_run: bool = False, skip_if_posted_today: bool = False
                 if os.path.isdir(cons_broll_dir)
                 else []
             )
-            # Alternate Stories between authentic Yummy Mithila consumer B-roll videos and royalty-free stock media
-            if local_cons_clips and (story_idx_check % 2 == 0):
-                pick_st_lp = local_cons_clips[story_idx_check % len(local_cons_clips)]
+            # Story Beat 1 ALWAYS starts with an authentic local Yummy Mithila consumer B-roll video!
+            used_local_story = set()
+            if local_cons_clips:
+                pick_st_1 = local_cons_clips[story_idx_check % len(local_cons_clips)]
+                used_local_story.add(pick_st_1)
                 st_media = {
                     "type": "video",
-                    "path": pick_st_lp,
-                    "source_id": f"local-cons:{os.path.basename(pick_st_lp)}",
+                    "path": pick_st_1,
+                    "source_id": f"local-cons:{os.path.basename(pick_st_1)}",
                 }
             else:
                 st_media = fetch_scene_media(
                     query=st_q,
-                    video_out=os.path.join(st_tmp, "story_broll.mp4"),
-                    photo_out=os.path.join(st_tmp, "story_stock.jpg"),
+                    video_out=os.path.join(st_tmp, "story_broll_1.mp4"),
+                    photo_out=os.path.join(st_tmp, "story_stock_1.jpg"),
+                    used_urls=used_stock_urls,
+                    prefer_video=True,
+                    allow_wikimedia=False,
+                    fallback_filename="scene1_evening_chai.jpg",
+                )
+            if st_media.get("source_id"):
+                used_stock_urls.add(st_media["source_id"])
+                story_stock_ids.append(st_media["source_id"])
+
+            # Story Beat 2 ALWAYS uses a DISTINCT second B-roll video (never repeats Beat 1!)
+            rem_local = [c for c in local_cons_clips if c not in used_local_story]
+            if rem_local and (story_idx_check % 2 == 0):
+                pick_st_2 = rem_local[(story_idx_check + 1) % len(rem_local)]
+                st_media_b2 = {
+                    "type": "video",
+                    "path": pick_st_2,
+                    "source_id": f"local-cons:{os.path.basename(pick_st_2)}",
+                }
+            else:
+                st_media_b2 = fetch_scene_media(
+                    query=st_q,
+                    video_out=os.path.join(st_tmp, "story_broll_2.mp4"),
+                    photo_out=os.path.join(st_tmp, "story_stock_2.jpg"),
                     used_urls=used_stock_urls,
                     prefer_video=True,
                     allow_wikimedia=False,
                     fallback_filename="scene3_roasted_makhana.jpg",
                 )
-            if st_media.get("source_id"):
-                story_stock_ids.append(st_media["source_id"])
+            if st_media_b2.get("source_id"):
+                used_stock_urls.add(st_media_b2["source_id"])
+                story_stock_ids.append(st_media_b2["source_id"])
             default_vo_beats = [
                 "सुबह ग्यारह बजे की चाय के साथ आप क्या खाते हो? बिस्किट और नमकीन, या हल्का रोस्टेड मखाना?",
                 "आज की हेल्दी आदत, स्नैक पैकेट के पीछे ऑयल ज़रूर पढ़ें। पाम ऑयल छोड़ो, ऑलिव ऑयल रोस्टेड चुनें।",
@@ -457,11 +497,18 @@ def prepare(mode: str, dry_run: bool = False, skip_if_posted_today: bool = False
             fk_links = rules.get("post", {}).get("flipkart_links", [])
             if fk_links:
                 copy_data["featured_product"] = fk_links[story_idx % len(fk_links)]
+            # Distinct product jar photo for Beat 4 so Beat 3 (model) and Beat 4 (jar) never repeat
+            jar_alt_name = pick_non_repeating_image(
+                history, no_repeat_days=2, exclude={chosen_image}, allowed=branded_jars or None
+            )
+            prod_alt_path = os.path.join(PACKAGING_DIR, jar_alt_name)
             render_res = render_morning_story(
                 story_data=copy_data,
                 jar_image_path=image_path,
+                product_image_path=prod_alt_path if os.path.exists(prod_alt_path) else image_path,
                 stock_image_path=st_media.get("path") if st_media.get("type") == "image" else None,
                 story_media=st_media,
+                story_media_b2=st_media_b2,
                 story_index=story_idx,
                 output_dir=PUBLISHED_DIR,
                 music_path=music_path,
@@ -535,14 +582,13 @@ def publish(mode: str, skip_if_posted_today: bool = False) -> None:
     )
     if mode == "post" and meta.get("is_video") and ig_media_id:
         first_comments = [
-            "Be honest — chai ke saath biscuits ya kuch crunchy aur light? 👇",
-            "Quick poll: team Spicy Peri Peri 🔥 ya team Classic Minty Salted 🌿?",
-            "Kabhi snack packet ke peeche oil check kiya hai? Drop a ✋ ya 😅",
-            "5 PM bhookh hits different… aapka go-to craving kya hota hai? 👇",
-            "Ghar mein sabse pehle kaun sa khatam hota hai — tangy, spicy, ya lightly salted?",
-            "Ek honest sawaal: raat 10 baje ki bhookh ka sabse common culprit kya hai? 😅",
+            "Sach batao — chai ke saath biscuits ya kuch light & crunchy? Hum dono toh roasted makhana hi chunte hain! 👇",
+            "Ritik loves Fiery Peri 🔥 & Rashmi loves Minty Salted 🌿 — aapki team kaun si hai?",
+            "Kabhi snack packet ke peeche oil check kiya hai? Honest answer drop karo 👇",
+            "5 PM bhookh hits different… ghar mein sabse pehle kaun sa jar khatam hota hai? 😅",
+            "Comment MAKHANA aur hum DM mein Flipkart links bhej denge (Minty Salted, Fiery Peri, Cream & Onion, Tomato Twist & more)!",
         ]
-        first_comment = random.choice(first_comments)
+        first_comment = (meta.get("first_comment") or "").strip() or random.choice(first_comments)
         post_first_comment(ig_media_id, first_comment)
 
     history = load_json(HISTORY_PATH)

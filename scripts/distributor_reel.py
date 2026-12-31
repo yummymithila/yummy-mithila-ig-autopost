@@ -123,7 +123,7 @@ SCRIPTS = [
         "media_queries": {
             "s1": ["warehouse cardboard boxes", "stacked boxes storage"],
             "s2": ["business finance calculator", "accounting money bills"],
-            "s3": ["healthy roasted snack", "bowl of nuts snack"],
+            "s3": ["healthy roasted snack", "friends sharing evening tea"],
             "s4": ["business handshake partnership", "small business owner smiling"],
         },
         "scenes": [
@@ -154,13 +154,13 @@ SCRIPTS = [
         "pitch_benefits": [
             ("Olive-Oil Roasted", "Small-Batch • Zero Preservatives"),
             ("Low MOQ to Start", "Attractive distributor margins"),
-            ("4 Bold Flavours", "Direct supply from Darbhanga, Bihar"),
+            ("Fast-Moving Flavours", "Direct supply from Darbhanga, Bihar"),
         ],
         "cta_title": ["Connect to", "Distribute"],
         "media_queries": {
             "s1": ["delivery van logistics", "freight truck highway"],
             "s2": ["calculator finance bills", "busy business owner desk"],
-            "s3": ["healthy snack bowl", "roasted nuts close up"],
+            "s3": ["healthy snack bowl", "indian family snack evening"],
             "s4": ["business handshake partnership", "business meeting smiling"],
         },
         "scenes": [
@@ -196,7 +196,7 @@ SCRIPTS = [
         "media_queries": {
             "s1": ["warehouse shelves storage", "stacked cardboard boxes"],
             "s2": ["shopkeeper checking inventory", "warehouse worker clipboard"],
-            "s3": ["healthy snacking bowl", "nuts healthy food"],
+            "s3": ["healthy snacking bowl", "healthy kitchen tea break"],
             "s4": ["happy business owner", "business handshake partnership"],
         },
         "scenes": [
@@ -216,7 +216,7 @@ SCRIPTS = [
         "lang": "en",
         "kicker": "MAKHANA DISTRIBUTORS",
         "hook_title": ["Ten Copycat", "Chips on", "Every Shelf?"],
-        "hook_sub": "4 Bold Flavours  •  Low MOQ",
+        "hook_sub": "Minty, Peri, Cream & Onion + more",
         "prob_title": ["Same Taste.", "Price War.", "Zero Loyalty."],
         "prob_cards": [
             ("Price-Only Selling", "Retailers only push whichever bag is cheapest"),
@@ -232,7 +232,7 @@ SCRIPTS = [
         "media_queries": {
             "s1": ["shopping basket store", "retail shop aisle"],
             "s2": ["shopper choosing food", "person shopping store"],
-            "s3": ["spiced roasted nuts", "healthy snack bowl"],
+            "s3": ["spices bowls indian kitchen", "healthy snack bowl"],
             "s4": ["smiling retail owner", "business handshake partnership"],
         },
         "scenes": [
@@ -243,7 +243,7 @@ SCRIPTS = [
         ],
         "caption_body": (
             "Looking for FMCG distributors ready to offer something genuinely different on every retail shelf.\n\n"
-            "Yummy Mithila Roasted Makhana stands out in 4 bold flavours — Minty Salted, Cream & Onion, Tomato Twist, "
+            "Yummy Mithila Roasted Makhana stands out in crowd-favourite flavours like Minty Salted, Cream & Onion, Tomato Twist, "
             "and Fiery Peri. Olive-oil roasted, zero preservatives, low MOQ, and healthy margins."
         ),
     },
@@ -268,7 +268,7 @@ SCRIPTS = [
         "media_queries": {
             "s1": ["delivery truck highway", "logistics warehouse loading"],
             "s2": ["checking watch waiting", "shipping cargo boxes"],
-            "s3": ["roasted snack bowl", "fresh healthy nuts"],
+            "s3": ["roasted snack bowl", "warm morning chai snack"],
             "s4": ["packing shipping box", "business handshake partnership"],
         },
         "scenes": [

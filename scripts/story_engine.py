@@ -220,6 +220,8 @@ def render_morning_story(
     stock_image_path: str | None,
     output_dir: str,
     story_media: dict | None = None,
+    story_media_b2: dict | None = None,
+    product_image_path: str | None = None,
     story_index: int = 0,
     music_path: str | None = None,
     voiceover_path: str | None = None,
@@ -233,6 +235,8 @@ def render_morning_story(
     layout = STORY_LAYOUTS[story_index % len(STORY_LAYOUTS)]
 
     jar_img = ImageOps.exif_transpose(Image.open(jar_image_path)).convert("RGB")
+    prod_path = product_image_path if (product_image_path and os.path.exists(product_image_path)) else jar_image_path
+    prod_img = ImageOps.exif_transpose(Image.open(prod_path)).convert("RGB")
     fallback_stock = stock_image_path
     if story_media and story_media.get("type") == "image" and story_media.get("path"):
         fallback_stock = story_media["path"]
@@ -253,25 +257,50 @@ def render_morning_story(
     beat_dur = duration_sec / 4.0
 
     with tempfile.TemporaryDirectory() as tmpdir:
-        broll_frames: list[str] = []
+        broll_frames_1: list[str] = []
+        broll_frames_2: list[str] = []
         if story_media and story_media.get("type") == "video" and story_media.get("path") and os.path.exists(story_media["path"]):
             try:
-                broll_frames = _extract_video_frames(
+                broll_frames_1 = _extract_video_frames(
                     story_media["path"],
-                    os.path.join(tmpdir, "broll"),
+                    os.path.join(tmpdir, "broll_b1"),
                     fps=fps,
-                    max_sec=min(14.0, duration_sec),
+                    max_sec=min(9.0, duration_sec * 0.45),
                     tw=W,
                     th=H,
                 )
             except Exception as e:
-                print(f"[story_engine] Story video B-roll extract fallback to still image: {e}")
+                print(f"[story_engine] Beat 1 B-roll extract fallback: {e}")
+        if story_media_b2 and story_media_b2.get("type") == "video" and story_media_b2.get("path") and os.path.exists(story_media_b2["path"]):
+            try:
+                broll_frames_2 = _extract_video_frames(
+                    story_media_b2["path"],
+                    os.path.join(tmpdir, "broll_b2"),
+                    fps=fps,
+                    max_sec=min(9.0, duration_sec * 0.45),
+                    tw=W,
+                    th=H,
+                )
+            except Exception as e:
+                print(f"[story_engine] Beat 2 B-roll extract fallback: {e}")
+        b2_still_img = stock_img
+        if story_media_b2 and story_media_b2.get("type") == "image" and story_media_b2.get("path") and os.path.exists(story_media_b2["path"]):
+            try:
+                b2_still_img = ImageOps.exif_transpose(Image.open(story_media_b2["path"])).convert("RGB")
+            except Exception:
+                pass
 
-        def _get_media_frame(t: float, zoom: float = 1.0, y_bias: float = 0.25) -> Image.Image:
-            if broll_frames:
-                fidx = int(t * fps) % len(broll_frames)
-                return Image.open(broll_frames[fidx]).convert("RGB")
-            return _crop_cover(stock_img, W, H, zoom=zoom, y_bias=y_bias)
+        def _get_beat_frame(beat_i: int, lt: float, b_dur: float, zoom: float = 1.0, y_bias: float = 0.20) -> Image.Image:
+            frames = broll_frames_1 if beat_i == 0 else broll_frames_2
+            if frames:
+                # Smooth speed-fit instead of jarring mid-beat loop repeats
+                if len(frames) < int(b_dur * fps):
+                    fidx = min(len(frames) - 1, int((lt / max(0.1, b_dur)) * (len(frames) - 1)))
+                else:
+                    fidx = min(len(frames) - 1, int(lt * fps))
+                return Image.open(frames[fidx]).convert("RGB")
+            fallback_im = stock_img if beat_i == 0 else b2_still_img
+            return _crop_cover(fallback_im, W, H, zoom=zoom, y_bias=y_bias)
 
         def render_frame(t: float) -> Image.Image:
             if beat_windows and len(beat_windows) >= 4:
@@ -291,7 +320,7 @@ def render_morning_story(
 
             # Beats 1 & 2: Full-bleed B-roll video (or fresh stock photo)
             if beat in (0, 1):
-                canvas = _get_media_frame(t, zoom=zoom, y_bias=0.25).convert("RGBA")
+                canvas = _get_beat_frame(beat, lt, cur_beat_dur, zoom=zoom, y_bias=0.16).convert("RGBA")
                 canvas.alpha_composite(scrim_bottom, (0, 0))
                 _draw_header(canvas, layout, story_data.get("eyebrow", "DAILY CHECK"), beat, fonts, logo_sm)
                 d = ImageDraw.Draw(canvas)
@@ -301,7 +330,7 @@ def render_morning_story(
                         headline=story_data.get("poll_question", "What's in your evening snack?"),
                         sub=story_data.get("hook_subnote") or story_data.get("poll_subnote", "Quick honest check before chai time."),
                         badge="SNACK CHECK",
-                        y_top=1285,
+                        y_top=1310,
                         p_in=_prog(lt, 0.0, 0.35),
                     )
                 else:
@@ -311,14 +340,14 @@ def render_morning_story(
                         headline=story_data.get("headline", "Upgrade Your Daily Crunch"),
                         sub="  •  ".join(chips[:3]),
                         badge="WHY MAKHANA",
-                        y_top=1285,
+                        y_top=1310,
                         p_in=_prog(lt, 0.0, 0.35),
                     )
                 return canvas.convert("RGB")
 
             # Beat 3: Full-bleed real Yummy Mithila model / jar photo (zero frames, zero face overlap!)
             if beat == 2:
-                canvas = _crop_cover(jar_img, W, H, zoom=zoom, y_bias=0.14 if is_model_shot else 0.42).convert("RGBA")
+                canvas = _crop_cover(jar_img, W, H, zoom=zoom, y_bias=0.09 if is_model_shot else 0.40).convert("RGBA")
                 canvas.alpha_composite(scrim_bottom, (0, 0))
                 _draw_header(canvas, layout, "YUMMY MITHILA", 2, fonts, logo_sm)
                 d = ImageDraw.Draw(canvas)
@@ -327,25 +356,25 @@ def render_morning_story(
                     headline="Yummy Mithila Roasted Makhana",
                     sub="  •  ".join(layout["pills"][:3]),
                     badge="REAL INGREDIENTS",
-                    y_top=1295,
+                    y_top=1312,
                     p_in=_prog(lt, 0.0, 0.35),
                 )
                 return canvas.convert("RGB")
 
             # Beat 4: Full-bleed product / B-roll finale with clean bottom Flipkart CTA
-            canvas = _crop_cover(jar_img, W, H, zoom=1.02 + 0.04 * (lt / cur_beat_dur), y_bias=0.16 if is_model_shot else 0.42).convert("RGBA")
+            canvas = _crop_cover(prod_img, W, H, zoom=1.02 + 0.04 * (lt / cur_beat_dur), y_bias=0.09 if _is_model_filename(prod_path) else 0.40).convert("RGBA")
             canvas.alpha_composite(scrim_bottom, (0, 0))
             _draw_header(canvas, layout, "ORDER DIRECT", 3, fonts, logo_sm)
             d = ImageDraw.Draw(canvas)
             feat = story_data.get("featured_product") or {}
             feat_lbl = feat.get("label", "").strip()
-            sub_cta = f"Reply 'MAKHANA' for DM link  •  {feat_lbl}" if feat_lbl else "Reply 'MAKHANA' — we'll DM all 4 Flipkart links"
+            sub_cta = f"Reply 'MAKHANA' for DM link  •  {feat_lbl}" if feat_lbl else "Reply 'MAKHANA' — we'll DM direct Flipkart links"
             _draw_bottom_dock(
                 d, layout, fonts,
                 headline="Buy on Flipkart  •  Yummy Mithila",
                 sub=sub_cta,
                 badge="SHOP NOW",
-                y_top=1290,
+                y_top=1310,
                 p_in=_prog(lt, 0.0, 0.35),
             )
             return canvas.convert("RGB")

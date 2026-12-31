@@ -298,7 +298,7 @@ def _render_explore_cover(
     High-CTR 1080x1920 full-bleed cover with the real human model & jar 100% unobstructed.
     Text sits cleanly below the subject's face & jar (y=1140..1360) inside IG's 1080x1350 crop.
     """
-    canvas = _crop_cover(bg_img, W, H, zoom=1.0, y_bias=0.14).convert("RGBA")
+    canvas = _crop_cover(bg_img, W, H, zoom=1.0, y_bias=0.09).convert("RGBA")
     scrim = _make_vertical_scrim(
         W, H, theme["scrim"],
         [(0.0, 12), (0.56, 0), (0.66, 130), (0.76, 222), (1.0, 245)],
@@ -416,7 +416,7 @@ def render_kinetic_reel(
         def _get_bg(s_idx: int, lt: float, sc_dur: float, y_bias: float = 0.25) -> Image.Image:
             frames = scene_broll.get(s_idx)
             if frames:
-                fidx = min(len(frames) - 1, int(lt * fps) % len(frames))
+                fidx = min(len(frames) - 1, int((lt / max(0.1, sc_dur)) * (len(frames) - 1))) if len(frames) < int(sc_dur * fps) else min(len(frames) - 1, int(lt * fps))
                 return Image.open(frames[fidx]).convert("RGB")
             zoom = 1.0 + 0.06 * (lt / max(0.1, sc_dur))
             return _crop_cover(scene_stills[s_idx], W, H, zoom=zoom, y_bias=y_bias)
@@ -508,7 +508,7 @@ def render_kinetic_reel(
             # ── SCENE 4: FULL-BLEED REAL MODEL PHOTO (100% unobstructed face & jar!) ──
             if sc_idx == 3:
                 zoom = 1.0 + 0.05 * (lt / sc_dur)
-                bg = _crop_cover(model_img, W, H, zoom=zoom, y_bias=0.14).convert("RGBA")
+                bg = _crop_cover(model_img, W, H, zoom=zoom, y_bias=0.09).convert("RGBA")
                 bg.alpha_composite(scrim_bottom_only, (0, 0))
                 _draw_safe_top_bar(bg, sc.get("tag", "YUMMY MITHILA"), day_number, g_prog, fonts, theme, show_logo=logo_sm)
                 d = ImageDraw.Draw(bg)
@@ -533,7 +533,7 @@ def render_kinetic_reel(
             _draw_lower_headline(
                 d,
                 'COMMENT "MAKHANA"',
-                "GET ALL 4 FLIPKART LINKS IN DM",
+                "GET FLIPKART LINKS IN DM",
                 sc.get("comment_cta", "Search 'Yummy Mithila' on Flipkart"),
                 theme, fonts, y_top=1182, p_in=_prog(lt, 0.0, 0.28),
             )
