@@ -1,19 +1,19 @@
 {
-  "date": "2026-12-29",
-  "script_id": "en_copycat_brands",
-  "lang": "en",
-  "palette": "terracotta_cream",
-  "image": "ym_pack_21.jpg",
-  "duration": 31.18,
+  "date": "2026-12-31",
+  "script_id": "hi_high_moq",
+  "lang": "hi",
+  "palette": "charcoal_gold",
+  "image": "ym_jar_09.jpg",
+  "duration": 37.48,
   "vo_provider": "gemini-2.5-flash-preview-tts:Aoede (single-shot)",
   "vo_error": null,
   "used_stock_ids": [
-    "coverr-vid:joq7AcVco0",
-    "unsplash-img:FKPZb9_ql_g",
-    "unsplash-img:NvZuKy9mV3A",
-    "unsplash-img:ETqK4jBdXR8"
+    "local-dist:dist_bulk_carton_01.mp4",
+    "unsplash-img:wBKWM-DLhzg",
+    "local-dist:dist_labelling_01.mp4",
+    "local-dist:dist_couple_thumbsup.mp4"
   ],
-  "caption": "Looking for FMCG distributors ready to offer something genuinely different on every retail shelf.\n\nYummy Mithila Roasted Makhana stands out in 4 bold flavours — Minty Salted, Cream & Onion, Tomato Twist, and Fiery Peri. Olive-oil roasted, zero preservatives, low MOQ, and healthy margins.\n\nConnect with us for our distributor kit & bulk pricing:\nWhatsApp / Call: +91 77399 21122\nEmail: ritik@yummymithila.com | hello.yummymithila@gmail.com\nWebsite: www.yummymithila.com\n\n#YummyMithila #RoastedMakhana #FMCGIndia #DistributorsWanted #HealthySnacking #MakeInIndia #Darbhanga #B2BIndia #SuperStockist\n\nVideo B-roll: Coverr (coverr.co)",
+  "caption": "FMCG डिस्ट्रीब्यूटर्स की तलाश है जो हाई MOQ की शर्त में पूंजी फंसाए बिना एक तेज़ी से बिकने वाले हेल्दी स्नैक्स ब्रांड के साथ जुड़ना चाहते हैं।\n\nYummy Mithila का दरभंगा (बिहार) से छोटे बैच का ऑलिव ऑयल रोस्टेड मखाना — ज़ीरो प्रिजर्वेटिव्स और 4 लोकप्रिय फ्लेवर्स में। कम MOQ के साथ सुरक्षित शुरुआत करें और आकर्षक डिस्ट्रीब्यूटर मार्जिन कमाएं।\n\nडिस्ट्रीब्यूटर किट और बल्क प्राइसिंग के लिए संपर्क करें:\nव्हाट्सऐप / कॉल: +91 77399 21122\nईमेल: ritik@yummymithila.com | hello.yummymithila@gmail.com\nवेबसाइट: www.yummymithila.com\n\n#YummyMithila #RoastedMakhana #FMCGIndia #DistributorsWanted #HealthySnacking #MakeInIndia #Darbhanga #BiharBusiness #B2BIndia",
   "media_rel_path": "published/latest_distributor_reel.mp4",
   "cover_rel_path": "published/latest_distributor_reel_cover.jpg"
 }
