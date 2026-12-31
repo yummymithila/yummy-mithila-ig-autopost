@@ -183,6 +183,19 @@
       "headline": "Beat 4 PM Office Slump Naturally",
       "vo_provider": "gemini-2.5-flash-preview-tts:Aoede (single-shot)",
       "ig_media_id": "18141462982734049"
+    },
+    {
+      "date": "2026-12-31",
+      "day_number": 19,
+      "image": "ym_jar_08.jpg",
+      "model_image": "ym_model_peri_6612.jpg",
+      "cover_source": "cons_thumbsup_slowmo.mp4",
+      "music": "funk_and_groove/25 Disco Ain't Old School.mp3",
+      "music_genre": "funk_and_groove",
+      "theme": "Royal Indigo & Amber",
+      "headline": "Movie Night Butter Popcorn Swap",
+      "vo_provider": "gemini-2.5-flash-preview-tts:Aoede (single-shot)",
+      "ig_media_id": "18013343694005879"
     }
   ],
   "stories": [
@@ -591,6 +604,9 @@
     "unsplash-img:9pemXvf5vxs",
     "unsplash-img:yTyZ2EGWDo8",
     "local-cons:cons_cheers_slowmo.mp4",
-    "local-cons:cons_labelling_strips.mp4"
+    "local-cons:cons_labelling_strips.mp4",
+    "local-cons:cons_woman_serious_slowmo.mp4",
+    "unsplash-img:qgInQSplXBU",
+    "local-cons:cons_flipkart_pack.mp4"
   ]
 }
