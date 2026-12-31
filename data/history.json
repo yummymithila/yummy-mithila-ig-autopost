@@ -526,6 +526,13 @@
       "headline": "Swap Oily Couch Snacks",
       "vo_provider": "gemini-2.5-flash-preview-tts:Puck (single-shot)",
       "ig_media_id": "18125299453951929"
+    },
+    {
+      "date": "2026-12-31",
+      "theme": "New Year Special (story_nye_morning)",
+      "headline": "2026 Ka Shukriya",
+      "ig_media_id": "17901792849684371",
+      "vo_provider": "gemini-2.5-flash-preview-tts:Puck (single-shot)"
     }
   ],
   "used_stock_urls": [
