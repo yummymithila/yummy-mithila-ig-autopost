@@ -546,6 +546,13 @@
       "headline": "2026 Ka Shukriya",
       "ig_media_id": "17901792849684371",
       "vo_provider": "gemini-2.5-flash-preview-tts:Puck (single-shot)"
+    },
+    {
+      "date": "2026-12-31",
+      "theme": "New Year Special (story_nye_evening)",
+      "headline": "Countdown Vibes 2027",
+      "ig_media_id": "17919607224592782",
+      "vo_provider": "gemini-2.5-flash-preview-tts:Puck (single-shot)"
     }
   ],
   "used_stock_urls": [
