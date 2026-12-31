@@ -1,15 +1,15 @@
 {
-  "slot": "story_nye_morning",
+  "slot": "story_nye_evening",
   "mode": "story",
-  "headline": "2026 Ka Shukriya",
-  "media_rel_path": "published/newyear_story_nye_morning.mp4",
-  "cover_rel_path": "published/newyear_story_nye_morning.jpg",
-  "caption": "2026 ka dil se shukriya! 💛✨\n2026 ki ek favourite memory reply karke batao?\n— Team Yummy Mithila\n\n#Goodbye2026 #ThankYou #NewYearEve #YummyMithila",
-  "duration": 16.2,
+  "headline": "Countdown Vibes 2027",
+  "media_rel_path": "published/newyear_story_nye_evening.mp4",
+  "cover_rel_path": "published/newyear_story_nye_evening.jpg",
+  "caption": "3... 2... 1... almost 2027! 🎆✨\nCelebrating tonight with loud laughs, fairy lights & your favorite people.\n— Team Yummy Mithila 🥂\n\n#NewYearsEve #Hello2027 #Countdown #YummyMithila\n\nVideos by Coverr (coverr.co)",
+  "duration": 15.5,
   "vo_provider": "gemini-2.5-flash-preview-tts:Puck (single-shot)",
   "stock_ids": [
-    "unsplash-img:l_ExpFwwOEg",
-    "unsplash-img:BJ_xbmq6EdM"
+    "coverr-vid:GKQ7SM1a3l",
+    "unsplash-img:lo_pwIr9U1k"
   ],
   "date": "2026-12-31"
 }
