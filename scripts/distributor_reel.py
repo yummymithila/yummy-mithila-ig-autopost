@@ -474,6 +474,16 @@ def _draw_mixed_centered(
     _draw_mixed(draw, ((W - tw) // 2, y), text, hi_font_name, lat_font_name, size, fill, dot_fill=dot_fill, shadow=shadow)
 
 
+def _balance_two_lines(text: str, hi_font_name: str, lat_font_name: str) -> list[str]:
+    """Split a headline at the word break that makes its two lines closest in width."""
+    words = text.split()
+    if len(words) < 2:
+        return [text]
+    dummy = ImageDraw.Draw(Image.new("RGB", (10, 10)))
+    splits = [(" ".join(words[:i]), " ".join(words[i:])) for i in range(1, len(words))]
+    return list(min(splits, key=lambda s: max(_measure_mixed(dummy, ln, hi_font_name, lat_font_name, 76) for ln in s)))
+
+
 def _crop_cover(img: Image.Image, tw: int, th: int, zoom: float = 1.0, y_bias: float = 0.42) -> Image.Image:
     iw, ih = img.size
     tr = tw / th
@@ -618,30 +628,34 @@ def _render_cover(script: dict, jar_path: str, pal: dict, logo_sm: Image.Image |
     hero_img = ImageOps.exif_transpose(Image.open(hero_path)).convert("RGB")
     bg = _crop_cover(hero_img, W, H, zoom=1.08, y_bias=0.14).convert("RGBA")
     # Keep upper portrait bright & unobstructed; darken only the lower third for bold hook copy
-    bg.alpha_composite(_make_vertical_scrim(W, H, pal["scrim"], [(0.0, 26), (0.38, 12), (0.50, 96), (0.64, 214), (0.80, 242), (1.0, 250)]), (0, 0))
+    bg.alpha_composite(_make_vertical_scrim(W, H, pal["scrim"], [(0.0, 26), (0.46, 12), (0.58, 96), (0.70, 214), (0.84, 242), (1.0, 250)]), (0, 0))
 
     draw = ImageDraw.Draw(bg)
     f_kicker = _load_font("NotoSansDevanagari-Bold.ttf" if is_hi else "Nunito-Bold.ttf", 26)
     ktxt = script["kicker"]
     kb = draw.textbbox((0, 0), ktxt, font=f_kicker)
     bw = kb[2] + 48
-    draw.rounded_rectangle([(W - bw) // 2, 916, (W + bw) // 2, 972], radius=28, fill=pal["accent"])
-    draw.text(((W - kb[2]) // 2, 928 if is_hi else 930), ktxt, font=f_kicker, fill=pal["accent_fg"])
+    draw.rounded_rectangle([(W - bw) // 2, 1096, (W + bw) // 2, 1152], radius=28, fill=pal["accent"])
+    draw.text(((W - kb[2]) // 2, 1108 if is_hi else 1110), ktxt, font=f_kicker, fill=pal["accent_fg"])
 
     h_fn = "NotoSansDevanagari-Bold.ttf" if is_hi else "FredokaOne-Regular.ttf"
     b_fn = "NotoSansDevanagari-Bold.ttf" if is_hi else "Nunito-Bold.ttf"
-    hl_text = " ".join(script["hook_title"][:2])
-    hl_sz = _fit_mixed_size(hl_text, h_fn, "Nunito-Bold.ttf", 900, 76, 44)
-    _draw_mixed_centered(draw, 1004, hl_text, h_fn, "Nunito-Bold.ttf", hl_sz, pal["ink"], shadow=True)
+    # Show the COMPLETE hook on two balanced lines (never drop the last words of the question)
+    hl_lines = _balance_two_lines(" ".join(script["hook_title"]), h_fn, "Nunito-Bold.ttf")
+    hl_sz = min(_fit_mixed_size(ln, h_fn, "Nunito-Bold.ttf", 900, 76, 44) for ln in hl_lines)
+    line_h = int(round(hl_sz * 1.24))
+    for i, ln in enumerate(hl_lines):
+        _draw_mixed_centered(draw, 1180 + i * line_h, ln, h_fn, "Nunito-Bold.ttf", hl_sz, pal["ink"], shadow=True)
+    dy = (len(hl_lines) - 1) * line_h
 
     sub_t = script["pitch_title"] + "  •  " + ("कम MOQ" if is_hi else "Low MOQ")
     sub_w = _measure_mixed(draw, sub_t, b_fn, "Nunito-Bold.ttf", 34)
-    draw.rounded_rectangle([(W - sub_w) // 2 - 26, 1118, (W + sub_w) // 2 + 26, 1184], radius=22, fill=pal["accent"])
-    _draw_mixed_centered(draw, 1130 if is_hi else 1132, sub_t, b_fn, "Nunito-Bold.ttf", 34, pal["accent_fg"], dot_fill=pal["accent_fg"])
+    draw.rounded_rectangle([(W - sub_w) // 2 - 26, 1298 + dy, (W + sub_w) // 2 + 26, 1364 + dy], radius=22, fill=pal["accent"])
+    _draw_mixed_centered(draw, (1310 if is_hi else 1312) + dy, sub_t, b_fn, "Nunito-Bold.ttf", 34, pal["accent_fg"], dot_fill=pal["accent_fg"])
 
     if logo_sm:
         lx = (W - 260) // 2
-        ly = 1280
+        ly = 1400 + dy  # stays above y=1635, the bottom of the 4:5 grid crop
         draw.ellipse([lx - 4, ly - 4, lx + 56, ly + 56], fill=(255, 255, 255, 245))
         ls = logo_sm.copy()
         ls.thumbnail((48, 48), Image.Resampling.LANCZOS)
@@ -915,7 +929,9 @@ def _pick_model(rules: dict, history: dict) -> str | None:
     valid = [m for m in models if os.path.exists(os.path.join(PACKAGING_DIR, m))]
     if not valid:
         return None
-    recent = {r.get("model_image") for r in history.get("reels", [])[-2:]}
+    # Never reuse a cover photo until every other photo has had its turn
+    recent = [r.get("model_image") for r in history.get("reels", []) if r.get("model_image")]
+    recent = set(recent[-(len(valid) - 1):]) if len(valid) > 1 else set()
     pool = [m for m in valid if m not in recent] or valid
     return random.choice(pool)
 
@@ -965,6 +981,7 @@ def prepare(lang: str = "auto") -> dict:
         "lang": script["lang"],
         "palette": pal["id"],
         "image": jar_name,
+        "model_image": model_name,
         "duration": round(total_dur, 2),
         "vo_provider": vo_data.get("provider"),
         "vo_error": vo_data.get("error"),
@@ -1006,6 +1023,7 @@ def publish() -> None:
         "lang": meta["lang"],
         "palette": meta["palette"],
         "image": meta["image"],
+        "model_image": meta.get("model_image"),
         "vo_provider": meta.get("vo_provider"),
         "used_stock_ids": meta.get("used_stock_ids", []),
         "ig_media_id": ig_media_id,
