@@ -321,6 +321,24 @@ def prepare(mode: str, dry_run: bool = False, skip_if_posted_today: bool = False
                     speed_factor=1.0,
                     tail_sec=float(vo_cfg.get("tail_seconds", 0.75)),
                 )
+                # Build couple thumbnail pool (Ritik & Rashmi): static couple_*.jpg first + all couple B-roll videos
+                couple_candidates = []
+                if os.path.isdir(PACKAGING_DIR):
+                    for fn in sorted(os.listdir(PACKAGING_DIR)):
+                        if fn.lower().startswith("couple") and fn.lower().endswith((".jpg", ".jpeg", ".png")):
+                            couple_candidates.append(os.path.join(PACKAGING_DIR, fn))
+                for bdir in (os.path.join(ROOT, "assets", "broll", "consumer"), os.path.join(ROOT, "assets", "broll", "distributor")):
+                    if os.path.isdir(bdir):
+                        for fn in sorted(os.listdir(bdir)):
+                            low = fn.lower()
+                            if low.endswith(".mp4") and any(k in low for k in ("couple", "cheers", "man_pointing", "thumbsup", "labelling")):
+                                couple_candidates.append(os.path.join(bdir, fn))
+                # Strict rule: last 3 posts must NEVER share the same thumbnail source
+                recent_covers = [e.get("cover_source") for e in history.get("posts", [])[-3:] if e.get("cover_source")]
+                fresh_couple = [p for p in couple_candidates if os.path.basename(p) not in recent_covers]
+                cover_src_path = random.choice(fresh_couple or couple_candidates) if couple_candidates else model_path
+                chosen_cover_name = os.path.basename(cover_src_path)
+
                 render_res = render_kinetic_reel(
                     script=reel_script,
                     jar_image_path=jar_path,
@@ -332,6 +350,7 @@ def prepare(mode: str, dry_run: bool = False, skip_if_posted_today: bool = False
                     output_dir=PUBLISHED_DIR,
                     music_path=music_path,
                     stock_media=stock_media,
+                    cover_source_path=cover_src_path,
                     day_number=day_number,
                     fps=int(rules["rules"].get("fps", 30)),
                 )
@@ -346,6 +365,7 @@ def prepare(mode: str, dry_run: bool = False, skip_if_posted_today: bool = False
                 "day_number": day_number,
                 "image": chosen_image,
                 "model_image": model_filename,
+                "cover_source": chosen_cover_name,
                 "music": chosen_music,
                 "music_genre": actual_genre,
                 "theme": render_res.get("theme", "Kinetic Editorial Reel (Hindi VO)"),
@@ -598,6 +618,7 @@ def publish(mode: str, skip_if_posted_today: bool = False) -> None:
         "day_number": meta.get("day_number"),
         "image": meta["image"],
         "model_image": meta.get("model_image"),
+        "cover_source": meta.get("cover_source"),
         "music": meta.get("music"),
         "music_genre": meta.get("music_genre"),
         "theme": meta["theme"],

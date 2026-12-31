@@ -295,46 +295,34 @@ def _render_explore_cover(
     logo_sm: Image.Image | None,
 ) -> Image.Image:
     """
-    High-CTR 1080x1920 full-bleed cover with the real human model & jar 100% unobstructed.
-    Text sits cleanly below the subject's face & jar (y=1140..1360) inside IG's 1080x1350 crop.
+    Creator-style, non-promotional 1080x1920 couple thumbnail:
+    - ZERO badges, ZERO brand logos, ZERO promo pills (never looks like an ad).
+    - Minimal 2-4 word hook ONLY inside bottom edge of IG's 1080x1350 grid crop.
+    - Both founders' faces & key props stay 100% bright & unobstructed.
     """
-    canvas = _crop_cover(bg_img, W, H, zoom=1.0, y_bias=0.09).convert("RGBA")
+    canvas = _crop_cover(bg_img, W, H, zoom=1.0, y_bias=0.10).convert("RGBA")
     scrim = _make_vertical_scrim(
-        W, H, theme["scrim"],
-        [(0.0, 12), (0.56, 0), (0.66, 130), (0.76, 222), (1.0, 245)],
+        W, H, (10, 10, 12),
+        [(0.0, 0), (0.62, 0), (0.74, 118), (0.86, 200), (1.0, 232)],
     )
     canvas.alpha_composite(scrim, (0, 0))
     d = ImageDraw.Draw(canvas)
-    accent = theme["accent"]
 
     sc0 = script["scenes"][0]
-    badge_txt = f"HEALTH TIPS  •  DAY {day_number:02d}"
-    f_badge = _load_font(fonts["sans_bold"], 22)
-    bb = d.textbbox((0, 0), badge_txt, font=f_badge)
-    bw = (bb[2] - bb[0]) + 34
-    bx = (W - bw) // 2
-    by = 1136
-    d.rounded_rectangle((bx, by, bx + bw, by + 42), radius=21, fill=accent)
-    d.text((bx + 17, by + 9), badge_txt, font=f_badge, fill=theme["accent_text"])
+    raw_hook = (script.get("cover_line1") or sc0.get("line1") or script.get("headline", "WATCH THIS")).strip()
+    # Strictly keep thumbnail hook crisp: max 4 short words, no promotional fluff
+    hook_words = raw_hook.split()[:4]
+    hook_txt = " ".join(hook_words)
+    f_hook = _fit_font(fonts["sans_bold"], hook_txt, 860, 74, 46)
+    hb = d.textbbox((0, 0), hook_txt, font=f_hook)
+    hw = hb[2] - hb[0]
+    hx = (W - hw) // 2
+    hy = 1208
 
-    line1 = (script.get("cover_line1") or sc0.get("line1") or script.get("headline", "DAILY SWAP")).upper()
-    line2 = (script.get("cover_line2") or sc0.get("line2") or "WATCH NOW").upper()
-    f1 = _fit_font(fonts["sans_bold"], line1, 900, 68, 42)
-    f2 = _fit_font(fonts["sans_bold"], line2, 880, 62, 38)
-
-    b1 = d.textbbox((0, 0), line1, font=f1)
-    x1 = (W - (b1[2] - b1[0])) // 2
-    y1 = 1192
-    d.text((x1 + 3, y1 + 4), line1, font=f1, fill=(0, 0, 0, 210))
-    d.text((x1, y1), line1, font=f1, fill=WARM_CREAM)
-
-    b2 = d.textbbox((0, 0), line2, font=f2)
-    w2 = b2[2] - b2[0]
-    h2 = b2[3] - b2[1]
-    x2 = (W - w2) // 2
-    y2 = y1 + (b1[3] - b1[1]) + 18
-    d.rounded_rectangle((x2 - 20, y2 - 8, x2 + w2 + 20, y2 + h2 + 14), radius=14, fill=accent)
-    d.text((x2, y2), line2, font=f2, fill=theme["accent_text"])
+    # Soft shadow only — clean editorial creator look, no colored banner box
+    for ox, oy in ((3, 4), (0, 3)):
+        d.text((hx + ox, hy + oy), hook_txt, font=f_hook, fill=(0, 0, 0, 215))
+    d.text((hx, hy), hook_txt, font=f_hook, fill=WARM_CREAM)
 
     return canvas.convert("RGB")
 
@@ -351,6 +339,7 @@ def render_kinetic_reel(
     music_path: str | None = None,
     stock_images: dict | None = None,
     stock_media: dict | None = None,
+    cover_source_path: str | None = None,
     day_number: int = 1,
     fps: int = 30,
 ) -> dict:
@@ -410,7 +399,22 @@ def render_kinetic_reel(
                     pass
             scene_stills[s_idx] = jar_img if s_idx == 2 else model_img
 
-        cover_img = _render_explore_cover(model_img, script, day_number, theme, fonts, logo_sm)
+        cover_img_src = model_img
+        if cover_source_path and os.path.exists(cover_source_path):
+            try:
+                if cover_source_path.lower().endswith((".mp4", ".mov")):
+                    cf_jpg = os.path.join(tmpdir, "couple_cover_frame.jpg")
+                    subprocess.run(
+                        ["ffmpeg", "-y", "-ss", "0.45", "-i", cover_source_path, "-frames:v", "1", "-q:v", "2", cf_jpg],
+                        check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
+                    )
+                    if os.path.exists(cf_jpg):
+                        cover_img_src = ImageOps.exif_transpose(Image.open(cf_jpg)).convert("RGB")
+                else:
+                    cover_img_src = ImageOps.exif_transpose(Image.open(cover_source_path)).convert("RGB")
+            except Exception as e:
+                print(f"[reel_engine] Couple cover extract fallback: {e}")
+        cover_img = _render_explore_cover(cover_img_src, script, day_number, theme, fonts, logo_sm)
         cover_img.save(cover_path, "JPEG", quality=93)
 
         def _get_bg(s_idx: int, lt: float, sc_dur: float, y_bias: float = 0.25) -> Image.Image:
