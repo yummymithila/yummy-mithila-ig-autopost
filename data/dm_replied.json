@@ -73,13 +73,14 @@
     "bmV3X2lnX2RtX2l0ZAW06MTpJR01lc3NhZA2VJRDoxNzg0MTQ3NTMzODY2MDU3NjozNDAyODIzNjY4NDE3MTAzMDEyNDQyNzYwMjA0Njc5MzA1OTgyNjU6MzMxODEwMzMxMzA3MDU1OTA2NjM2NzAyODMyMTMyMDk2MDAZD",
     "bmV3X2lnX2RtX2l0ZAW06MTpJR01lc3NhZA2VJRDoxNzg0MTQ3NTMzODY2MDU3NjozNDAyODIzNjY4NDE3MTAzMDEyNDQyNzYwMjA0Njc5MzA1OTgyNjU6MzMxODEwNTMxNjEwNzU2NTU1MTQ2MDcwNjgzNzI3OTUzOTIZD",
     "bmV3X2lnX2RtX2l0ZAW06MTpJR01lc3NhZA2VJRDoxNzg0MTQ3NTMzODY2MDU3NjozNDAyODIzNjY4NDE3MTAzMDEyNDQyNzYwMjA0Njc5MzA1OTgyNjU6MzMxODEyNjM1NTc3MjE3MTM3NDc2NDI0NDU4NjYyMDUxODQZD",
+    "bmV3X2lnX2RtX2l0ZAW06MTpJR01lc3NhZA2VJRDoxNzg0MTQ3NTMzODY2MDU3NjozNDAyODIzNjY4NDE3MTAzMDEyNDQyNzYwMjA0Njc5MzA1OTgyNjU6MzMxODEyODIwNzYwMjgyNTI0Mzc0Mzk1NTk3OTEyODAxMjgZD",
     "bmV3X2lnX2RtX2l0ZAW06MTpJR01lc3NhZA2VJRDoxNzg0MTQ3NTMzODY2MDU3NjozNDAyODIzNjY4NDE3MTAzMDEyNDQyNzYwMjAzNDk2NDA1OTgyNjU6MzMxNTQ3MTM1MjIyMDc3OTMxNTc1MzA0NjA1NDExNTczNzYZD",
     "bmV3X2lnX2RtX2l0ZAW06MTpJR01lc3NhZA2VJRDoxNzg0MTQ3NTMzODY2MDU3NjozNDAyODIzNjY4NDE3MTAzMDEyNDQyNzYwMzU5MDM1MTU1OTgyNjU6MzMxNTQ3MDUxODMyNzI1NTYzMTU1NDk2OTQyMzQxOTgwMTYZD",
     "bmV3X2lnX2RtX2l0ZAW06MTpJR01lc3NhZA2VJRDoxNzg0MTQ3NTMzODY2MDU3NjozNDAyODIzNjY4NDE3MTAzMDEyNDQyNzYwMzU5MDM1MTU1OTgyNjU6MzMxNzkzMjkxMjI5NDgwMTEwMjIyNjE3NTA3OTQ4MTM0NDAZD",
     "bmV3X2lnX2RtX2l0ZAW06MTpJR01lc3NhZA2VJRDoxNzg0MTQ3NTMzODY2MDU3NjozNDAyODIzNjY4NDE3MTAzMDEyNDQyNzYwMzU5MDM1MTU1OTgyNjU6MzMxODAxMzkzMTM2MzgzMDEwNjk3NzgzNDMxMzY1OTE4NzIZD",
     "bmV3X2lnX2RtX2l0ZAW06MTpJR01lc3NhZA2VJRDoxNzg0MTQ3NTMzODY2MDU3NjozNDAyODIzNjY4NDE3MTAzMDEyNDQyNzYwNjA5OTYxMjE1OTgyNjU6MzI4NTE5ODczNzI5NjYzNTM0MjMzMDU5ODUwMDIzMDc1ODQZD"
   ],
-  "last_checked_utc": "2026-12-31T23:46:54.966578+00:00",
+  "last_checked_utc": "2027-01-01T00:20:06.933093+00:00",
   "last_notes": [
     "RECENT dm blocked by Meta window (ritik._.anand): 17841475338660576/messages HTTP 400 (code=10, subcode=2534022): (#10) This message is sent outside of allowed window. | me/messages HTTP 400 (code=100, subcode=33): Unsupported post request. Object with ID 'me' does not exist, cannot be loaded due to missing permissions, or does not support this operation. Please read the Graph API documentation at https://developers.facebook.com/docs/graph-api"
   ],
@@ -119,13 +120,6 @@
     "18616234504047746"
   ],
   "last_dm_debug": [
-    {
-      "status": "SKIP_RECENT_WINDOW",
-      "kind": "dm",
-      "user": "iamrashmijha_",
-      "time": "2026-12-31T06:35:56+0000",
-      "detail": "17841475338660576/messages HTTP 400 (code=10, subcode=2534022): (#10) This message is sent outside of allowed window. | me/messages HTTP 400 (code=100, subcode=33): Unsupported post request. Object with ID 'me' does not exist, cannot be loaded due to missing permissions, or does not support this operation. Please read the Graph API documentation at https://developers.facebook.com/docs/graph-api"
-    },
     {
       "status": "SKIP_RECENT_WINDOW",
       "kind": "dm",
@@ -173,6 +167,13 @@
       "kind": "dm",
       "user": "ritik._.anand",
       "time": "2026-12-31T23:31:41+0000",
+      "detail": "17841475338660576/messages HTTP 400 (code=10, subcode=2534022): (#10) This message is sent outside of allowed window. | me/messages HTTP 400 (code=100, subcode=33): Unsupported post request. Object with ID 'me' does not exist, cannot be loaded due to missing permissions, or does not support this operation. Please read the Graph API documentation at https://developers.facebook.com/docs/graph-api"
+    },
+    {
+      "status": "SKIP_RECENT_WINDOW",
+      "kind": "dm",
+      "user": "ritik._.anand",
+      "time": "2026-12-31T23:48:25+0000",
       "detail": "17841475338660576/messages HTTP 400 (code=10, subcode=2534022): (#10) This message is sent outside of allowed window. | me/messages HTTP 400 (code=100, subcode=33): Unsupported post request. Object with ID 'me' does not exist, cannot be loaded due to missing permissions, or does not support this operation. Please read the Graph API documentation at https://developers.facebook.com/docs/graph-api"
     }
   ]
