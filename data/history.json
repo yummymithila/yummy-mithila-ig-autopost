@@ -196,6 +196,13 @@
       "headline": "Movie Night Butter Popcorn Swap",
       "vo_provider": "gemini-2.5-flash-preview-tts:Aoede (single-shot)",
       "ig_media_id": "18013343694005879"
+    },
+    {
+      "date": "2027-01-01",
+      "theme": "New Year Special (reel_newyear_morning)",
+      "headline": "Happy New Year 2027",
+      "ig_media_id": "18150040408719842",
+      "vo_provider": "gemini-2.5-flash-preview-tts:Aoede (single-shot)"
     }
   ],
   "stories": [
