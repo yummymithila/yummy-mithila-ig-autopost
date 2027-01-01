@@ -560,6 +560,13 @@
       "headline": "Countdown Vibes 2027",
       "ig_media_id": "17919607224592782",
       "vo_provider": "gemini-2.5-flash-preview-tts:Puck (single-shot)"
+    },
+    {
+      "date": "2027-01-01",
+      "theme": "New Year Special (story_newyear_morning)",
+      "headline": "First Morning of 2027",
+      "ig_media_id": "17972157578982751",
+      "vo_provider": "gemini-2.5-flash-preview-tts:Puck (single-shot)"
     }
   ],
   "used_stock_urls": [
