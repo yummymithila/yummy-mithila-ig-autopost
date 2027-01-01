@@ -574,6 +574,19 @@
       "headline": "First Morning of 2027",
       "ig_media_id": "17972157578982751",
       "vo_provider": "gemini-2.5-flash-preview-tts:Puck (single-shot)"
+    },
+    {
+      "date": "2027-01-01",
+      "day_number": null,
+      "image": "ym_model_peri_6614.jpg",
+      "model_image": null,
+      "cover_source": null,
+      "music": "indian_and_world/01 India.mp3",
+      "music_genre": "indian_and_world",
+      "theme": "Full-Bleed Forest Gold",
+      "headline": "Choose Better Cooking Oils",
+      "vo_provider": "music-only",
+      "ig_media_id": "18041921189912487"
     }
   ],
   "used_stock_urls": [
@@ -635,6 +648,7 @@
     "local-cons:cons_labelling_strips.mp4",
     "local-cons:cons_woman_serious_slowmo.mp4",
     "unsplash-img:qgInQSplXBU",
-    "local-cons:cons_flipkart_pack.mp4"
+    "local-cons:cons_flipkart_pack.mp4",
+    "local-cons:cons_man_pointing_slowmo.mp4"
   ]
 }
