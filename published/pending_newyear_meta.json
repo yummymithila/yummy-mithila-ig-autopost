@@ -1,18 +1,15 @@
 {
-  "slot": "reel_newyear_morning",
-  "mode": "post",
-  "headline": "Happy New Year 2027",
-  "media_rel_path": "published/newyear_reel_morning.mp4",
-  "cover_rel_path": "published/newyear_reel_morning_cover.jpg",
-  "caption": "Happy New Year 2027 from our family to yours! ✨🌅\n\nMay this year bring fresh mornings, loud laughter, good health, and small moments that mean everything.\n\nWith love from Mithila — Team Yummy Mithila 💛\n\n#HappyNewYear2027 #Hello2027 #NewBeginnings #MithilaLove #YummyMithila\n\nVideos by Coverr (coverr.co)",
-  "first_comment": "2027 ka ek realistic resolution kya hai? Drop it below 👇✨",
-  "duration": 24.7,
-  "vo_provider": "gemini-2.5-flash-preview-tts:Aoede (single-shot)",
+  "slot": "story_newyear_morning",
+  "mode": "story",
+  "headline": "First Morning of 2027",
+  "media_rel_path": "published/newyear_story_day.mp4",
+  "cover_rel_path": "published/newyear_story_day.jpg",
+  "caption": "First morning of 2027 — slow chai, bright sunlight & a fresh start ☀️☕\nWishing you a light, joyful year ahead!\n— Team Yummy Mithila\n\n#NewYearMorning #Happy2027 #FreshStart #YummyMithila",
+  "duration": 17.2,
+  "vo_provider": "gemini-2.5-flash-preview-tts:Puck (single-shot)",
   "stock_ids": [
-    "unsplash-img:3LbpZo8MG8A",
-    "unsplash-img:Ue__G6BoFuE",
-    "unsplash-img:7BpuzmcxlHU",
-    "coverr-vid:jJVgyA4wiE"
+    "unsplash-img:jd07P3qBCIg",
+    "unsplash-img:3ZvHsFiZyME"
   ],
   "date": "2027-01-01"
 }
