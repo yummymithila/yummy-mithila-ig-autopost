@@ -1,15 +1,18 @@
 {
-  "slot": "story_newyear_morning",
-  "mode": "story",
-  "headline": "First Morning of 2027",
-  "media_rel_path": "published/newyear_story_day.mp4",
-  "cover_rel_path": "published/newyear_story_day.jpg",
-  "caption": "First morning of 2027 — slow chai, bright sunlight & a fresh start ☀️☕\nWishing you a light, joyful year ahead!\n— Team Yummy Mithila\n\n#NewYearMorning #Happy2027 #FreshStart #YummyMithila",
-  "duration": 17.2,
-  "vo_provider": "gemini-2.5-flash-preview-tts:Puck (single-shot)",
+  "slot": "reel_newyear_swap",
+  "mode": "post",
+  "headline": "2027 Easy Habit Swap",
+  "media_rel_path": "published/newyear_reel_swap.mp4",
+  "cover_rel_path": "published/newyear_reel_swap_cover.jpg",
+  "caption": "Skip strict diets this January — start with ONE 5 PM swap you'll actually keep! 🌿✨\n\nHeavy fried chips and biscuits steal your evening energy. Keep olive-oil roasted makhana on your desk instead — same satisfying crunch, zero heaviness.\n\nSave this for your 2027 reset! 💛\n\n#NewYear2027 #HealthyHabits #5PMSnack #RoastedMakhana #YummyMithila\n\nVideos by Coverr (coverr.co)",
+  "first_comment": "Team Gym Resolution 💪 ya Team Simple Habits 🌿? Comment below!",
+  "duration": 23.6,
+  "vo_provider": "gemini-2.5-flash-preview-tts:Aoede (single-shot)",
   "stock_ids": [
-    "unsplash-img:jd07P3qBCIg",
-    "unsplash-img:3ZvHsFiZyME"
+    "unsplash-img:sVF7a3ifsI8",
+    "unsplash-img:hd69Vu87W58",
+    "unsplash-img:QfVDK3Tjjt0",
+    "coverr-vid:rSkmslHfQM"
   ],
   "date": "2027-01-01"
 }
