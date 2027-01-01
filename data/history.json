@@ -203,6 +203,13 @@
       "headline": "Happy New Year 2027",
       "ig_media_id": "18150040408719842",
       "vo_provider": "gemini-2.5-flash-preview-tts:Aoede (single-shot)"
+    },
+    {
+      "date": "2027-01-01",
+      "theme": "New Year Special (reel_newyear_swap)",
+      "headline": "2027 Easy Habit Swap",
+      "ig_media_id": "18138455821806473",
+      "vo_provider": "gemini-2.5-flash-preview-tts:Aoede (single-shot)"
     }
   ],
   "stories": [
