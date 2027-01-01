@@ -1,23 +1,18 @@
 {
-  "date": "2026-12-31",
-  "mode": "post",
-  "day_number": 19,
-  "image": "ym_jar_08.jpg",
-  "model_image": "ym_model_peri_6612.jpg",
-  "cover_source": "cons_thumbsup_slowmo.mp4",
-  "music": "funk_and_groove/25 Disco Ain't Old School.mp3",
-  "music_genre": "funk_and_groove",
-  "theme": "Royal Indigo & Amber",
-  "headline": "Movie Night Butter Popcorn Swap",
-  "caption": "Movie night bowl finishes before the interval, right? Heavy buttered snacks leave you thirsty and sluggish.\n\nRitik & Rashmi switched to olive-oil roasted makhana — same loud crunch, zero oily fingers! Comment MAKHANA for direct Flipkart links (Minty Salted, Fiery Peri, Cream & Onion, Tomato Twist & more).\n\nComment MAKHANA (or your favourite flavour like Minty Salted, Fiery Peri, Cream & Onion, Tomato Twist) and we'll DM you direct Flipkart links!\n\n#YummyMithila #MakhanaBenefits #HealthySnacking #RoastedMakhana #FoxNuts #GuiltFreeSnacking #MithilaTaste #IndianSuperfood #HealthySnacksIndia #BuyOnFlipkart",
-  "first_comment": "Weekend movie night — team Spicy Peri Peri 🔥 ya team Classic Salted?",
+  "date": "2027-01-01",
+  "mode": "story",
+  "image": "ym_model_peri_6614.jpg",
+  "music": "indian_and_world/01 India.mp3",
+  "music_genre": "indian_and_world",
+  "theme": "Full-Bleed Forest Gold",
+  "headline": "Choose Better Cooking Oils",
+  "caption": "",
   "is_video": true,
-  "media_rel_path": "published/latest_post.mp4",
-  "cover_rel_path": "published/latest_post.jpg",
+  "media_rel_path": "published/latest_story.mp4",
   "stock_ids": [
-    "local-cons:cons_woman_serious_slowmo.mp4",
-    "unsplash-img:qgInQSplXBU",
-    "local-cons:cons_flipkart_pack.mp4"
+    "local-cons:cons_cheers_slowmo.mp4",
+    "local-cons:cons_man_pointing_slowmo.mp4"
   ],
-  "vo_provider": "gemini-2.5-flash-preview-tts:Aoede (single-shot)"
+  "vo_provider": "music-only",
+  "vo_error": "could not convert string to float: 'N/A'"
 }
