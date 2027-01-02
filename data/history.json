@@ -613,6 +613,19 @@
       "headline": "Skip The Sugar Rollercoaster",
       "vo_provider": "gemini-2.5-flash-preview-tts:Puck (single-shot)",
       "ig_media_id": "18147457744752143"
+    },
+    {
+      "date": "2027-01-02",
+      "day_number": null,
+      "image": "ym_model_peri_6612.jpg",
+      "model_image": null,
+      "cover_source": null,
+      "music": "indian_and_world/05 Dancing Fit.mp3",
+      "music_genre": "indian_and_world",
+      "theme": "Full-Bleed Royal Gold",
+      "headline": "One Clean Snack For All",
+      "vo_provider": "gemini-2.5-flash-preview-tts:Puck (single-shot)",
+      "ig_media_id": "18125030936112182"
     }
   ],
   "used_stock_urls": [
