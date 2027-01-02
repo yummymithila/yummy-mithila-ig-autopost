@@ -587,6 +587,19 @@
       "headline": "Choose Better Cooking Oils",
       "vo_provider": "music-only",
       "ig_media_id": "18041921189912487"
+    },
+    {
+      "date": "2027-01-02",
+      "day_number": null,
+      "image": "ym_pack_24.jpg",
+      "model_image": null,
+      "cover_source": null,
+      "music": "reels_beats/21 One More Dance.mp3",
+      "music_genre": "reels_beats",
+      "theme": "Full-Bleed Warm Amber",
+      "headline": "Skip The Sugar Rollercoaster",
+      "vo_provider": "gemini-2.5-flash-preview-tts:Puck (single-shot)",
+      "ig_media_id": "18147457744752143"
     }
   ],
   "used_stock_urls": [
@@ -649,6 +662,7 @@
     "local-cons:cons_woman_serious_slowmo.mp4",
     "unsplash-img:qgInQSplXBU",
     "local-cons:cons_flipkart_pack.mp4",
-    "local-cons:cons_man_pointing_slowmo.mp4"
+    "local-cons:cons_man_pointing_slowmo.mp4",
+    "unsplash-img:X0ZSsFr3M-4"
   ]
 }
