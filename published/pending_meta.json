@@ -1,23 +1,18 @@
 {
   "date": "2027-01-02",
-  "mode": "post",
-  "day_number": 22,
-  "image": "ym_pack_06.jpg",
-  "model_image": "ym_pack_01.png",
-  "cover_source": "dist_couple_thumbsup.mp4",
-  "music": "indian_and_world/06 Percussions 04.mp3",
+  "mode": "story",
+  "image": "ym_model_peri_6612.jpg",
+  "music": "indian_and_world/05 Dancing Fit.mp3",
   "music_genre": "indian_and_world",
-  "theme": "Deep Terracotta & Cream",
-  "headline": "Why Real Darbhanga Makhana Tastes Different",
-  "caption": "Not all makhana tastes the same! Fresh Mithila fox nuts from Darbhanga pop big, roast evenly in olive oil, and stay crisp without chemical preservatives.\n\nComment MAKHANA (or your favourite flavour like Minty Salted, Fiery Peri, Cream & Onion, Tomato Twist) and we'll DM you direct Flipkart links!\n\n#YummyMithila #MakhanaBenefits #HealthySnacking #RoastedMakhana #FoxNuts #GuiltFreeSnacking #MithilaTaste #IndianSuperfood #HealthySnacksIndia #BuyOnFlipkart",
-  "first_comment": "Aapne kabhi fresh Darbhanga makhana try kiya hai? Yes ya abhi baaki hai? 🙌",
+  "theme": "Full-Bleed Royal Gold",
+  "headline": "One Clean Snack For All",
+  "caption": "",
   "is_video": true,
-  "media_rel_path": "published/latest_post.mp4",
-  "cover_rel_path": "published/latest_post.jpg",
+  "media_rel_path": "published/latest_story.mp4",
   "stock_ids": [
-    "local-cons:cons_woman_serious_slowmo.mp4",
-    "unsplash-img:eEWlcfydzQ4",
-    "local-cons:cons_flipkart_pack.mp4"
+    "local-cons:cons_labelling_strips.mp4",
+    "local-cons:cons_woman_serious_slowmo.mp4"
   ],
-  "vo_provider": "gemini-2.5-flash-preview-tts:Aoede (single-shot)"
+  "vo_provider": "gemini-2.5-flash-preview-tts:Puck (single-shot)",
+  "vo_error": null
 }
