@@ -1,18 +1,18 @@
 {
-  "date": "2027-01-01",
+  "date": "2027-01-02",
   "mode": "story",
-  "image": "ym_model_peri_6614.jpg",
-  "music": "indian_and_world/01 India.mp3",
-  "music_genre": "indian_and_world",
-  "theme": "Full-Bleed Forest Gold",
-  "headline": "Choose Better Cooking Oils",
+  "image": "ym_pack_24.jpg",
+  "music": "reels_beats/21 One More Dance.mp3",
+  "music_genre": "reels_beats",
+  "theme": "Full-Bleed Warm Amber",
+  "headline": "Skip The Sugar Rollercoaster",
   "caption": "",
   "is_video": true,
   "media_rel_path": "published/latest_story.mp4",
   "stock_ids": [
-    "local-cons:cons_cheers_slowmo.mp4",
-    "local-cons:cons_man_pointing_slowmo.mp4"
+    "local-cons:cons_flipkart_pack.mp4",
+    "unsplash-img:X0ZSsFr3M-4"
   ],
-  "vo_provider": "music-only",
-  "vo_error": "could not convert string to float: 'N/A'"
+  "vo_provider": "gemini-2.5-flash-preview-tts:Puck (single-shot)",
+  "vo_error": null
 }
