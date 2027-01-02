@@ -210,6 +210,19 @@
       "headline": "2027 Easy Habit Swap",
       "ig_media_id": "18138455821806473",
       "vo_provider": "gemini-2.5-flash-preview-tts:Aoede (single-shot)"
+    },
+    {
+      "date": "2027-01-02",
+      "day_number": 22,
+      "image": "ym_pack_06.jpg",
+      "model_image": "ym_pack_01.png",
+      "cover_source": "dist_couple_thumbsup.mp4",
+      "music": "indian_and_world/06 Percussions 04.mp3",
+      "music_genre": "indian_and_world",
+      "theme": "Deep Terracotta & Cream",
+      "headline": "Why Real Darbhanga Makhana Tastes Different",
+      "vo_provider": "gemini-2.5-flash-preview-tts:Aoede (single-shot)",
+      "ig_media_id": "18142608427777239"
     }
   ],
   "stories": [
@@ -663,6 +676,7 @@
     "unsplash-img:qgInQSplXBU",
     "local-cons:cons_flipkart_pack.mp4",
     "local-cons:cons_man_pointing_slowmo.mp4",
-    "unsplash-img:X0ZSsFr3M-4"
+    "unsplash-img:X0ZSsFr3M-4",
+    "unsplash-img:eEWlcfydzQ4"
   ]
 }
